@@ -71,6 +71,7 @@ GUEST = (
     ("home_picks_filtered", "Homepage: a format chip over the Start your library picks used"),
     ("home_shelf_suggestion_added", "Homepage: a title added from Members also track in the Your library panel"),
     ("home_shelf_signup", "Homepage: a sign-up button in the Your library panel pressed"),
+    ("home_hero_pick", "Homepage: a cover in the row under the headline tapped"),
     ("title_signup_clicked", "Title page: sign-up button in the Free account band pressed"),
     ("guide_signup_clicked", "Guide page: Start a free library pressed in the Keep a list note beside the guide"),
     ("title_trailer_played", "Title page: trailer played"),
@@ -366,6 +367,7 @@ APP_BROWSER = (
 # under kind "funnel_phone" when it comes from a phone, so any step can be split later.
 PHONE_STEPS = (
     ("landing_seen", "Homepage seen by a person"),
+    ("guest_pick_added", "Saved a title before signing up"),
     ("signup_form_opened", "Started signing up"),
     ("google_signin_started", "Pressed Continue with Google"),
     ("signup_sent", "Sign-up sent"),
@@ -390,7 +392,7 @@ CLIENT_EVENTS = {name for name, _ in EMAIL_FORM + EMAIL_SNAGS + EMAIL_RETURN + A
                  "collection_signup_clicked", "pledge_signup_clicked", "ballot_signup_clicked",
                  "advent_guest_opened", "advent_shared", "advent_signup_clicked",
                  "home_cta_clicked", "home_tour_opened", "home_import_clicked", "home_binge_demo_used", "home_tool_opened",
-                 "home_picks_filtered", "home_shelf_suggestion_added", "home_shelf_signup",
+                 "home_picks_filtered", "home_shelf_suggestion_added", "home_shelf_signup", "home_hero_pick",
                  "title_signup_clicked", "title_trailer_played", "guide_signup_clicked",
                  "guest_sheet_opened", "guest_sheet_google", "guest_sheet_email", "guest_sheet_login", "guest_return_clicked",
                  "signup_sheet_opened", "signup_sheet_google", "signup_sheet_email", "signup_sheet_login",

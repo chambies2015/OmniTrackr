@@ -59,4 +59,4 @@ def test_suggestion_titles_wrap_and_changed_files_have_new_tags():
     # Static files are cached for a year, so a change needs a new ?v= tag.
     assert "/static/public-landing.css?v=20261122-shelf-1" not in LANDING
     assert "/static/home-shelf.js?v=20261122-shelf-1" not in LANDING
-    assert "/static/home-shelf.js?v=20261122-shelf-sweep-1" in LANDING
+    assert "/static/home-shelf.js?v=20261128-phone-home-1" in LANDING

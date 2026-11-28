@@ -155,20 +155,32 @@ def suggestions(db, kind: str, slug: str, limit: int = SUGGEST_LIMIT) -> list[di
 
 
 QUICK_PICKS = 4
+# Phones (Nov 28 2026) show the quick picks as a row of covers you swipe through, so they get more
+# of them; wider screens keep the first QUICK_PICKS as text chips and hide the rest (public-landing.css).
+QUICK_RAIL = 10
+
+
+def _quick_art(item: dict) -> str:
+    # Lazy, so a desktop browser (where the art is display: none) never fetches it. Same 2:3 size
+    # hint as the picks tiles, so the browser reserves the space and shares their cached covers.
+    if item.get("image"):
+        return (f'<span class="lp-quick__art"><img src="{escape(item["image"], quote=True)}" alt="" width="200" height="300" '
+                'loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>')
+    return f'<span class="lp-quick__art"><span class="lp-quick__initial">{escape(item["title"][:1].upper())}</span></span>'
 
 
 def quick_picks_html(items: list[dict]) -> str:
-    """A row of popular titles under the hero search: one tap saves one (guest-list.js)."""
+    """Popular titles under the hero search: one tap saves one (guest-list.js)."""
     if len(items) < QUICK_PICKS:
         return ""
     buttons = []
-    for item in items[:QUICK_PICKS]:
+    for item in items[:QUICK_RAIL]:
         slug = item["url"].rsplit("/", 1)[1]
         buttons.append(
             f'<li><button type="button" class="lp-quick__pick" aria-pressed="false" data-guest-kind="{escape(item["kind"], quote=True)}" '
             f'data-guest-slug="{escape(slug, quote=True)}" data-guest-title="{escape(item["title"], quote=True)}" '
             f'aria-label="Save {escape(item["title"], quote=True)} ({escape(item["label"], quote=True)})">'
-            f'<span class="lp-quick__title">{escape(item["title"])}</span></button></li>'
+            f'{_quick_art(item)}<span class="lp-quick__title">{escape(item["title"])}</span></button></li>'
         )
     return f'<div class="lp-quick"><p class="lp-quick__label">Or tap one</p><ul class="lp-quick__list">{"".join(buttons)}</ul></div>'
 
