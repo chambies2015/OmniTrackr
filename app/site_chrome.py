@@ -17,7 +17,7 @@ from html import escape
 
 SITE_CSS_VERSION = "20261121-refresh-1"
 SITE_JS_VERSION = "20261122-cwv-1"
-SITE_NAV_JS_VERSION = "20261121-phone-2"
+SITE_NAV_JS_VERSION = "20261128-signed-out-1"
 # Pages holding this marker (the demo) skip site-nav.js, which reads the stored
 # sign-in hint and calls the title search API; their search button stays a link.
 SANDBOX_MARKER = "<!--SITE_SANDBOX-->"

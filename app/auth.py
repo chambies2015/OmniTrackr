@@ -172,6 +172,33 @@ def set_auth_cookie(response, access_token: str) -> None:
     )
 
 
+# A member who keeps coming back stays signed in. The dashboard's visit ping swaps a
+# cookie session older than this for a fresh 30-day one, so only someone away for a
+# whole 30 days has to log in again. Changing the password still ends every session.
+SESSION_RENEW_AFTER_SECONDS = 24 * 3600
+
+
+def renew_auth_cookie(request, response, user) -> bool:
+    """Re-issue the session cookie for `user` when it is more than a day old.
+
+    Only cookie sessions are renewed, and only when the cookie is the one that
+    signed this request in (no bearer token, same account).
+    """
+    if request.headers.get("authorization"):
+        return False
+    token = request.cookies.get(AUTH_COOKIE_NAME)
+    payload = decode_access_token(token) if token else None
+    if not payload or payload.get("uid") != user.id:
+        return False
+    issued = payload.get("iat")
+    if not isinstance(issued, (int, float)) or isinstance(issued, bool):
+        return False
+    if datetime.now(timezone.utc).timestamp() - issued < SESSION_RENEW_AFTER_SECONDS:
+        return False
+    set_auth_cookie(response, create_user_access_token(user))
+    return True
+
+
 # Marks the browser that created an account, so opening the verification link in that
 # same browser can sign the new member straight in (no second password entry).
 # The cookie alone grants nothing: it only counts together with a valid

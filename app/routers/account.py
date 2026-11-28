@@ -40,11 +40,15 @@ async def get_current_account(current_user: models.User = Depends(get_current_us
 
 
 @router.post("/visit", include_in_schema=False)
-def record_visit(response: Response, current_user: models.User = Depends(get_current_user),
+def record_visit(request: Request, response: Response, current_user: models.User = Depends(get_current_user),
                        db: Session = Depends(get_db)):
-    """Count today as a visit day; the first visit after 3+ days away offers the Welcome Back Deck."""
+    """Count today as a visit day; the first visit after 3+ days away offers the Welcome Back Deck.
+
+    Also keeps a returning member signed in: a session cookie over a day old is renewed.
+    """
     from .. import return_prompt, visits
     response.headers["Cache-Control"] = "private, no-store"
+    auth.renew_auth_cookie(request, response, current_user)
     days_away = visits.record_visit(db, current_user)
     if days_away is None or days_away < visits.WELCOME_BACK_MIN_DAYS:
         return {"return_prompt": schemas.ReturnPromptContext().model_dump()}
