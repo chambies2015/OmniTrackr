@@ -161,10 +161,10 @@ QUICK_RAIL = 10
 
 
 def _quick_art(item: dict) -> str:
-    # Lazy, so a desktop browser (where the art is display: none) never fetches it. The declared
-    # width is under image_sizes' small-thumbnail limit, so CDN covers come back small.
+    # Lazy, so a desktop browser (where the art is display: none) never fetches it. Same 2:3 size
+    # hint as the picks tiles, so the browser reserves the space and shares their cached covers.
     if item.get("image"):
-        return (f'<span class="lp-quick__art"><img src="{escape(item["image"], quote=True)}" alt="" width="96" height="144" '
+        return (f'<span class="lp-quick__art"><img src="{escape(item["image"], quote=True)}" alt="" width="200" height="300" '
                 'loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>')
     return f'<span class="lp-quick__art"><span class="lp-quick__initial">{escape(item["title"][:1].upper())}</span></span>'
 

@@ -22,7 +22,7 @@ def test_quick_picks_carry_covers_for_the_phone_row():
     assert html.count('<img src="https://img.example/') == 10
     # Lazy: on wide screens the covers are display: none, so they are never fetched there.
     for tag in re.findall(r"<img [^>]+>", html):
-        assert 'loading="lazy"' in tag and 'width="96"' in tag and 'alt=""' in tag and 'referrerpolicy="no-referrer"' in tag
+        assert 'loading="lazy"' in tag and 'width="200"' in tag and 'alt=""' in tag and 'referrerpolicy="no-referrer"' in tag
     # Every button still says what it saves; the cover is decoration.
     assert 'aria-label="Save Title 0 (Movie)"' in html
 
