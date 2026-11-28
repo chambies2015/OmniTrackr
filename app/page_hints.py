@@ -125,9 +125,10 @@ PREFETCH_PATHS = (
 )
 # Pages under the paths above that count an open on the server when a visitor without an
 # account loads them: a shared Essential 100 count ("Share my count" links to it) and a shared
-# advent calendar door. A prefetch would count a hover as an open. tests/test_sweep_nov22_together.py
+# advent calendar door, a shared bingo card and a bingo invite. A prefetch would count a hover as an open. tests/test_sweep_nov22_together.py
 # checks every listed GET route for funnel counts.
-NO_PREFETCH_PATHS = ("/essentials/score/*", "/essentials/*/score/*", "/holidays/advent-calendar/*/*")
+NO_PREFETCH_PATHS = ("/essentials/score/*", "/essentials/*/score/*", "/holidays/advent-calendar/*/*",
+                     "/holidays/bingo/c/*", "/holidays/bingo/with/*")
 SPECULATION_RULES = {
     "prefetch": [{
         "source": "document",

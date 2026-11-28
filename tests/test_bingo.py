@@ -392,6 +392,9 @@ def test_hidden_before_december_except_for_admins(client, at):
     assert client.get("/holidays/bingo").status_code == 404
     assert client.get("/holidays/bingo/2026/card.png").status_code == 404
     assert "/holidays/bingo" not in client.get("/sitemap.xml").text
+    # Shared cards and invite pages count opens, so hover prefetch must skip them.
+    from app import page_hints
+    assert {"/holidays/bingo/c/*", "/holidays/bingo/with/*"} <= set(page_hints.NO_PREFETCH_PATHS)
     # Site search only lists the page once it opens.
     from app import site_search
     assert site_search.HUB_GATES["/holidays/bingo"]() is False
