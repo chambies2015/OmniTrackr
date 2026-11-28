@@ -85,6 +85,42 @@ async def session_scope(provider=None):
             generator.close()
 
 
+def session_user(token_value: Optional[str], db: Session) -> tuple[Optional[models.User], str]:
+    """The member a session token opens, or (None, why) when it no longer opens one.
+
+    why is "invalid" (unreadable or expired token), "gone" (the account was removed or
+    deactivated) or "replaced" (the password changed, or the member signed out
+    everywhere, after this token was issued).
+    """
+    payload = auth.decode_access_token(token_value) if token_value else None
+    if payload is None:
+        return None, "invalid"
+    user_id = payload.get("uid")
+    username = payload.get("sub")
+    if isinstance(user_id, int) and not isinstance(user_id, bool):
+        # Current tokens: the account id survives username changes.
+        user = crud.get_user_by_id_auth(db, user_id)
+    elif isinstance(username, str):
+        # Tokens issued before ids were added (24-hour tokens, gone a day after deploy).
+        user = crud.get_user_by_username_auth(db, username=username)
+    else:
+        return None, "invalid"
+    if user is None or not user.is_active:
+        return None, "gone"
+    if not auth.session_still_valid(payload, user):
+        return None, "replaced"
+    return user, ""
+
+
+def cookie_session_user(request: Request, db: Session) -> Optional[models.User]:
+    """The member the session cookie opens (pages that read the cookie themselves)."""
+    token_value = request.cookies.get(auth.AUTH_COOKIE_NAME)
+    if not token_value:
+        return None
+    user, _ = session_user(token_value, db)
+    return user
+
+
 # Plain (sync) functions on purpose: FastAPI runs them in its threadpool. As async
 # functions they looked up the member on the event loop, and when every pooled
 # database connection was busy the whole server stopped while it waited for one.
@@ -95,36 +131,23 @@ def get_current_user(
     db: Session = Depends(get_db)
 ) -> models.User:
     """Dependency to get the current authenticated user from JWT token."""
-    credentials_exception = HTTPException(
-        status_code=status.HTTP_401_UNAUTHORIZED,
-        detail="Could not validate credentials",
-        headers={"WWW-Authenticate": "Bearer"},
-    )
-    
-    token_value = token or request.cookies.get(auth.AUTH_COOKIE_NAME)
+    headers = {"WWW-Authenticate": "Bearer"}
+    cookie = request.cookies.get(auth.AUTH_COOKIE_NAME)
+    token_value = token or cookie
     if not token_value:
-        raise credentials_exception
-    
-    payload = auth.decode_access_token(token_value)
-    if payload is None:
-        raise credentials_exception
-    
-    user_id = payload.get("uid")
-    username: str = payload.get("sub")
-    if isinstance(user_id, int) and not isinstance(user_id, bool):
-        # Current tokens: the account id survives username changes.
-        user = crud.get_user_by_id_auth(db, user_id)
-    elif username is not None:
-        # Tokens issued before ids were added (24-hour tokens, gone a day after deploy).
-        user = crud.get_user_by_username_auth(db, username=username)
-    else:
-        raise credentials_exception
-    if user is None or not user.is_active:
-        raise credentials_exception
-    fingerprint = payload.get("pv")
-    if fingerprint is not None and fingerprint != auth.password_fingerprint(user.hashed_password):
-        raise credentials_exception  # Password changed since this session began.
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Could not validate credentials",
+                            headers=headers)
 
+    user, why = session_user(token_value, db)
+    if user is None:
+        if not token and why in ("invalid", "gone"):
+            # A cookie that can never sign in again goes, so pages that check for it show
+            # the signed-out view (Nov 28 2026). "replaced" cookies stay: a request sent
+            # just before this browser changed its own password would otherwise remove
+            # the new cookie that change set. The homepage clears those (main.read_root).
+            headers = {**headers, "Set-Cookie": auth.cleared_auth_cookie_header()}
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Could not validate credentials",
+                            headers=headers)
     return user
 
 

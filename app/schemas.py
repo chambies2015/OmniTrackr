@@ -145,6 +145,11 @@ class PasskeyRename(BaseModel):
     name: str = Field(..., min_length=1, max_length=60)
 
 
+class SignOutOthers(BaseModel):
+    """Sign out every other browser ("Sign out everywhere else")."""
+    password: str = Field("", max_length=128, description="Current password (not needed while an account made with Google has none)")
+
+
 class AccountDeactivate(BaseModel):
     """Schema for deactivating account."""
     password: str = Field(..., description="Current password for confirmation")

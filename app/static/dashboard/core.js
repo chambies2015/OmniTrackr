@@ -1359,6 +1359,7 @@ function handleDelegatedSubmit(event) {
     'update-privacy-settings': updatePrivacySettings,
     'update-tab-visibility': updateTabVisibility,
     'deactivate-account': deactivateAccount,
+    'sign-out-others': signOutOthers,
     'send-friend-request': sendFriendRequest,
     'create-collection': createCollection,
     'save-collection-studio': saveCollectionStudio,

@@ -27,6 +27,7 @@ def get_user_by_username_auth(db: Session, username: str) -> Optional[models.Use
             models.User.verification_token,
             models.User.created_at,
             models.User.profile_picture_url,
+            models.User.sessions_valid_from,
         )
     ).filter(models.User.username == username).first()
 
@@ -44,6 +45,7 @@ def get_user_by_id_auth(db: Session, user_id: int) -> Optional[models.User]:
             models.User.verification_token,
             models.User.created_at,
             models.User.profile_picture_url,
+            models.User.sessions_valid_from,
         )
     ).filter(models.User.id == user_id).first()
 
@@ -134,6 +136,10 @@ def deactivate_user(db: Session, user_id: int) -> Optional[models.User]:
     
     db_user.is_active = False
     db_user.deactivated_at = datetime.now(timezone.utc)
+    # Every session ends with it, so reactivating later means logging in again
+    # instead of reviving whatever browser (or copied cookie) was signed in before.
+    from ..auth import end_other_sessions
+    end_other_sessions(db_user)
     db.commit()
     db.refresh(db_user)
     return db_user
