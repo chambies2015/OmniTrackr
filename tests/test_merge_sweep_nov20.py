@@ -8,7 +8,7 @@ from sqlalchemy import event
 
 from app import auth, check_in, digest, models, your_week
 from app.site_traffic import RECORDER
-from tests.conftest import engine
+from tests.conftest import engine, tampered
 
 CHROME = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/130.0 Safari/537.36"}
 WEDNESDAY = datetime(2026, 11, 18, 15, 0)  # 10 am in New York
@@ -247,7 +247,7 @@ def test_opening_a_log_it_link_counts_nothing_and_saves_nothing(client, db_sessi
     db_session.refresh(movie)
     assert movie.watched is False
     # A tampered link is refused; a press on a real one counts once.
-    assert client.post(f"/check-in/{token[:-2]}xx", data={"item": "0", "choice": "still"}, headers=CHROME,
+    assert client.post(f"/check-in/{tampered(token)}", data={"item": "0", "choice": "still"}, headers=CHROME,
                        follow_redirects=False).status_code == 404
     client.post(f"/check-in/{token}", data={"item": "0", "choice": "still", "ok": ""}, headers=CHROME, follow_redirects=False)
     assert counted("checkin", "still_week") == 1

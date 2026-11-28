@@ -5,6 +5,7 @@ from datetime import datetime
 from itsdangerous import URLSafeTimedSerializer
 
 from app import announcements, digest, models
+from tests.conftest import tampered
 from tests.test_retention_oct import member, run_send
 
 
@@ -17,7 +18,7 @@ def subscribed(db, user):
 def test_tokens_round_trip_and_reject_tampering():
     token = digest.subscribe_link_token(42)
     assert digest.user_id_from_subscribe_token(token) == 42
-    for bad in ("", None, "x" * 400, token[:-3] + "abc", announcements.unsubscribe_token(42)):
+    for bad in ("", None, "x" * 400, tampered(token), announcements.unsubscribe_token(42)):
         assert digest.user_id_from_subscribe_token(bad) is None
 
 
