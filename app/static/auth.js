@@ -2152,6 +2152,7 @@ function initAuth() {
     // private UI; stale localStorage must not reveal it on the public shell.
     if (document.documentElement.dataset.publicShell === 'true') {
         showAuthModal();
+        const leftover = checkLeftoverSession();
         // Google sign-in for an account with two-factor on comes back here for the code.
         if (urlParams.get('two_factor') === '1') {
             window.history.replaceState({}, document.title, window.location.pathname + '#landing-auth');
@@ -2176,10 +2177,56 @@ function initAuth() {
             resumeWaitingSignup().then(resumed => { if (!resumed) openPublicAuthCard(urlParams); });
             return;
         }
+        if (leftover) {
+            leftover.then(ended => (ended ? openSignedOutLogin(urlParams) : openPublicAuthCard(urlParams)));
+            return;
+        }
         openPublicAuthCard(urlParams);
         return;
     }
     return openSignedInPage();
+}
+
+// The server only sends the guest homepage to a browser without a session cookie, but the
+// browser can still hold the signed-in hint from a session that ran out. site-nav.js leaves
+// the header alone here, and this asks the server once. A live session (this page came back
+// from the browser's cache) gets "My library" back. An ended one is forgotten, so the header
+// keeps "Log in" and "My library" stops pointing at this same page.
+// Resolves true when the session has ended, false otherwise; null when there is no hint.
+function checkLeftoverSession() {
+    let hint = false;
+    try { hint = Boolean(localStorage.getItem(USER_KEY) || localStorage.getItem(TOKEN_KEY)); } catch (_) { return null; }
+    if (!hint || typeof fetch !== 'function') return null;
+    return fetch(`${AUTH_API_BASE}/account/me`, { credentials: 'same-origin', cache: 'no-store' })
+        .then(response => {
+            if (response.ok) {
+                window.OmniMemberHeader?.();
+                return false;
+            }
+            if (response.status !== 401) return false;
+            forgetLeftoverSession();
+            return true;
+        })
+        .catch(() => false);
+}
+
+function forgetLeftoverSession() {
+    try { localStorage.removeItem(USER_KEY); } catch (_) {}
+    try { localStorage.removeItem(TOKEN_KEY); } catch (_) {}
+    try { sessionStorage.removeItem('omnitrackr_session_user'); } catch (_) {}
+    // Still a member: the homepage offers "Log in" before "Create account".
+    try { localStorage.setItem(KNOWN_MEMBER_KEY, '1'); } catch (_) { /* optional */ }
+}
+
+// A member whose session ended lands here from "My library" or a bookmark: open the
+// log-in card and say why, unless the link asked for the sign-up form.
+function openSignedOutLogin(urlParams) {
+    if (window.location.hash === '#signup' || urlParams.has('start')) {
+        openPublicAuthCard(urlParams);
+        return;
+    }
+    showLoginForm();
+    setAuthContext('You were signed out on this browser. Log in to get back to your library.');
 }
 
 // The homepage's sign-in card when nothing else (a link from an email, Google, a waiting

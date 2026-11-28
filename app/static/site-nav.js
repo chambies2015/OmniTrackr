@@ -4,16 +4,25 @@
    The session itself is an HttpOnly cookie, so this reads the same stored hint
    the dashboard uses; a stale hint only means the button leads to the homepage. */
 (function () {
+  function showMemberHeader() {
+    document.querySelectorAll('[data-guest-only]').forEach(function (el) { el.hidden = true; });
+    document.querySelectorAll('.site-header').forEach(function (header) {
+      header.classList.add('is-member');
+      header.querySelectorAll('.site-nav__library, .site-menu__library').forEach(function (link) { link.hidden = false; });
+    });
+  }
+  window.OmniMemberHeader = showMemberHeader;
   let member = false;
   try {
     member = Boolean(window.localStorage.getItem('omnitrackr_user') || window.localStorage.getItem('omnitrackr_token'));
   } catch (_) { return; }
   if (!member) return;
-  document.querySelectorAll('[data-guest-only]').forEach(function (el) { el.hidden = true; });
-  document.querySelectorAll('.site-header').forEach(function (header) {
-    header.classList.add('is-member');
-    header.querySelectorAll('.site-nav__library, .site-menu__library').forEach(function (link) { link.hidden = false; });
-  });
+  // The server only sends the guest homepage to a browser without a session, so a hint
+  // there is usually left over from a sign-in that ran out. Swapping in "My library"
+  // would hide "Log in" and point back at this same page. auth.js asks the server
+  // first and calls OmniMemberHeader only if the session is still alive.
+  if (document.documentElement.dataset.publicShell === 'true') return;
+  showMemberHeader();
 })();
 
 /* Saving from search: members add a title straight to their library
