@@ -3,6 +3,7 @@ import pytest
 
 from app import funnel, landing_proof, models
 from app.site_traffic import RECORDER
+from tests.conftest import member_session_cookie
 from tests.test_review_discovery import STANDALONE
 
 LONG = STANDALONE
@@ -124,10 +125,10 @@ def test_visitor_homepage_views_are_counted(client, recorder):
     assert funnel.STEPS[0][0] == "landing_seen" and funnel.RAW[0][0] == "landing_viewed"
 
 
-def test_members_heads_bots_and_link_clicks_are_not_counted(client, recorder):
+def test_members_heads_bots_and_link_clicks_are_not_counted(client, recorder, db_session):
     client.head("/")
     client.get("/", headers={"user-agent": "Googlebot/2.1"})
     client.get("/?token=abc&email_verified=true")
-    client.cookies.set("omnitrackr_session", "x")
+    client.cookies.set("omnitrackr_session", member_session_cookie(db_session))
     client.get("/")
     assert counted(recorder, "landing_viewed") == 0
