@@ -149,8 +149,13 @@ def _advent_is_open() -> bool:
     return advent_calendar.current_year() is not None
 
 
+def _bingo_is_open() -> bool:
+    from . import bingo
+    return bingo.current_year() is not None
+
+
 # Hubs that only exist part of the year: listed once they open (the index is rebuilt daily).
-HUB_GATES = {"/holidays/advent-calendar": _advent_is_open}
+HUB_GATES = {"/holidays/advent-calendar": _advent_is_open, "/holidays/bingo": _bingo_is_open}
 
 _guides_cache: dict = {"day": None, "entries": []}
 _guides_lock = threading.Lock()

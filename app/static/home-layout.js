@@ -241,7 +241,7 @@
     '#your-week': 'yourWeek', '#backlog-draw': 'backlogDraw', '#badges': 'badgeCase', '#challenge': 'monthlyChallenge',
     '#goals': 'yearGoals', '#on-this-day': 'onThisDay', '#release-calendar': 'comingUp', '#week-one': 'weekOne',
     '#homeNews': 'homeNews', '#advent': 'adventCard', '#on-your-services': 'onYourServices', '#together': 'togetherHome',
-    '#swap': 'swapHome', '#break': 'breakHome', '#yearbook': 'yearbookHome',
+    '#swap': 'swapHome', '#break': 'breakHome', '#yearbook': 'yearbookHome', '#bingo': 'bingoHome',
   };
   // Shown now and then under their own rules (first week only, a few times a year): never tucked.
   const ALWAYS = new Set(['weekOne', 'stayPosted', 'supportAsk']);
@@ -324,6 +324,8 @@
     if (id === 'breakHome') return true;
     // Yearbook: a note came in or waits to be let in, or a friend's yearbook is waiting to be signed.
     if (id === 'yearbookHome') return unit.dataset.status === 'new';
+    // December bingo: a card the member started stays in view through December (the offer to start one waits its turn).
+    if (id === 'bingoHome') return ['playing', 'new', 'line', 'full'].includes(unit.dataset.status);
     // Something on the member's list just arrived on one of their streaming services.
     if (id === 'onYourServices') return unit.dataset.status === 'new';
     // Rankings: a title finished this week, one part-way placed, or one that just landed.
@@ -350,6 +352,8 @@
       // card steps back once today's door is open with none missed, and the pledge card once the member pledged.
       case 'adventCard': return ['opened', 'done'].includes(unit.dataset.status);
       case 'newYearPledge': return unit.dataset.status === 'pledged';
+      // January's look back at how the bingo card ended steps aside for everything else.
+      case 'bingoHome': return unit.dataset.status === 'over';
       default: return false;
     }
   }

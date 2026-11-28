@@ -108,6 +108,7 @@
   <link rel="stylesheet" href="/static/break-home.css?v=20261123-break-1">
   <link rel="stylesheet" href="/static/pick-swap-home.css?v=20261123-swap-1">
   <link rel="stylesheet" href="/static/yearbook-home.css?v=20261125-yearbook-1">
+  <link rel="stylesheet" href="/static/bingo-home.css?v=20261128-bingo-1">
   <link rel="stylesheet" href="/static/weekly-preview.css?v=20261118-peek-1">
   <link rel="stylesheet" href="/static/picked-for-you.css?v=20261103-picks-1">
   <link rel="stylesheet" href="/static/review-inbox.css?v=20261104-review-inbox-1">
@@ -715,6 +716,19 @@
           </div>
         </section>
         </div>
+        <!-- December bingo: from December 1 to January 7, the member's card with what's new on it and the line
+             closest to done, or an offer to start one (bingo-home.js, app/bingo.py). -->
+        <section id="bingoHome" class="bingo-home" aria-labelledby="bingoHomeTitle" hidden>
+          <div class="bingo-home__body">
+            <div class="bingo-home__copy">
+              <p class="home-card__eyebrow">December bingo</p>
+              <h2 id="bingoHomeTitle">Your December bingo card</h2>
+              <p id="bingoHomeLine" class="home-card__summary"></p>
+              <div id="bingoHomeActions" class="home-card__actions"></div>
+            </div>
+            <ol id="bingoHomeGrid" class="bingo-home__grid" aria-hidden="true" hidden></ol>
+          </div>
+        </section>
         <!-- Break planner: before a holiday it offers to plan the days off; with a plan it shows today's part of
              it with ticks, and after the break how it went (break-home.js, app/break_plan.py). -->
         <section id="breakHome" class="break-home" aria-labelledby="breakHomeTitle" hidden>
@@ -2816,7 +2830,7 @@
   <!-- Starts the home cards' requests before the scripts below run (static/home-prefetch.js). -->
   <script src="/static/home-prefetch.js?v=20261123-prefetch-sweep-1"></script>
   <script src="./credentials.js"></script>
-  <script src="./auth.js?v=20261128-signed-out-1"></script>
+  <script src="./auth.js?v=20261128-bingo-1"></script>
   <script src="/static/import-studio.js?v=20261031-sources-1"></script>
   <script src="/static/progress.js?v=20261030-audiobooks-1"></script>
   <script src="/static/episodes.js?v=20261116-stay-1"></script>
@@ -2828,7 +2842,7 @@
   <script src="/static/picked-for-you.js?v=20261103-picks-1"></script>
   <script src="/static/home-hero.js?v=20261122-member-look-1"></script>
   <script src="/static/home-today.js?v=20261123-friends-1"></script>
-  <script src="/static/home-layout.js?v=20261128-december-rail-1"></script>
+  <script src="/static/home-layout.js?v=20261128-bingo-1"></script>
   <script src="/static/for-you.js?v=20261120-streamline-1"></script>
   <script src="/static/review-inbox.js?v=20261106-sweep-1"></script>
   <script src="/static/title-links.js?v=20261122-streaming-1"></script>
@@ -2864,6 +2878,7 @@
   <script src="/static/break-home.js?v=20261123-break-share-1" defer></script>
   <script src="/static/pick-swap-home.js?v=20261123-swap-1" defer></script>
   <script src="/static/yearbook-home.js?v=20261125-yearbook-1" defer></script>
+  <script src="/static/bingo-home.js?v=20261128-bingo-1" defer></script>
   <script src="/static/year-in-review-entry.js?v=20261126-fill-1" defer></script>
   <script src="/static/guest-list.js?v=20261122-shelf-1"></script>
   <script src="/static/taste-quiz.js?v=20261030-audiobooks-1" defer></script>

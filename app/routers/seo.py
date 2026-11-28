@@ -254,6 +254,16 @@ def _database_parts(db: Session) -> list[str]:
             f"<lastmod>{max(advent_calendar.edition(advent_year)['published'], advent_calendar.edition(advent_year)['reviewed'])}</lastmod>"
             "<changefreq>daily</changefreq><priority>0.8</priority></url>"
         )
+    # December bingo from opening day; shared cards and invite pages are never listed.
+    from .. import bingo
+    bingo_year = bingo.current_year()
+    if bingo_year is not None:
+        bingo_edition = bingo.edition(bingo_year)
+        sitemap_parts.append(
+            f"<url><loc>{base_url}{bingo.BASE_PATH}</loc>"
+            f"<lastmod>{max(bingo_edition['published'], bingo_edition['reviewed'])}</lastmod>"
+            "<changefreq>weekly</changefreq><priority>0.7</priority></url>"
+        )
     # Awards season: the calendar and one written page per show. Shared ballots are never listed.
     from .. import awards, awards_data
     sitemap_parts.append(
@@ -620,6 +630,13 @@ async def get_llms_txt():
         "to 24, each with one written pick across the nine formats, how long it takes and a caveat.\n"
         if advent_calendar.current_year() else ""
     )
+    from .. import bingo
+    bingo_line = (
+        f"December bingo at {base_url}{bingo.BASE_PATH} is a 5x5 card of 24 things to do in December, such as finish "
+        "a film, finish something from before 1990 or log something on Christmas Eve. A member's squares fill in from "
+        "their own library and journal.\n"
+        if bingo.current_year() else ""
+    )
     from .. import new_releases
     release_examples = [f"{base_url}{new_releases.path(slug)}" for slug in list(new_releases.published())[:2]]
     release_line = (
@@ -702,7 +719,7 @@ Weekly release roundups at {base_url}/new-this-week (archive at {base_url}/new-t
 
 The Essential 100 at {base_url}/essentials has nine hand-written lists of 100 all-time essential titles each (films, TV shows, anime, games, books, albums, manga, podcasts and audiobooks, for example {base_url}/essentials/movies or {base_url}/essentials/anime), in date order, with why each title matters, where to start and how long it takes. Each list is also a checklist: visitors can tick what they have finished and share the count.
 Best-of-the-year lists at {base_url}/best-of pick the best new movies, TV shows, anime, games, books, albums, manga, podcasts and audiobooks of each year (for example {base_url}/best-of/2026/movies or {base_url}/best-of/2026/audiobooks), with release details, why each pick made the list, a caveat and the sources checked.
-{new_year_line}{advent_line}Pick for me at {base_url}/pick suggests one editorially chosen movie, TV show, anime, game, book or album at a time, with the reason it was chosen and a caveat.
+{new_year_line}{advent_line}{bingo_line}Pick for me at {base_url}/pick suggests one editorially chosen movie, TV show, anime, game, book or album at a time, with the reason it was chosen and a caveat.
 OmniTrackr Daily at {base_url}/daily is a free daily guessing game: one movie, TV show, anime, game, book or album a day, guessed from six clues, with past puzzles, answers and editors' notes at {base_url}/daily/archive.
 The tier list maker at {base_url}/tier-list ranks movies, TV shows, anime, games, books or albums from S to D in the browser and saves the board as an image; boards are never stored on the server.
 The top nine maker at {base_url}/top-nine turns the nine films, shows, games, albums, books and other titles someone loved most in a year into a 3x3 grid, with a 1080x1440 picture for a feed post, a 1080x1920 story picture and a link where friends tap the squares they have seen too. It works without an account.

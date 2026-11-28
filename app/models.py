@@ -2972,3 +2972,36 @@ class TopNine(Base):
     created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
     updated_at = Column(DateTime, nullable=False, default=datetime.utcnow)
     expires_at = Column(DateTime, nullable=True, index=True)
+
+
+class BingoCard(Base):
+    """A member's December bingo card (bingo.py): one per member per year.
+
+    The squares are shuffled once from ``seed`` and never stored. Whether a square is filled
+    is worked out from the library each time; ``filled_mask`` (bit n = position n, 0-24,
+    the free centre always set), ``squares`` and ``lines`` keep the last answer so friends'
+    boards and the shared card don't recount someone else's library. ``best_lines`` only grows
+    (the Bingo badge reads it). ``seen_mask`` and ``lines_seen`` are what the member has
+    already been shown, so a new square or line is celebrated once.
+    """
+    __tablename__ = "bingo_cards"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    year = Column(Integer, nullable=False)
+    seed = Column(Integer, nullable=False, default=0)
+    # Minutes east of UTC, from the browser: the Christmas Eve and twelve-days squares use it.
+    tz_minutes = Column(Integer, nullable=False, default=0)
+    friends_see = Column(Boolean, nullable=False, default=True)
+    share_token = Column(String(32), nullable=True, unique=True, index=True)
+    filled_mask = Column(Integer, nullable=False, default=0)
+    squares = Column(Integer, nullable=False, default=0)
+    lines = Column(Integer, nullable=False, default=0)
+    best_lines = Column(Integer, nullable=False, default=0)
+    seen_mask = Column(Integer, nullable=False, default=0)
+    lines_seen = Column(Integer, nullable=False, default=0)
+    first_line_at = Column(DateTime, nullable=True)
+    full_at = Column(DateTime, nullable=True)
+    checked_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    __table_args__ = (UniqueConstraint("user_id", "year", name="uq_bingo_card"),)

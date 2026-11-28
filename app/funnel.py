@@ -95,6 +95,12 @@ GUEST = (
     ("advent_shared", "Advent calendar: a door shared"),
     ("advent_door_link_opened", "Advent calendar: a shared door opened by a visitor without an account"),
     ("advent_signup_clicked", "Advent calendar: sign-up button pressed"),
+    ("bingo_started", "December bingo: a member started their card"),
+    ("bingo_shared", "December bingo: a member made a share link for their card"),
+    ("bingo_link_opened", "December bingo: a shared card opened by a visitor without an account"),
+    ("bingo_invite_made", "December bingo: a member asked for an invite link"),
+    ("bingo_invite_opened", "December bingo: an invite opened by a visitor without an account"),
+    ("bingo_signup_clicked", "December bingo: sign-up button pressed"),
     ("essentials_ticked", "Essential 100: a visitor ticked a title they have finished"),
     ("essentials_signup_clicked", "Essential 100: Keep my count pressed by a visitor"),
     ("essentials_saved", "Essential 100: a member added a title from a list"),
@@ -395,7 +401,7 @@ CLIENT_EVENTS = {name for name, _ in EMAIL_FORM + EMAIL_SNAGS + EMAIL_RETURN + A
                  "break_signup_clicked", "break_home_offer_clicked", "break_link_shared", "break_story_saved",
                  "break_title_saved", "break_same_days_clicked", "yearbook_shared", "yearbook_story_saved", "yearbook_signup_clicked",
                  "top_nine_started", "top_nine_saved", "top_nine_shared", "top_nine_start_clicked",
-                 "top_nine_signup_clicked"}
+                 "top_nine_signup_clicked", "bingo_signup_clicked"}
 
 
 def record(event: str, request=None) -> bool:

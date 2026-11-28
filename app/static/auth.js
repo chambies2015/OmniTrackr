@@ -74,6 +74,8 @@ function validateDiscoverAuthReturn(value) {
     // Pick swap: the guide, an invite link (where joining happens) and one swap.
     const swap = value.match(/^\/swap(?:\/join\/[A-Za-z0-9_-]{16,40}|\/([1-9]\d{0,9}))?$/);
     if (swap && swap[0] === value && (swap[1] === undefined || Number(swap[1]) <= 2147483647)) return value;
+    // December bingo: the card, or a friend's invite to play.
+    if (/^\/holidays\/bingo(?:\/with\/[A-Za-z0-9_-]{16,32})?$/.test(value)) return value;
     // Yearbook: the member page, a yearbook link (where signing happens) and the class page.
     if (/^\/yearbook(?:\/[A-Za-z0-9_-]{16,40}|\/class\/20\d\d)?$/.test(value)) return value;
     // A supporter gift someone sent (opened once signed in), or the page for buying one.
