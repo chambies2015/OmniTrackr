@@ -418,13 +418,7 @@ async def logout():
             "Expires": "0"
         }
     )
-    response.delete_cookie(
-        key=auth.AUTH_COOKIE_NAME,
-        path="/",
-        samesite="lax",
-        secure=auth.ENVIRONMENT == "production",
-        httponly=True,
-    )
+    auth.clear_auth_cookie(response)
     return response
 
 

@@ -176,6 +176,33 @@ def change_password(
     return response
 
 
+@router.post("/sessions/sign-out-others", response_model=dict)
+def sign_out_other_sessions(
+    payload: schemas.SignOutOthers,
+    request: Request,
+    current_user: models.User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Sign out every other browser, phone and installed app; this one stays signed in.
+
+    For a lost phone, or a computer that wasn't yours. Changing the password does the
+    same, but accounts made with Google have no password to change. It asks for the
+    password (when there is one), so someone holding a copied cookie can't use it to
+    sign the owner out of every device.
+    """
+    if not _password_confirmed(current_user, payload.password):
+        raise HTTPException(status_code=400, detail="Incorrect password")
+    auth.end_other_sessions(current_user)
+    db.commit()
+    db.refresh(current_user)
+    response = JSONResponse(
+        content={"message": "Every other browser and device is signed out. This one stays signed in."},
+        headers={"Cache-Control": "no-store"},
+    )
+    auth.set_auth_cookie(response, auth.create_user_access_token(current_user))
+    return response
+
+
 @router.put("/privacy", response_model=schemas.PrivacySettings)
 def update_privacy_settings(
     privacy_update: schemas.PrivacySettingsUpdate,
@@ -412,9 +439,11 @@ def deactivate_account(
     if deactivated_user is None:
         raise HTTPException(status_code=404, detail="User not found")
     
-    return {
+    response = JSONResponse(content={
         "message": "Account deactivated. You can reactivate within 90 days. After that, self-service reactivation is unavailable; contact support if you need deletion assistance."
-    }
+    }, headers={"Cache-Control": "no-store"})
+    auth.clear_auth_cookie(response)  # Signed out here too, even if the page never gets to log out.
+    return response
 
 
 @router.post("/reactivate", response_model=schemas.User)

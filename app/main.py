@@ -23,7 +23,7 @@ from .database import Base, SessionLocal, engine
 from .site_chrome import apply_app_chrome, apply_site_chrome
 from .reader_pages import enhance as enhance_reader_page
 from .csp import nonce_html_response, strict_html_response
-from .auth import AUTH_COOKIE_NAME
+from .auth import AUTH_COOKIE_NAME, clear_auth_cookie, decode_access_token
 from .migrations import run_migrations
 from .compression import CompressionMiddleware
 from .middleware import SecurityHeadersMiddleware, BotFilterMiddleware, CSRFProtectionMiddleware, RequestBodyLimitMiddleware, UploadAuthenticationMiddleware, RateLimitMiddleware
@@ -719,7 +719,8 @@ for route in account.router.routes:
     if hasattr(route, 'path') and route.path == "/account/profile-picture" and hasattr(route, 'methods') and 'POST' in route.methods:
         bind_rate_limited_endpoint(route, rate_limited_profile_picture)
     # Each of these checks the current password, so a stolen session can't use them to guess it.
-    elif getattr(route, "path", None) in ("/account/username", "/account/email", "/account/password", "/account/deactivate"):
+    elif getattr(route, "path", None) in ("/account/username", "/account/email", "/account/password", "/account/deactivate",
+                                          "/account/sessions/sign-out-others"):
         bind_rate_limited_endpoint(route, limiter.limit("10/minute")(route.endpoint))
 
 app.include_router(account.router)
@@ -1843,6 +1844,41 @@ for route in home_today_router.router.routes:
 app.include_router(home_today_router.router)
 
 
+def library_log_in_buttons(html: str) -> str:
+    """The library page's own log-in card, shown when a session ends while it is open.
+
+    It lacked the Google button, and most accounts are made with Google, so those
+    members had no way back in from it (Nov 28 2026 sweep).
+    """
+    from . import google_signin
+    google = google_signin.configured()
+    for form, label in (("login", "Log in with Google"), ("register", "Sign up with Google")):
+        html = html.replace(f"<!--GOOGLE_SIGNIN:{form}-->", google_signin_html(label, form == "register") if google else "", 1)
+    return html
+
+
+async def _session_cookie_alive(request: Request) -> bool:
+    """Whether the session cookie still signs this browser in.
+
+    A cookie can outlive its session: the password changed on another device, the
+    member signed out everywhere, or the account was deactivated. The homepage used
+    to send the library to any cookie, so those browsers got an empty library with a
+    log-in box that had no Google button, and Google's two-factor return
+    (/?two_factor=1) never showed its code box (Nov 28 2026 sweep).
+    """
+    if decode_access_token(request.cookies.get(AUTH_COOKIE_NAME) or "") is None:
+        return False
+    from .dependencies import cookie_session_user, session_scope
+    try:
+        provider = request.app.dependency_overrides.get(get_db, get_db)
+        async with session_scope(provider) as db:
+            return await run_in_threadpool(cookie_session_user, request, db) is not None
+    except Exception as exc:
+        # A database hiccup must not sign anyone out: keep the library page.
+        print(f"Homepage session check failed: {type(exc).__name__}")
+        return True
+
+
 @app.get("/", tags=["root"])
 @app.head("/", tags=["root"])
 async def read_root(request: Request):
@@ -1850,7 +1886,8 @@ async def read_root(request: Request):
     if os.path.exists(html_file):
         with open(html_file, "r", encoding="utf-8") as file:
             html = apply_app_chrome(file.read())
-            authenticated_shell = bool(request.cookies.get(AUTH_COOKIE_NAME))
+            had_cookie = bool(request.cookies.get(AUTH_COOKIE_NAME))
+            authenticated_shell = had_cookie and await _session_cookie_alive(request)
             if (authenticated_shell and request.method == "GET" and not request.query_params
                     and request.cookies.get(start_flow.COOKIE) == "1"):
                 # A new account's first visit: the start page, once (it clears the cookie).
@@ -1867,9 +1904,12 @@ async def read_root(request: Request):
                 # Signed-in pages show the Friends button; drawing it from the start keeps
                 # the toolbar from re-wrapping (and the page from shifting) once scripts run.
                 html = html.replace('aria-controls="friendsSidebar" hidden>', 'aria-controls="friendsSidebar">', 1)
+                html = library_log_in_buttons(html)
             response = nonce_html_response(html)
             response.headers["Cache-Control"] = "private, no-store" if authenticated_shell else "no-cache"
             response.headers["Vary"] = "Cookie"
+            if had_cookie and not authenticated_shell:
+                clear_auth_cookie(response)  # Ended for good; the log-in card says so.
             return response
     return {"message": "OmniTrackr API is running 🚀"}
 

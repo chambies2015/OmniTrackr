@@ -2816,7 +2816,7 @@
   <!-- Starts the home cards' requests before the scripts below run (static/home-prefetch.js). -->
   <script src="/static/home-prefetch.js?v=20261123-prefetch-sweep-1"></script>
   <script src="./credentials.js"></script>
-  <script src="./auth.js?v=20261128-signed-out-1"></script>
+  <script src="./auth.js?v=20261128-sweep-sessions-1"></script>
   <script src="/static/import-studio.js?v=20261031-sources-1"></script>
   <script src="/static/progress.js?v=20261030-audiobooks-1"></script>
   <script src="/static/episodes.js?v=20261116-stay-1"></script>
@@ -3187,6 +3187,20 @@
           <p class="account-field__hint" id="passkeyFull" hidden>That's the most passkeys an account can hold. Remove one you no longer use to add another.</p>
           <div id="passkeyError" class="error-message"></div>
           <div id="passkeySuccess" class="success-message"></div>
+        </div>
+
+        <div class="account-section" id="signOutOthersSection">
+          <h4>Other devices</h4>
+          <p class="info-text">Lost a phone, or logged in on a computer that isn't yours? This signs out every other browser, phone and installed app at once. You stay signed in here.</p>
+          <form id="signOutOthersForm" data-submit-action="sign-out-others">
+            <div class="account-field">
+              <label class="account-field__label" for="signOutOthersPassword">Current password</label>
+              <div class="auth-password"><input type="password" id="signOutOthersPassword" autocomplete="current-password" required><button type="button" class="auth-password__toggle" data-password-toggle="signOutOthersPassword" aria-controls="signOutOthersPassword" aria-pressed="false">Show</button></div>
+            </div>
+            <button type="submit" class="action-btn">Sign out everywhere else</button>
+            <div id="signOutOthersError" class="error-message" role="alert"></div>
+            <div id="signOutOthersSuccess" class="success-message" role="status"></div>
+          </form>
         </div>
         </section>
 
