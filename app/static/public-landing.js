@@ -137,6 +137,7 @@
     if (event.target.closest('a[data-hero-signup]')) report('hero_signup_clicked');
     if (event.target.closest('a[data-home-cta]')) report('home_cta_clicked');
     if (event.target.closest('[data-home-tool]')) report('home_tool_opened');
+    if (event.target.closest('.lp-quick__pick')) report('home_hero_pick');
 
     // "Sign up and import": remember the import intent the way /?start=import does,
     // then open the sign-up pop-up here instead of reloading the page.
@@ -272,5 +273,80 @@
       });
     });
     updateBinge(false);
+  }
+  // Phones (Nov 28 2026): long runs of cards scroll sideways instead of stacking
+  // (public-landing.css, max-width 640px). A thin bar under each run shows how far
+  // along you are. While a run scrolls it also takes keyboard focus, so arrow keys
+  // reach cards that have no link of their own.
+  var RAILS = '.lp-tour, .lp-tools__grid, .lp-reads__grid, .lp-voices__list, .lp-import__list';
+  var railMedia = typeof window.matchMedia === 'function' ? window.matchMedia('(max-width: 640px)') : null;
+  if (railMedia && typeof document.querySelectorAll === 'function' && typeof document.createElement === 'function') {
+    var rails = Array.prototype.slice.call(document.querySelectorAll(RAILS)).map(function (list) {
+      var bar = document.createElement('div');
+      bar.className = 'lp-railbar';
+      bar.setAttribute('aria-hidden', 'true');
+      bar.hidden = true;
+      var thumb = document.createElement('i');
+      bar.appendChild(thumb);
+      list.insertAdjacentElement('afterend', bar);
+      return {list: list, bar: bar, thumb: thumb, focusable: false};
+    });
+    var drawRail = function (rail) {
+      var list = rail.list;
+      var scrolls = railMedia.matches && list.scrollWidth > list.clientWidth + 4;
+      rail.bar.hidden = !scrolls;
+      if (scrolls !== rail.focusable) {
+        rail.focusable = scrolls;
+        if (scrolls) {
+          list.setAttribute('tabindex', '0');
+          var section = list.closest('section');
+          var heading = section && section.querySelector('h2');
+          if (heading && !list.hasAttribute('aria-label')) {
+            if (list.tagName !== 'UL' && list.tagName !== 'OL') list.setAttribute('role', 'group');
+            list.setAttribute('aria-label', heading.textContent.replace(/\s+/g, ' ').trim());
+            list.setAttribute('data-rail-label', '');
+          }
+        } else {
+          list.removeAttribute('tabindex');
+          if (list.hasAttribute('data-rail-label')) {
+            list.removeAttribute('aria-label');
+            list.removeAttribute('data-rail-label');
+            if (list.getAttribute('role') === 'group') list.removeAttribute('role');
+          }
+        }
+      }
+      if (!scrolls) return;
+      var shown = list.clientWidth / list.scrollWidth;
+      var along = list.scrollLeft / Math.max(1, list.scrollWidth - list.clientWidth);
+      rail.thumb.style.width = (shown * 100).toFixed(2) + '%';
+      rail.thumb.style.left = (along * (1 - shown) * 100).toFixed(2) + '%';
+    };
+    var railFrame = 0;
+    var drawRails = function () {
+      railFrame = 0;
+      rails.forEach(drawRail);
+    };
+    var queueRails = function () {
+      if (railFrame) return;
+      railFrame = typeof window.requestAnimationFrame === 'function' ? window.requestAnimationFrame(drawRails) : (drawRails(), 0);
+    };
+    rails.forEach(function (rail) {
+      rail.list.addEventListener('scroll', function () { drawRail(rail); }, {passive: true});
+    });
+    window.addEventListener('resize', queueRails);
+    if (typeof railMedia.addEventListener === 'function') railMedia.addEventListener('change', queueRails);
+    // Sections further down skip layout until they come near (content-visibility), so
+    // each run is measured when it scrolls into view rather than all of them at load.
+    if (typeof window.IntersectionObserver === 'function') {
+      var railWatch = new window.IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          rails.forEach(function (rail) { if (rail.list === entry.target) drawRail(rail); });
+        });
+      }, {rootMargin: '200px 0px'});
+      rails.forEach(function (rail) { railWatch.observe(rail.list); });
+    } else {
+      queueRails();
+    }
   }
 })();

@@ -851,3 +851,98 @@ body.lp:has(.lp-savebar:not([hidden])) .lp-hero__alt { display: none; }
   .lp-nine { grid-template-columns: repeat(3, 14px); grid-template-rows: repeat(3, 19px); gap: 3px; }
   .lp-tools__more .lp-try--nine > span:last-child { display: block; font-size: .82rem; }
 }
+
+/* ---------- Phones first (Nov 28 2026) ----------
+   On a phone the hero used to run 1.7 screens before the first cover, and the page ran
+   to about 22 screens. Now the first screen carries the headline, a row of covers to
+   tap, the search and Continue with Google; the poster wall drifts faintly behind the
+   headline; and long runs of cards below scroll sideways (public-landing.js draws the
+   little progress bar under each). Wider screens are unchanged. */
+
+/* Hero quick picks: wide screens keep four text chips; the covers are for phones. */
+.lp-quick__art { display: none; }
+.lp-quick__list > li:nth-child(n+5) { display: none; }
+.lp-railbar { display: none; }
+
+@media (max-width: 640px) {
+  .lp .lp-hero, .lp .lp-hero:has(.lp-stage) { padding: 16px 0 30px; }
+  .lp-hero__copy { position: relative; z-index: 1; }
+  .lp-hero__news { flex-wrap: nowrap; margin: 0 -16px 14px; overflow-x: auto; padding: 0 16px 2px; scroll-snap-type: x proximity; scrollbar-width: none; }
+  .lp-hero__news::-webkit-scrollbar { display: none; }
+  .lp .lp-hero__news a { background: rgba(20, 17, 42, .86); flex: none; font-size: .8rem; gap: 8px; max-width: none; min-height: 38px; padding: 4px 12px 4px 5px; scroll-snap-align: start; white-space: nowrap; }
+  .lp-hero__news-tag { font-size: .64rem; padding: 3px 7px; }
+  .lp-hero .lp-eyebrow { color: #5eead4; margin-bottom: 8px; }
+  .lp-title { font-size: clamp(1.95rem, 8.7vw, 2.45rem); margin-bottom: 12px; }
+  .lp-lead { font-size: .98rem; margin-bottom: 18px; }
+
+  /* The poster wall turns into a dim backdrop behind the headline instead of a block below the buttons. */
+  .lp-stage { height: 230px; left: 0; margin: 0; opacity: .28; padding: 0; pointer-events: none; position: absolute; right: 0; top: -16px; z-index: 0;
+    -webkit-mask-image: linear-gradient(180deg, #000 0, #000 28%, transparent 92%); mask-image: linear-gradient(180deg, #000 0, #000 28%, transparent 92%); }
+  .lp-stage::before, .lp-stage__card, .lp-stage__row + .lp-stage__row { display: none; }
+  .lp-stage__rows { -webkit-mask-image: none; mask-image: none; }
+  .lp-stage__poster { border-color: transparent; box-shadow: none; width: 120px; }
+  /* The vortex fallback (a thin database) stays a small block under the buttons. */
+  .lp-hero__visual:not(.lp-stage) { margin-top: 18px; }
+
+  /* Search block: label, then the covers, then the hint, then the box. */
+  .lp-search--hero { display: flex; flex-direction: column; margin-bottom: 20px; max-width: none; }
+  .lp-search--hero .lp-search__label { font-size: 1rem; margin-bottom: 10px; order: 0; }
+  .lp-search--hero .lp-quick { display: block; margin: 0; order: 1; }
+  .lp-search--hero .lp-search__hint { font-size: .84rem; margin: 8px 0 12px; order: 2; }
+  .lp-search--hero .lp-search__field { order: 3; }
+  .lp-search--hero .lp-search__results { order: 4; }
+  .lp .lp-search--hero .lp-search__input { min-height: 54px; }
+  .lp-search--hero .lp-search__go { min-height: 42px; }
+  .lp-quick__label { display: none; }
+  .lp-quick__list { display: grid; gap: 10px; grid-auto-columns: 94px; grid-auto-flow: column; margin: 0 -16px; overflow-x: auto; overscroll-behavior-x: contain; padding: 3px 16px 4px; scroll-padding-inline: 16px; scroll-snap-type: x proximity; scrollbar-width: none; }
+  .lp-quick__list::-webkit-scrollbar { display: none; }
+  .lp-quick__list > li, .lp-quick__list > li:nth-child(n+5) { display: block; min-width: 0; scroll-snap-align: start; }
+  .lp-quick__pick { align-items: stretch; background: none; border: 0; border-radius: 0; flex-direction: column; font-size: .78rem; gap: 6px; max-width: none; min-height: 0; padding: 0; text-align: left; width: 100%; }
+  .lp-quick__pick::before, .lp-quick__pick[aria-pressed="true"]::before { content: none; }
+  .lp-quick__pick:hover, .lp-quick__pick[aria-pressed="true"] { background: none; border: 0; }
+  .lp-quick__pick:focus-visible { box-shadow: none; }
+  .lp-quick__pick:focus-visible .lp-quick__art { outline: 3px solid rgba(196, 181, 253, .85); outline-offset: 2px; }
+  .lp-quick__art { aspect-ratio: 2 / 3; background: linear-gradient(160deg, #3b2a7a, #141630); border: 1px solid var(--lp-border-strong); border-radius: var(--radius-md, 12px); box-shadow: 0 10px 22px rgba(0, 0, 0, .42); display: block; overflow: hidden; position: relative; }
+  .lp-quick__art img { display: block; height: 100%; object-fit: cover; width: 100%; }
+  .lp-quick__initial { align-items: center; color: rgba(255, 255, 255, .55); display: flex; font: 800 2rem Poppins, sans-serif; height: 100%; justify-content: center; }
+  .lp-quick__art::after { align-items: center; background: rgba(11, 10, 24, .82); border: 1.5px solid rgba(255, 255, 255, .75); border-radius: 50%; bottom: 6px; color: #fff; content: "+"; display: flex; font: 700 1.05rem/1 Inter, sans-serif; height: 26px; justify-content: center; position: absolute; right: 6px; width: 26px; }
+  .lp-quick__pick[aria-pressed="true"] .lp-quick__art { border-color: var(--lp-teal); box-shadow: 0 0 0 2px var(--lp-teal), 0 10px 22px rgba(0, 0, 0, .42); }
+  .lp-quick__pick[aria-pressed="true"] .lp-quick__art::after { background: var(--lp-teal); border-color: var(--lp-teal); color: #062a24; content: "✓"; font-size: .85rem; }
+  .lp-quick__title { color: var(--lp-soft); font-weight: 600; line-height: 1.25; }
+
+  /* Sign-up under the search: Google across, then email beside the demo link. */
+  div.lp-hero__alt { align-items: center; display: grid; gap: 10px 16px; grid-template-columns: minmax(0, 1fr) auto; margin: 0; }
+  div.lp-hero__alt .lp-hero__alt-label { display: none; }
+  div.lp-hero__alt .lp-btn--google { font-size: 1rem; grid-column: 1 / -1; min-height: 50px; }
+  div.lp-hero__alt .lp-btn--ghost { min-height: 46px; }
+  div.lp-hero__alt .lp-hero__alt-demo { white-space: nowrap; }
+  .lp-hero__proof { font-size: .9rem; margin-top: 16px; }
+  .lp-trust { font-size: .8rem; gap: 6px 14px; margin-top: 10px; }
+
+  /* Start your library: one-line titles and no year line, so the grid takes half the height. */
+  .lp-picks { padding: 44px 0 48px; }
+  .lp-picks__grid { gap: 14px 10px; }
+  .lp-pick__title { font-size: .84rem; -webkit-line-clamp: 1; }
+  .lp-pick__meta { display: none; }
+
+  /* Long runs of cards scroll sideways, one card and a peek of the next at a time. */
+  .lp .lp-tour, .lp .lp-tools__grid, .lp .lp-reads__grid, .lp .lp-voices__list {
+    align-items: stretch; display: grid; gap: 12px; grid-auto-columns: min(84%, 330px); grid-auto-flow: column; grid-template-columns: none;
+    margin-inline: -16px; overflow-x: auto; overscroll-behavior-x: contain; padding: 4px 16px 6px; scroll-padding-inline: 16px; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  .lp .lp-import__list { gap: 8px; grid-auto-columns: min(62%, 240px); grid-auto-flow: column; grid-template-columns: none; grid-template-rows: repeat(2, auto);
+    margin-inline: -16px; overflow-x: auto; overscroll-behavior-x: contain; padding: 2px 16px 6px; scroll-padding-inline: 16px; scroll-snap-type: x proximity; scrollbar-width: none; }
+  .lp .lp-import__list li:last-child:nth-child(odd) { grid-column: auto; }
+  :is(.lp-tour, .lp-tools__grid, .lp-reads__grid, .lp-voices__list, .lp-import__list)::-webkit-scrollbar { display: none; }
+  :is(.lp-tour, .lp-tools__grid, .lp-reads__grid, .lp-voices__list, .lp-import__list) > * { min-width: 0; scroll-snap-align: start; }
+  :is(.lp-tour, .lp-tools__grid, .lp-reads__grid, .lp-voices__list, .lp-import__list):focus-visible { outline: 2px solid rgba(196, 181, 253, .7); outline-offset: -2px; }
+  .lp .lp-tour { align-items: start; }
+  .lp-tools__grid { margin-bottom: 4px; }
+  /* Look inside: a smaller phone frame, so a screen and its notes fit together. */
+  .lp-shot__phone { max-width: 232px; }
+  .lp-shot__points li { font-size: .9rem; }
+  .lp-railbar { background: rgba(255, 255, 255, .1); border-radius: 99px; display: block; height: 3px; margin: 6px auto 18px; overflow: hidden; position: relative; width: 96px; }
+  /* Space for the bar is kept even before it is drawn, so drawing it never moves the page. */
+  .lp-railbar[hidden] { display: block; visibility: hidden; }
+  .lp-railbar i { background: linear-gradient(90deg, #c4b5fd, #5eead4); border-radius: inherit; display: block; height: 100%; left: 0; position: absolute; top: 0; width: 30%; }
+  .lp-section { contain-intrinsic-size: auto 900px; }
+}

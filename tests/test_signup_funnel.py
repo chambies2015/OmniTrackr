@@ -283,11 +283,12 @@ def test_hero_quick_picks_save_in_one_tap(db_session):
     seed_popular(db_session)
     items = guest_picks.picks(db_session)
     html = guest_picks.quick_picks_html(items)
-    assert html.count('class="lp-quick__pick"') == guest_picks.QUICK_PICKS
+    assert html.count('class="lp-quick__pick"') == min(len(items), guest_picks.QUICK_RAIL)
     assert 'data-guest-kind="movie"' in html and 'aria-pressed="false"' in html
     assert guest_picks.quick_picks_html(items[:3]) == ""
-    evil = [{**items[0], "title": '<img src=x onerror=alert(1)>'}] * 4
-    assert "<img" not in guest_picks.quick_picks_html(evil)
+    evil = [{**items[0], "title": '<img src=x onerror=alert(1)>', "image": None}] * 4
+    evil_html = guest_picks.quick_picks_html(evil)
+    assert "<img" not in evil_html and "&lt;img src=x" in evil_html
 
 
 def test_homepage_has_one_save_bar_with_sign_up(client, db_session, monkeypatch):

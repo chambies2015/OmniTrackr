@@ -310,7 +310,7 @@
     const chips = Array.prototype.slice.call(document.querySelectorAll('[data-picks-filter]'));
     const grid = document.querySelector('.lp-picks__grid');
     if (!chips.length || !grid) return;
-    chips.forEach(chip => chip.addEventListener('click', () => {
+    const show = chip => {
       const which = chip.dataset.picksFilter;
       chips.forEach(other => other.setAttribute('aria-pressed', String(other === chip)));
       // Phones hide the tenth most-tracked tile for even rows; a format's own list keeps all of its titles.
@@ -318,8 +318,26 @@
       grid.querySelectorAll('li[data-picks-kind]').forEach(tile => {
         tile.hidden = which === 'top' ? !tile.hasAttribute('data-picks-top') : tile.dataset.picksKind !== which;
       });
-      if (which !== 'top') report('home_picks_filtered');
+    };
+    let chosen = false;
+    chips.forEach(chip => chip.addEventListener('click', () => {
+      chosen = true;
+      show(chip);
+      if (chip.dataset.picksFilter !== 'top') report('home_picks_filtered');
     }));
+    // Phones (Nov 28 2026): the row of covers under the headline already shows the most-tracked
+    // mix, so here the grid opens on one format instead of repeating it. Until the visitor picks
+    // a chip, it follows the format of the last cover they tapped up there.
+    const phone = typeof window.matchMedia === 'function' && window.matchMedia('(max-width: 640px)').matches;
+    if (!phone || !document.querySelector('.lp-quick__art')) return;
+    const formats = chips.filter(chip => chip.dataset.picksFilter !== 'top');
+    if (!formats.length) return;
+    show(formats[0]);
+    document.addEventListener('click', event => {
+      const pick = !chosen && event.target && event.target.closest ? event.target.closest('.lp-quick__pick') : null;
+      const chip = pick && formats.find(other => other.dataset.picksFilter === pick.dataset.guestKind);
+      if (chip) show(chip);
+    });
   }
 
   // "Not here? Search for any title" goes back up to the hero search, ready to type.
