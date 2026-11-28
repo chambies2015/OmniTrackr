@@ -13,10 +13,10 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from fastapi.responses import RedirectResponse
 from sqlalchemy.orm import Session
 
-from .. import auth, funnel, models, supporters, year_fill, year_in_review, year_so_far
+from .. import funnel, models, supporters, year_fill, year_in_review, year_so_far
 from ..auth import AUTH_COOKIE_NAME
 from ..csp import strict_html_response
-from ..dependencies import get_current_user, get_db
+from ..dependencies import cookie_session_user, get_current_user, get_db
 from ..site_chrome import apply_site_chrome
 from ..year_in_review import CLASSIC_AGE
 from .profiles import _CardCache, _fit, _font
@@ -62,17 +62,8 @@ def _valid_year(year: int) -> int:
 
 
 def _cookie_user(request: Request, db: Session) -> Optional[models.User]:
-    payload = auth.decode_access_token(request.cookies.get(AUTH_COOKIE_NAME) or "")
-    uid = (payload or {}).get("uid")
-    if not isinstance(uid, int) or isinstance(uid, bool):
-        return None
-    user = db.get(models.User, uid)
-    if user is None or not user.is_active:
-        return None
-    fingerprint = (payload or {}).get("pv")
-    if fingerprint is not None and fingerprint != auth.password_fingerprint(user.hashed_password):
-        return None
-    return user
+    # The same checks as every signed-in request (password changes, signing out everywhere).
+    return cookie_session_user(request, db)
 
 
 def _share_payload(share: Optional[models.YearInReviewShare]) -> dict:

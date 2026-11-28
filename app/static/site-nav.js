@@ -4,17 +4,43 @@
    The session itself is an HttpOnly cookie, so this reads the same stored hint
    the dashboard uses; a stale hint only means the button leads to the homepage. */
 (function () {
+  let hiddenForMember = [];
   function showMemberHeader() {
-    document.querySelectorAll('[data-guest-only]').forEach(function (el) { el.hidden = true; });
+    document.querySelectorAll('[data-guest-only]').forEach(function (el) {
+      if (!el.hidden) hiddenForMember.push(el);
+      el.hidden = true;
+    });
     document.querySelectorAll('.site-header').forEach(function (header) {
       header.classList.add('is-member');
       header.querySelectorAll('.site-nav__library, .site-menu__library').forEach(function (link) { link.hidden = false; });
     });
   }
   window.OmniMemberHeader = showMemberHeader;
+  function storedHint() {
+    return Boolean(window.localStorage.getItem('omnitrackr_user') || window.localStorage.getItem('omnitrackr_token'));
+  }
+  // Logged out in another tab, or this page came back from the back/forward cache after
+  // logging out: "Log in" comes back, and only what the swap above hid shows again.
+  function recheckHeader() {
+    let member = true;
+    try { member = storedHint(); } catch (_) { return; }
+    if (member || !hiddenForMember.length && !document.querySelector('.site-header.is-member')) return;
+    hiddenForMember.forEach(function (el) { el.hidden = false; });
+    hiddenForMember = [];
+    document.querySelectorAll('.site-header').forEach(function (header) {
+      header.classList.remove('is-member');
+      header.querySelectorAll('.site-nav__library, .site-menu__library').forEach(function (link) { link.hidden = true; });
+    });
+  }
+  if (typeof window.addEventListener === 'function') {
+    window.addEventListener('storage', function (event) {
+      if (event.key === null || event.key === 'omnitrackr_user' || event.key === 'omnitrackr_token') recheckHeader();
+    });
+    window.addEventListener('pageshow', function (event) { if (event.persisted) recheckHeader(); });
+  }
   let member = false;
   try {
-    member = Boolean(window.localStorage.getItem('omnitrackr_user') || window.localStorage.getItem('omnitrackr_token'));
+    member = storedHint();
   } catch (_) { return; }
   if (!member) return;
   // The server only sends the guest homepage to a browser without a session, so a hint

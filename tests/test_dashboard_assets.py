@@ -3,6 +3,7 @@ import re
 
 from app import dashboard_assets
 from app.auth import AUTH_COOKIE_NAME
+from tests.conftest import member_session_cookie
 
 STATIC = dashboard_assets.DASHBOARD_DIR.parent
 PAGE_SCRIPTS = ("auth.js", "import-studio.js", "progress.js", "episodes.js", "for-you.js", "title-links.js",
@@ -59,9 +60,9 @@ def test_bundle_lists_every_chunk_before_the_modules_run():
         assert f'"{name}"' in script
 
 
-def test_signed_in_page_loads_the_versioned_bundle(client):
+def test_signed_in_page_loads_the_versioned_bundle(client, db_session):
     _, version = dashboard_assets.bundle()
-    client.cookies.set(AUTH_COOKIE_NAME, "signed-in")
+    client.cookies.set(AUTH_COOKIE_NAME, member_session_cookie(db_session))
     page = client.get("/").text
     assert f'<script src="./app.js?v={version}"></script>' in page
     trigger = page[page.index('id="showFriendsSidebar"'):page.index("</button>", page.index('id="showFriendsSidebar"'))]

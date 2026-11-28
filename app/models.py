@@ -37,6 +37,9 @@ class User(Base):
     # False only for accounts made with Google that have not chosen a password yet.
     # Older rows are empty (NULL), which means a password was chosen at sign-up.
     password_set = Column(Boolean, nullable=True)
+    # Sessions that started before this moment (UTC, whole seconds) no longer open the
+    # account: set by "Sign out everywhere else" and by deactivating. Empty for most rows.
+    sessions_valid_from = Column(DateTime, nullable=True)
     
     # Privacy settings
     movies_private = Column(Boolean, default=False, nullable=False)

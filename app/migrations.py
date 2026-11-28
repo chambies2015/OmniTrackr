@@ -846,6 +846,7 @@ def run_migrations():
     add_follow_suggest_column()
     add_break_item_undo_column()
     add_kofi_gift_column()
+    add_sessions_valid_from_column()
 
 
 def add_kofi_gift_column():
@@ -1097,6 +1098,23 @@ def add_taste_match_link_column():
             print("Added show_taste_match column to public_profiles table")
     except Exception as e:
         print(f"Migration warning (taste match link): {e}")
+
+
+def add_sessions_valid_from_column():
+    """Add users.sessions_valid_from ("Sign out everywhere else"). Existing rows stay NULL,
+    so every session that is open today keeps working."""
+    try:
+        inspector = inspect(engine)
+        if not inspector.has_table("users"):
+            return
+        if "sessions_valid_from" in {col["name"] for col in inspector.get_columns("users")}:
+            return
+        with engine.connect() as conn:
+            conn.execute(text("ALTER TABLE users ADD COLUMN sessions_valid_from TIMESTAMP"))
+            conn.commit()
+            print("Added sessions_valid_from column to users table")
+    except Exception as e:
+        print(f"Migration warning (sessions valid from): {e}")
 
 
 def add_profile_now_column():

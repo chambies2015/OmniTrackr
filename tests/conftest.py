@@ -116,6 +116,20 @@ def client(db_session):
     app.dependency_overrides.clear()
 
 
+def member_session_cookie(db_session, name="member"):
+    """A session token for a real, verified member.
+
+    Since Nov 28 2026 the homepage checks the cookie with the database, so tests that want the
+    library page need a token for an account that exists (a made-up cookie gets the guest page).
+    """
+    from app import auth
+    user = models.User(username=name, email=f"{name}@example.com", hashed_password=auth.get_password_hash("pw-12345678"),
+                       is_verified=True, is_active=True)
+    db_session.add(user)
+    db_session.commit()
+    return auth.create_user_access_token(user)
+
+
 @pytest.fixture
 def test_user_data():
     """Sample user data for testing."""

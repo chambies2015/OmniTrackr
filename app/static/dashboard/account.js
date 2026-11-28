@@ -208,6 +208,7 @@ window.closeAccountModal = function () {
   document.getElementById('changeEmailForm').reset();
   document.getElementById('changePasswordForm').reset();
   document.getElementById('deactivateAccountForm').reset();
+  document.getElementById('signOutOthersForm')?.reset();
   // Put typed passwords back behind dots and empty the strength meter.
   modal.querySelectorAll('[data-password-toggle]').forEach(toggle => {
     const field = document.getElementById(toggle.dataset.passwordToggle);
@@ -255,7 +256,7 @@ window.loadAccountInfo = async function () {
 // Accounts made with Google have no password until the member chooses one, so the
 // "Current password" boxes are hidden and Change Password becomes Set a Password.
 function applyPasswordState(hasPassword) {
-  ['usernamePassword', 'emailPassword', 'currentPassword'].forEach(id => {
+  ['usernamePassword', 'emailPassword', 'currentPassword', 'signOutOthersPassword'].forEach(id => {
     const input = document.getElementById(id);
     if (!input) return;
     input.required = hasPassword;
@@ -408,6 +409,46 @@ window.changePassword = async function (event) {
   }
 }
 
+// "Sign out everywhere else": every other browser, phone and installed app has to log
+// in again. The server gives this browser a fresh session in the same answer.
+window.signOutOthers = async function (event) {
+  event.preventDefault();
+  const form = document.getElementById('signOutOthersForm');
+  const password = document.getElementById('signOutOthersPassword').value;
+  const errorEl = document.getElementById('signOutOthersError');
+  const successEl = document.getElementById('signOutOthersSuccess');
+  const button = form.querySelector('button[type="submit"]');
+
+  errorEl.textContent = '';
+  errorEl.style.display = 'none';
+  successEl.textContent = '';
+  successEl.style.display = 'none';
+  button.disabled = true;
+
+  try {
+    const response = await authenticatedFetch(`${API_BASE}/account/sessions/sign-out-others`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: password })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (response.ok) {
+      successEl.textContent = data.message || 'Every other browser and device is signed out.';
+      successEl.style.display = 'block';
+      form.reset();
+    } else {
+      errorEl.textContent = typeof data.detail === 'string' ? data.detail : 'That didn\'t work. Try again.';
+      errorEl.style.display = 'block';
+    }
+  } catch (error) {
+    if (error && error.message === 'Session expired. Please login again.') return;
+    errorEl.textContent = 'That didn\'t work. Check your connection and try again.';
+    errorEl.style.display = 'block';
+  } finally {
+    button.disabled = false;
+  }
+}
+
 window.deactivateAccount = async function (event) {
   event.preventDefault();
   const password = document.getElementById('deactivatePassword').value;
@@ -431,7 +472,9 @@ window.deactivateAccount = async function (event) {
       const data = await response.json();
       // Signing out leaves the dashboard, so this one stays a blocking browser alert.
       alert(data.message || 'Account deactivated successfully. You will be logged out.');
-      logout();
+      // The server already ended the session, so don't ask "Are you sure you want to log out?"
+      // (answering Cancel used to leave the library on screen).
+      logout({ ask: false });
     } else {
       const error = await response.json();
       errorEl.textContent = error.detail || 'Failed to deactivate account';
