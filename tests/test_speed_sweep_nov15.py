@@ -7,7 +7,7 @@ from sqlalchemy import event, inspect as sa_inspect
 
 from app import dashboard_assets, models, people_pages, title_pages, user_columns, year_in_review
 from app.auth import AUTH_COOKIE_NAME
-from tests.conftest import engine
+from tests.conftest import engine, member_session_cookie
 from tests.test_people_pages import REVIEW, member, movie
 
 
@@ -27,8 +27,8 @@ def counting():
 
 # ---------------------------------------------------------------- one dashboard stylesheet
 
-def test_signed_in_dashboard_links_one_bundled_stylesheet(client):
-    client.cookies.set(AUTH_COOKIE_NAME, "x")
+def test_signed_in_dashboard_links_one_bundled_stylesheet(client, db_session):
+    client.cookies.set(AUTH_COOKIE_NAME, member_session_cookie(db_session))
     page = client.get("/").text
     css, version, hrefs = dashboard_assets.stylesheet_bundle()
     links = [line for line in page.splitlines() if 'rel="stylesheet"' in line]

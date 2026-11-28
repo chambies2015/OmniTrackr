@@ -76,9 +76,11 @@ def test_bearer_sessions_are_not_turned_into_cookies(client, db_session):
 def test_ended_sessions_are_not_renewed(client, db_session):
     user = member(db_session)
     # Past 30 days.
+    # (Since Nov 28 2026 a cookie that can never sign in again is removed, which is not a renewal.)
+    cleared = [f'{auth.AUTH_COOKIE_NAME}=""; expires=']
     client.cookies.set(auth.AUTH_COOKIE_NAME, session_token(user, age=timedelta(days=31)))
     response = client.post("/account/visit")
-    assert response.status_code == 401 and session_cookies(response) == []
+    assert response.status_code == 401 and [c[:len(cleared[0])] for c in session_cookies(response)] == cleared
     # Signed in before a password change.
     client.cookies.set(auth.AUTH_COOKIE_NAME, session_token(user, age=timedelta(days=5), password_hash="old-hash"))
     response = client.post("/account/visit")
@@ -88,7 +90,7 @@ def test_ended_sessions_are_not_renewed(client, db_session):
     db_session.commit()
     client.cookies.set(auth.AUTH_COOKIE_NAME, session_token(user, age=timedelta(days=5)))
     response = client.post("/account/visit")
-    assert response.status_code == 401 and session_cookies(response) == []
+    assert response.status_code == 401 and [c[:len(cleared[0])] for c in session_cookies(response)] == cleared
 
 
 def test_renewal_needs_the_cookie_that_signed_the_request_in(db_session):
@@ -123,7 +125,7 @@ def test_guest_homepage_loads_the_new_header_and_sign_in_scripts(client):
     assert 'data-public-shell="true"' in page
     assert f"/static/site-nav.js?v={site_chrome.SITE_NAV_JS_VERSION}" in page
     assert site_chrome.SITE_NAV_JS_VERSION >= "20261128-signed-out-1"
-    assert "/auth.js?v=20261128-bingo-1" in page
+    assert "/auth.js?v=20261128-bingo-sessions-1" in page
 
 
 def test_header_leaves_the_guest_homepage_to_auth_js():

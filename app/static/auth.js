@@ -422,7 +422,7 @@ async function authenticatedFetch(url, options = {}) {
             // Keep a chosen save preview while recovering an expired session.
             // Explicit logout still clears navigation intent along with credentials.
             clearAuth({ preserveReturn: true });
-            showAuthModal();
+            showSessionEnded();
             throw new Error('Session expired. Please login again.');
         }
 
@@ -1263,8 +1263,20 @@ function finishLogin(data) {
     window.location.assign(consumeDiscoverAuthReturn());
 }
 
-async function logout() {
-    if (confirm('Are you sure you want to logout?')) {
+// The session ended while this page was open: it ran out, the password changed on another
+// device, or someone used "Sign out everywhere else". Say so above the log-in form.
+function showSessionEnded() {
+    const landing = document.getElementById('landingPage');
+    const alreadyShowing = Boolean(landing) && landing.style.display === 'block';
+    showAuthModal();
+    if (alreadyShowing || !document.getElementById('mainContainer')) return;
+    setAuthContext('You were signed out on this browser. Log in to get back to your library.');
+}
+
+// logout({ ask: false }) skips the question, for callers that already ended the session
+// on the server (deactivating the account).
+async function logout(options) {
+    if ((options && options.ask === false) || confirm('Are you sure you want to logout?')) {
         // Stop this member's phone/desktop notifications on this device first.
         if (window.omniPush && typeof window.omniPush.forgetDevice === 'function') {
             await window.omniPush.forgetDevice();
@@ -1291,7 +1303,13 @@ window.logout = logout;
 
 function showAuthModal() {
     // Show landing page instead of modal
-    document.getElementById('landingPage').style.display = 'block';
+    const landing = document.getElementById('landingPage');
+    // The library's notification count asks the server every 30 seconds and lands here
+    // while signed out. Starting the card over each time hid the two-factor code box,
+    // a half-typed sign-up and any error under the form (Nov 28 2026 sweep), so only the
+    // first call picks the log-in form.
+    const alreadyShowing = landing.style.display === 'block';
+    landing.style.display = 'block';
     // Initialize landing page enhancements
     if (window.initLandingPageEnhancements) {
       window.initLandingPageEnhancements();
@@ -1300,7 +1318,7 @@ function showAuthModal() {
     if (mainContainer) {
         mainContainer.style.display = 'none';
     }
-    document.getElementById('authError').textContent = '';
+    if (!alreadyShowing) document.getElementById('authError').textContent = '';
     
     // Hide user display and logout button when showing landing page
     const userDisplay = document.getElementById('userDisplay');
@@ -1336,6 +1354,8 @@ function showAuthModal() {
     if (mainFooter) {
         mainFooter.style.display = 'none';
     }
+
+    if (alreadyShowing) return;
 
     // Hide both forms initially
     document.getElementById('loginForm').style.display = 'none';
@@ -2398,4 +2418,21 @@ if (typeof window.addEventListener === 'function') window.addEventListener('stor
     getUser.storageBlocked = false;
     recoverCookieSession.generation = (recoverCookieSession.generation || 0) + 1;
     try { sessionStorage.removeItem('omnitrackr_session_user'); } catch (_) {}
+    if (sessionChangedInAnotherTab(event)) location.reload();
 });
+
+// Logging out in one tab left every other open library tab showing the library (and
+// taking edits that then failed) until something in it asked the server, and logging
+// in as someone else left them showing the first account's library over the second
+// account's session (Nov 28 2026). Only an open library page reloads: the server then
+// sends the homepage, or the library of whoever is signed in now.
+function sessionChangedInAnotherTab(event) {
+    if (document.documentElement?.dataset?.publicShell === 'true') return false;
+    const main = document.getElementById('mainContainer');
+    if (!main || main.style.display === 'none') return false;
+    if (event.key === null) return true;
+    if (event.key !== USER_KEY || !event.oldValue) return false;
+    if (event.newValue === null) return true;
+    const id = value => { try { return JSON.parse(value)?.id ?? null; } catch (_) { return null; } };
+    return id(event.oldValue) !== id(event.newValue);
+}

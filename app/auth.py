@@ -172,6 +172,58 @@ def set_auth_cookie(response, access_token: str) -> None:
     )
 
 
+def clear_auth_cookie(response) -> None:
+    """End the session on this browser (same flags as set_auth_cookie, or browsers keep it)."""
+    response.delete_cookie(
+        key=AUTH_COOKIE_NAME,
+        path="/",
+        samesite="lax",
+        secure=ENVIRONMENT == "production",
+        httponly=True,
+    )
+
+
+def cleared_auth_cookie_header() -> str:
+    """The Set-Cookie value that removes the session cookie, for error responses."""
+    from starlette.responses import Response
+    response = Response()
+    clear_auth_cookie(response)
+    return response.headers["set-cookie"]
+
+
+def session_cutoff(user) -> Optional[int]:
+    """Sessions issued before this Unix time no longer open the account (None: no cut-off)."""
+    valid_from = getattr(user, "sessions_valid_from", None)
+    if valid_from is None:
+        return None
+    if valid_from.tzinfo is None:
+        valid_from = valid_from.replace(tzinfo=timezone.utc)
+    return int(valid_from.timestamp())
+
+
+def session_still_valid(payload: dict, user) -> bool:
+    """False once the password changed or the member signed out everywhere since this token was issued."""
+    fingerprint = payload.get("pv")
+    if fingerprint is not None and not hmac.compare_digest(str(fingerprint), password_fingerprint(user.hashed_password)):
+        return False
+    cutoff = session_cutoff(user)
+    if cutoff is None:
+        return True
+    issued = payload.get("iat")
+    if not isinstance(issued, (int, float)) or isinstance(issued, bool):
+        return False
+    return issued >= cutoff
+
+
+def end_other_sessions(user) -> None:
+    """Every session issued before now stops working (the caller commits).
+
+    Whole seconds, because tokens carry their issue time in whole seconds: a token
+    issued for this browser right after this, in the same second, still opens.
+    """
+    user.sessions_valid_from = datetime.now(timezone.utc).replace(tzinfo=None, microsecond=0)
+
+
 # A member who keeps coming back stays signed in. The dashboard's visit ping swaps a
 # cookie session older than this for a fresh 30-day one, so only someone away for a
 # whole 30 days has to log in again. Changing the password still ends every session.

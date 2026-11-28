@@ -75,6 +75,19 @@
         </ul>
       </section>
 
+      <section class="privacy-section" aria-labelledby="security-nov28-sessions-2026-heading">
+        <h2 id="security-nov28-sessions-2026-heading">November 28, 2026: Checking every way you sign in and out</h2>
+        <p>After the My library fix earlier today we went through every way a sign-in starts and ends: passwords, Google, passkeys, two-factor codes, the installed app, logging out, and sessions that run out. Here's what changed.</p>
+        <ul>
+          <li>New in Settings, under Sign-in: <strong>Sign out everywhere else</strong>. Lost a phone, or logged in on a computer that isn't yours? One button signs out every other browser, phone and installed app, and you stay signed in where you pressed it. Accounts made with Google had no way to do this before, because changing your password was the only way and they don't have one.</li>
+          <li>If your password was changed on another device, the homepage still opened an empty library with a log-in box that had no Google button. It now shows the normal homepage with "You were signed out on this browser" and every way to log in.</li>
+          <li>When a sign-in ends while your library is open, its log-in box now has the Google button too, with the same note. That box also started over every 30 seconds, which hid the two-factor code box mid-typing. It now stays where you are.</li>
+          <li>Logging in with Google on an account with two-factor codes showed an empty page instead of the code box when the browser still held an ended sign-in. The code box now shows.</li>
+          <li>Deactivating your account now signs out every device right away, and reactivating it later means logging in again. Old sign-ins used to come back to life. It also no longer asks "Are you sure you want to log out?" after you've already confirmed.</li>
+          <li>Log out in one tab and your other open library tabs now follow. Logging in as someone else in another tab reloads them too, so a tab can't keep showing the first account's library.</li>
+        </ul>
+      </section>
+
       <section class="privacy-section" aria-labelledby="signed-out-nov28-2026-heading">
         <h2 id="signed-out-nov28-2026-heading">November 28, 2026: My library no longer sends you in circles</h2>
         <p>Signing in lasts 30 days. When that ran out, your browser still remembered you, so the header kept showing My library and hid Log in. My library opened the homepage, which showed the same button again, and there was no way back in from the top of the page.</p>
