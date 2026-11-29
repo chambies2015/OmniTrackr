@@ -175,16 +175,17 @@
     return match ? match[1] + 'original_untouched' + match[2] : null;
   };
   const restore = function (img) {
-    if (!img || img.tagName !== 'IMG' || img.dataset.thumbFailed) return;
-    // A title page's poster offers phones a smaller copy through <picture>, and the <img>
-    // itself names the original. Without the <source>, the browser loads the <img>'s file.
+    if (!img || img.tagName !== 'IMG') return;
+    // A title page's poster offers phones a smaller copy through <picture>. If that copy
+    // failed, drop the <source> and the browser loads the <img>'s own file instead.
     const picture = img.parentElement && img.parentElement.tagName === 'PICTURE' ? img.parentElement : null;
-    if (picture) {
-      if (!img.currentSrc || img.currentSrc === img.src) return;
-      img.dataset.thumbFailed = '1';
+    if (picture && img.currentSrc && img.currentSrc !== img.src && picture.querySelectorAll('source').length) {
       picture.querySelectorAll('source').forEach(function (source) { source.remove(); });
       return;
     }
+    // The <img>'s own file can be a thumbnail too: a Wikimedia Commons poster is a 500-pixel
+    // copy on a computer. That one goes back to the original like any other thumbnail.
+    if (img.dataset.thumbFailed) return;
     const full = original(img.getAttribute('src') || '');
     if (!full) return;
     img.dataset.thumbFailed = '1';

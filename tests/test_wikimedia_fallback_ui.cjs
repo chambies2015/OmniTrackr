@@ -93,7 +93,8 @@ test('a phone thumbnail inside <picture> falls back to the <img> original', () =
   listeners.error.fn({ target: img });
   assert.equal(sources[0].removed, true);
   assert.equal(img.attrs.src, ORIGINAL, 'the <img> already names the original');
-  assert.equal(img.dataset.thumbFailed, '1');
+  // Nov 29 sweep: the <img>'s own file can still fall back later, so it isn't marked yet.
+  assert.equal(img.dataset.thumbFailed, undefined);
 });
 
 test('a <picture> whose original failed is left alone', () => {

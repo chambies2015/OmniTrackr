@@ -18,7 +18,7 @@ def test_phone_copies_for_each_poster_host():
     assert image_sizes.phone_copy("https://image.tmdb.org/t/p/w500/cover.jpg") == "https://image.tmdb.org/t/p/w342/cover.jpg"
     assert image_sizes.phone_copy("https://image.tmdb.org/t/p/original/cover.png") == "https://image.tmdb.org/t/p/w342/cover.png"
     assert (image_sizes.phone_copy("https://media.rawg.io/media/games/4cf/4cfc6b7f1850590a4634b08bfab308ab.jpg")
-            == "https://media.rawg.io/media/resize/420/-/games/4cf/4cfc6b7f1850590a4634b08bfab308ab.jpg")
+            == "https://media.rawg.io/media/resize/640/-/games/4cf/4cfc6b7f1850590a4634b08bfab308ab.jpg")  # wide cover, see sweep
     assert (image_sizes.phone_copy("https://is1-ssl.mzstatic.com/image/thumb/Podcasts/ab/cd/600x600bb.jpg")
             == "https://is1-ssl.mzstatic.com/image/thumb/Podcasts/ab/cd/400x400bb.webp")
     assert (image_sizes.phone_copy("https://m.media-amazon.com/images/M/MV5Babc@._V1_.jpg")
