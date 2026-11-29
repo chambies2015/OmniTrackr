@@ -19,17 +19,18 @@
   <link rel="preload" href="/static/fonts/poppins-700-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/static/fonts/poppins-800-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/fonts.css?v=20261122-cwv-1">
-  <link rel="stylesheet" href="/static/collections-public.css?v=20261120-a11y-1">
+  <link rel="stylesheet" href="/static/collections-public.css?v=20261129-lists-1">
 </head>
 <body class="site collections-page">
   <!--SITE_NAV:collections-->
   <main class="share-wrap site-wrap">
     <div class="share-card">
       <a class="back-link" href="/collections/explore">← All collections</a>
-      <header>
-        <div><p class="share-eyebrow">{{KIND}} · {{COUNT}} titles</p>
+      <header class="{{HERO_CLASS}}">
+        <div class="share-hero__copy"><p class="share-eyebrow">{{KIND}} · {{COUNT}} titles</p>
           <h1>{{TITLE}}</h1>
           <p class="share-byline">Curated by {{CURATOR}} · Updated <time datetime="{{UPDATED_ISO}}">{{UPDATED}}</time></p>
+          <p class="share-formats">{{FORMATS}}</p>
           <p class="{{INTRO_CLASS}}">{{INTRO}}</p>
           <div class="share-metrics">{{METRICS}}<button type="button" class="site-btn site-btn--ghost site-btn--sm share-button" data-share data-share-title="{{TITLE}} · on OmniTrackr">Share</button></div>
         </div>
@@ -48,8 +49,18 @@
           <button type="submit">Send report</button>
         </form>
       </section>
+      <section class="share-make" aria-labelledby="share-make-title">
+        <div>
+          <h2 id="share-make-title">Make a collection of your own</h2>
+          <p>Collections are built from your own library. Pick three or more titles, put them in order if it matters, and write a line on why each one is there. Then send the link to a friend, or publish it so it can show up in the gallery and on each title's page.</p>
+        </div>
+        <div class="share-make__actions">
+          <a class="site-btn site-btn--primary site-btn--md" href="/?collections=new" data-member-only hidden>Start a collection</a>
+          <a class="site-btn site-btn--primary site-btn--md" href="/#signup" data-entry-signup data-guest-only>Make a free library</a>
+          <a class="site-btn site-btn--ghost site-btn--md" href="/collections/explore">Browse more collections</a>
+        </div>
+      </section>
       {{RELATED}}
-      <footer class="share-footer">Liked this list? <a href="/#signup" data-entry-signup>Make a free library</a> and put together a list of your own.</footer>
     </div>
   </main>
   <!--SITE_FOOTER-->

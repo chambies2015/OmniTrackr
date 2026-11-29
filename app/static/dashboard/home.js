@@ -146,6 +146,7 @@ function openDashboardTargetFromLocation() {
   const params = new URL(window.location.href).searchParams;
   if (params.get('share') === '1') return openSharedTitleFromLocation();
   if (params.has('find')) return openFindFromLocation();
+  if (params.has('collections')) return openNewCollectionFromLocation();
   if (params.has('library_category') || params.has('library_item')) {
     // Ambiguous mixed handoffs must never race each other or choose a different title.
     if (params.has('collection')) {
@@ -161,6 +162,23 @@ function openDashboardTargetFromLocation() {
     return openLibraryItemFromLocation();
   }
   return openCollectionFromLocation();
+}
+
+// "Make a collection" on the public gallery and list pages links members to /?collections=new:
+// open the Collections tab with the name field ready. The parameter leaves the address bar.
+async function openNewCollectionFromLocation() {
+  const url = new URL(window.location.href);
+  const wanted = url.searchParams.get('collections') === 'new';
+  url.searchParams.delete('collections');
+  window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`);
+  if (!wanted) return false;
+  await switchTab('collections');
+  if (currentTab !== 'collections' || !hasStoredAuth()) return false;
+  const name = document.getElementById('collectionName');
+  if (!name) return false;
+  name.scrollIntoView({ block: 'center', behavior: 'auto' });
+  name.focus({ preventScroll: true });
+  return true;
 }
 
 function consumeCollectionNavigationTarget() {
