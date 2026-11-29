@@ -5,7 +5,8 @@ from here. Titles come from title_search (titles members track, each with a
 public /titles page); guides are the hand-written pages (franchise orders,
 "If you liked", binge lengths, best-of lists, release guides, switch guides,
 Discover); pages are the hubs in the site menu; people are the /people and
-/studios pages that have enough titles to be worth a visit.
+/studios pages that have enough titles to be worth a visit; lists are the
+published member collections the /collections/explore gallery shows.
 
 Nothing here reads a member's library or says who tracks what. Titles carry
 the same member count their /titles page already shows.
@@ -281,6 +282,82 @@ def clear_cache() -> None:
         _suggest_cache.update(entries=None, size=0, names={})
     with _popular_lock:
         _popular_cache.update(entries=None, size=0, lists={})
+    with _lists_lock:
+        _lists_cache.update(at=0.0, entries=None)
+
+
+# ---------------------------------------------------------------- member collections
+
+LIST_LIMIT = 3
+LIST_CACHE_SECONDS = 10 * 60
+LIST_CANDIDATES = 300
+_lists_cache: dict = {"at": 0.0, "entries": None}
+_lists_lock = threading.Lock()
+
+
+def _build_lists(db: Session) -> list[dict]:
+    """Published collections that pass the gallery checks, the same set /collections/explore shows."""
+    from sqlalchemy.orm import selectinload
+
+    from . import models
+    from .routers.collections import (
+        FORMAT_WORDS, PUBLIC_COLLECTION_MIN_ITEMS, _available_items, _collection_is_discoverable,
+        _gallery_order, _media_lookup_for_collections,
+    )
+
+    rows = db.query(models.Collection).options(selectinload(models.Collection.items)).join(
+        models.User, models.Collection.user_id == models.User.id
+    ).filter(
+        models.Collection.is_public == True,  # noqa: E712
+        models.Collection.moderation_status != "rejected",
+        models.User.is_active == True,  # noqa: E712
+    ).order_by(*_gallery_order("helpful")).limit(LIST_CANDIDATES).all()
+    media = _media_lookup_for_collections(db, rows)
+    entries = []
+    for rank, collection in enumerate(rows):
+        if not _collection_is_discoverable(collection, db, media):
+            continue
+        items = _available_items(collection, db, collection.user_id, media)
+        if len(items) < PUBLIC_COLLECTION_MIN_ITEMS:
+            continue
+        entry = _entry(collection.name, f"/collections/public/{collection.id}", "Collection",
+                       collection.description or "", [item["title"] for item in items])
+        formats = dict.fromkeys(FORMAT_WORDS.get(item["category"], ("", "", "titles"))[2] for item in items)
+        entry.update(picks=len(items), rank=rank, formats=", ".join(formats))
+        entries.append(entry)
+    return entries
+
+
+def list_entries(db: Session) -> list[dict]:
+    """Collections for search, kept for ten minutes (tests build them each time)."""
+    if os.getenv("TESTING", "").lower() == "true":
+        return _build_lists(db)
+    with _lists_lock:
+        if _lists_cache["entries"] is not None and time.monotonic() - _lists_cache["at"] < LIST_CACHE_SECONDS:
+            return _lists_cache["entries"]
+    try:
+        entries = _build_lists(db)
+    except Exception:
+        db.rollback()
+        return _lists_cache["entries"] or []
+    with _lists_lock:
+        _lists_cache.update(at=time.monotonic(), entries=entries)
+    return entries
+
+
+def search_lists(db: Session, text: str, limit: int = LIST_LIMIT, entries: Optional[list[dict]] = None) -> list[dict]:
+    """Collections whose name matches first, then ones that only hold a matching title or mention it."""
+    query, tokens = _query(text)
+    if not tokens:
+        return []
+    scored = []
+    for entry in list_entries(db) if entries is None else entries:
+        rank = _guide_rank(entry, query, tokens)
+        if rank is not None:
+            scored.append((rank, entry["rank"], entry))
+    scored.sort(key=lambda row: row[:2])
+    return [{"title": e["title"], "url": e["url"], "picks": e["picks"], "formats": e["formats"], "detail": e["detail"]}
+            for *_, e in scored[:limit]]
 
 
 # ---------------------------------------------------------------- titles
@@ -415,7 +492,7 @@ def search(db: Session, text: str, kind: Optional[str] = None, limit: int = titl
     entries = title_search.index(db)
     query, tokens = _query(text)
     result = {"query": " ".join((text or "").split())[:QUERY_MAX], "kind": kind,
-              "titles": [], "guides": [], "people": [], "suggestion": None, "more": False}
+              "titles": [], "guides": [], "people": [], "lists": [], "suggestion": None, "more": False}
     if not tokens:
         result["popular"] = popular(entries, kind)
         return result
@@ -434,7 +511,8 @@ def search(db: Session, text: str, kind: Optional[str] = None, limit: int = titl
     if kind is None:
         result["guides"] = search_guides(text)
         result["people"] = search_people(db, text)
-    if not (result["titles"] or result["guides"] or result["people"]):
+        result["lists"] = search_lists(db, text)
+    if not (result["titles"] or result["guides"] or result["people"] or result["lists"]):
         suggestion = suggest(text, entries, guide_entries() if kind is None else _NO_GUIDES, kind=kind)
         if suggestion and title_pages.slugify(suggestion) != query:
             result["suggestion"] = suggestion

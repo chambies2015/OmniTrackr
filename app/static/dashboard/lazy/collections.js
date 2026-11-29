@@ -94,6 +94,8 @@ function renderCollections(collections) {
       description.textContent = collection.description;
       card.appendChild(description);
     }
+    const next = collectionNextStep(collection);
+    if (next) card.appendChild(next);
     const itemList = document.createElement('div');
     itemList.className = 'collection-card__items';
     if (!collection.items.length) {
@@ -105,7 +107,20 @@ function renderCollections(collections) {
       collection.items.forEach((item, index) => {
         const row = document.createElement('div');
         row.className = `collection-card__item${item.available ? '' : ' is-unavailable'}`;
+        const itemMain = document.createElement('div');
+        itemMain.className = 'collection-card__item-main';
+        if (item.artwork_url && item.available) {
+          const thumb = document.createElement('img');
+          thumb.className = `collection-card__thumb${['music', 'podcasts', 'audiobooks'].includes(item.category) ? ' is-square' : ''}`;
+          thumb.src = item.artwork_url;
+          thumb.alt = '';
+          thumb.loading = 'lazy';
+          thumb.decoding = 'async';
+          thumb.referrerPolicy = 'no-referrer';
+          itemMain.appendChild(thumb);
+        }
         const itemCopy = document.createElement('div');
+        itemMain.appendChild(itemCopy);
         const title = document.createElement('strong');
         title.textContent = item.title;
         const meta = document.createElement('span');
@@ -150,13 +165,41 @@ function renderCollections(collections) {
         editNote.dataset.collectionItemId = item.id;
         editNote.textContent = item.curator_note ? 'Edit note' : 'Add note';
         controls.append(up, down, editNote, removeItem);
-        row.append(itemCopy, controls);
+        row.append(itemMain, controls);
         itemList.appendChild(row);
       });
     }
     card.appendChild(itemList);
     container.appendChild(card);
   });
+}
+
+// One line under the introduction saying what this list can do next: get a link, go in the
+// gallery, or reach search engines. Nothing for a list that is already as public as it gets.
+function collectionNextStep(collection) {
+  const readiness = collection.readiness || {};
+  const available = collection.items.filter(item => item.available).length;
+  let text = '';
+  if (available < 3) {
+    if (!available) return null;
+    text = `Add ${3 - available} more title${3 - available === 1 ? '' : 's'} and you can share this by link.`;
+  } else if (!collection.is_public) {
+    text = collection.link_url
+      ? 'Shared by link. To put it in the public gallery, write an introduction of at least 300 characters and publish it.'
+      : 'Ready to share. Edit & share gives you a link, or write an introduction and publish it to the gallery.';
+  } else if (collection.moderation_status === 'approved' && !readiness.search_ready) {
+    const words = Number(readiness.written_words) || 0;
+    const goal = Number(readiness.search_min_words) || 150;
+    text = `In the gallery. Search engines get the page once you've written about ${goal} words between the introduction and your notes (${words} so far). A line on a few of the titles usually does it.`;
+  } else if (collection.moderation_status !== 'approved' && collection.moderation_status !== 'rejected' && collection.moderation_status !== 'suspended') {
+    text = 'Public, but not in the gallery yet. Open Edit & share to see which check it still needs.';
+  } else {
+    return null;
+  }
+  const line = document.createElement('p');
+  line.className = 'collection-card__next';
+  line.textContent = text;
+  return line;
 }
 
 function moderatorNumber(value) {

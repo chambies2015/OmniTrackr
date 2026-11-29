@@ -5,10 +5,16 @@
    the dashboard uses; a stale hint only means the button leads to the homepage. */
 (function () {
   let hiddenForMember = [];
+  let shownForMember = [];
   function showMemberHeader() {
     document.querySelectorAll('[data-guest-only]').forEach(function (el) {
       if (!el.hidden) hiddenForMember.push(el);
       el.hidden = true;
+    });
+    // The other way round: links only a member can use (start a collection in the library).
+    document.querySelectorAll('[data-member-only]').forEach(function (el) {
+      if (el.hidden) shownForMember.push(el);
+      el.hidden = false;
     });
     document.querySelectorAll('.site-header').forEach(function (header) {
       header.classList.add('is-member');
@@ -24,9 +30,11 @@
   function recheckHeader() {
     let member = true;
     try { member = storedHint(); } catch (_) { return; }
-    if (member || !hiddenForMember.length && !document.querySelector('.site-header.is-member')) return;
+    if (member || !hiddenForMember.length && !shownForMember.length && !document.querySelector('.site-header.is-member')) return;
     hiddenForMember.forEach(function (el) { el.hidden = false; });
     hiddenForMember = [];
+    shownForMember.forEach(function (el) { el.hidden = true; });
+    shownForMember = [];
     document.querySelectorAll('.site-header').forEach(function (header) {
       header.classList.remove('is-member');
       header.querySelectorAll('.site-nav__library, .site-menu__library').forEach(function (link) { link.hidden = true; });
@@ -424,6 +432,7 @@
     const titles = data.titles || [];
     const guides = data.guides || [];
     const people = data.people || [];
+    const lists = data.lists || [];
     if (data.suggestion) {
       const fix = el('button', 'site-finder__suggest', data.suggestion);
       fix.type = 'button';
@@ -443,7 +452,13 @@
           person.role + ' · ' + person.titles + ' titles')];
       })));
     }
-    if (!titles.length && !guides.length && !people.length) {
+    if (lists.length) {
+      parts.push(group('Collections', lists.map(function (list) {
+        return [option(list.url, mark('≡', 'site-finder__mark--guide'), list.title,
+          list.picks + ' picks · ' + list.formats)];
+      })));
+    }
+    if (!titles.length && !guides.length && !people.length && !lists.length) {
       const where = kind ? ' among ' + FORMATS.find(function (f) { return f[0] === kind; })[1].toLowerCase() : '';
       const signedIn = Boolean(window.OmniSiteSave && window.OmniSiteSave.member());
       const link = el('a', '', signedIn ? 'Look it up in Add anything' : 'Start a free library');

@@ -1339,6 +1339,7 @@ function handleDelegatedClick(event) {
     'move-collection-item': () => moveCollectionItem(Number(target.dataset.collectionId), Number(target.dataset.collectionItemId), Number(target.dataset.collectionPosition)),
     'remove-collection-item': () => removeCollectionItem(Number(target.dataset.collectionId), Number(target.dataset.collectionItemId)),
     'edit-collection-note': () => editCollectionItemNote(Number(target.dataset.collectionId), Number(target.dataset.collectionItemId)),
+    'compose-collection-intro': () => composeCollectionIntro(),
     'delete-collection': () => deleteCollection(Number(target.dataset.collectionId)),
     'collection-starter': () => applyCollectionStarter(target),
     'show-register-form': () => showRegisterForm(),
