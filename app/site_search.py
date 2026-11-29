@@ -291,6 +291,7 @@ def clear_cache() -> None:
 LIST_LIMIT = 3
 LIST_CACHE_SECONDS = 10 * 60
 LIST_CANDIDATES = 300
+LIST_CHECKED = 12  # hits checked against the database on each search, so a dropped one can be replaced
 _lists_cache: dict = {"at": 0.0, "entries": None}
 _lists_lock = threading.Lock()
 
@@ -323,9 +324,40 @@ def _build_lists(db: Session) -> list[dict]:
         entry = _entry(collection.name, f"/collections/public/{collection.id}", "Collection",
                        collection.description or "", [item["title"] for item in items])
         formats = dict.fromkeys(FORMAT_WORDS.get(item["category"], ("", "", "titles"))[2] for item in items)
-        entry.update(picks=len(items), rank=rank, formats=", ".join(formats))
+        entry.update(picks=len(items), rank=rank, formats=", ".join(formats),
+                     collection_id=collection.id, snapshot=_list_snapshot(collection))
         entries.append(entry)
     return entries
+
+
+def _list_snapshot(collection) -> tuple:
+    """What a list looked like when it went into the cache. Any owner edit, report or review changes one of these."""
+    return (collection.name, collection.description, collection.moderation_status,
+            collection.approved_content_hash, collection.suspended_at)
+
+
+def _still_listed(db: Session, entries: list[dict]) -> list[dict]:
+    """The cached hits whose list is still published, by an active member, and unchanged since the cache was built.
+
+    The cache lasts ten minutes, and a member who unpublishes a list, deletes it or closes their
+    account shouldn't see its name and introduction in search for the rest of that time.
+    """
+    from . import models
+
+    ids = [entry["collection_id"] for entry in entries]
+    if not ids:
+        return []
+    rows = db.query(
+        models.Collection.id, models.Collection.name, models.Collection.description,
+        models.Collection.moderation_status, models.Collection.approved_content_hash, models.Collection.suspended_at,
+    ).join(models.User, models.Collection.user_id == models.User.id).filter(
+        models.Collection.id.in_(ids),
+        models.Collection.is_public == True,  # noqa: E712
+        models.Collection.moderation_status != "rejected",
+        models.User.is_active == True,  # noqa: E712
+    ).all()
+    current = {row[0]: tuple(row[1:]) for row in rows}
+    return [entry for entry in entries if current.get(entry["collection_id"]) == entry["snapshot"]]
 
 
 def list_entries(db: Session) -> list[dict]:
@@ -356,8 +388,20 @@ def search_lists(db: Session, text: str, limit: int = LIST_LIMIT, entries: Optio
         if rank is not None:
             scored.append((rank, entry["rank"], entry))
     scored.sort(key=lambda row: row[:2])
+    hits = [entry for *_, entry in scored[:LIST_CHECKED]]
+    if entries is None and hits:
+        try:
+            kept = _still_listed(db, hits)
+        except Exception:
+            db.rollback()
+            kept = []
+        if len(kept) < len(hits):
+            # Something changed since the cache was built: build it again on the next search.
+            with _lists_lock:
+                _lists_cache["at"] = 0.0
+        hits = kept
     return [{"title": e["title"], "url": e["url"], "picks": e["picks"], "formats": e["formats"], "detail": e["detail"]}
-            for *_, e in scored[:limit]]
+            for e in hits[:limit]]
 
 
 # ---------------------------------------------------------------- titles
