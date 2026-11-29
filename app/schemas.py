@@ -1529,9 +1529,14 @@ class CompletionReview(BaseModel):
 # Cross-media Collection Schemas
 # ============================================================================
 
+# Introductions were capped at 500 characters until Nov 29 2026. The column is Text, so a longer
+# limit changes no stored list; it leaves room for an introduction search engines will keep.
+COLLECTION_INTRO_MAX = 1200
+
+
 class CollectionCreate(BaseModel):
     name: str = Field(..., min_length=1, max_length=80, description="Collection name")
-    description: Optional[str] = Field(None, max_length=500, description="Optional private collection note")
+    description: Optional[str] = Field(None, max_length=COLLECTION_INTRO_MAX, description="Optional private collection note")
     cover_url: Optional[str] = Field(None, max_length=1000, description="Optional public collection artwork URL")
     ranked: bool = Field(False, description="Show the list as a ranking (#1, #2, #3) when shared")
 
@@ -1553,7 +1558,7 @@ class CollectionCreate(BaseModel):
 
 class CollectionUpdate(BaseModel):
     name: Optional[str] = Field(None, min_length=1, max_length=80)
-    description: Optional[str] = Field(None, max_length=500)
+    description: Optional[str] = Field(None, max_length=COLLECTION_INTRO_MAX)
     cover_url: Optional[str] = Field(None, max_length=1000)
     is_public: Optional[bool] = None
     ranked: Optional[bool] = None
@@ -1611,6 +1616,10 @@ class CollectionReadiness(BaseModel):
     word_count: int = 0
     item_count: int = 0
     checks: dict[str, bool] = Field(default_factory=dict)
+    # Nov 29 2026: search engines only get lists with this many words of the owner's writing.
+    search_ready: bool = False
+    written_words: int = 0
+    search_min_words: int = 0
 
 
 class Collection(BaseModel):

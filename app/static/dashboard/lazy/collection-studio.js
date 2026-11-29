@@ -274,9 +274,13 @@ function renderCollectionReadinessChecklist(collection) {
   const title = document.getElementById('collectionStudioName')?.value.trim() || '';
   const availableItems = collection.items.filter(item => item.available).length;
   const savedTextIsCurrent = description === (collection.description || '').trim() && title === collection.name;
+  const notes = collection.items.filter(item => item.available).map(item => item.curator_note || '');
+  const written = collectionWordCount(description) + notes.reduce((total, note) => total + collectionWordCount(note), 0);
+  const searchGoal = Number(collection.readiness?.search_min_words) || 150;
   const rows = [
     [availableItems >= 3, `${Math.min(availableItems, 3)}/3 titles (enough for a share link and the gallery)`],
     [description.length >= 300, `${Math.min(description.length, 300)}/300 introduction characters (gallery only)`],
+    [written >= searchGoal ? true : 'info', `${Math.min(written, searchGoal)}/${searchGoal} words in your introduction and notes (for Google and other search engines; optional)`],
     [
       savedTextIsCurrent ? Boolean(collection.readiness?.discover_ready) : null,
       savedTextIsCurrent
@@ -287,10 +291,48 @@ function renderCollectionReadinessChecklist(collection) {
   list.replaceChildren();
   rows.forEach(([ready, label]) => {
     const item = document.createElement('li');
-    item.className = ready === true ? 'is-ready' : ready === false ? 'needs-work' : 'is-pending';
-    item.textContent = `${ready === true ? '✓' : ready === false ? '•' : '…'} ${label}`;
+    item.className = ready === true ? 'is-ready' : ready === false ? 'needs-work' : ready === 'info' ? 'is-info' : 'is-pending';
+    item.textContent = `${ready === true ? '✓' : ready === false || ready === 'info' ? '•' : '…'} ${label}`;
     list.appendChild(item);
   });
+}
+
+function collectionWordCount(text) {
+  return (String(text || '').match(/[\p{L}\p{N}_'-]+/gu) || []).length;
+}
+
+// "Answer three questions": each answer goes into the introduction as written, as its own
+// sentence, so members don't start from an empty box. Nothing is reworded or added.
+function composeCollectionIntro() {
+  const field = document.getElementById('collectionStudioDescription');
+  if (!field) return;
+  const ids = ['collectionIntroWho', 'collectionIntroWhy', 'collectionIntroStart'];
+  const answers = ids.map(id => document.getElementById(id))
+    .map(input => (input?.value || '').replace(/\s+/g, ' ').trim())
+    .filter(Boolean)
+    .map(answer => {
+      const first = answer.charAt(0).toLocaleUpperCase() + answer.slice(1);
+      return /[.!?…"')\]]$/.test(first) ? first : `${first}.`;
+    });
+  if (!answers.length) {
+    document.getElementById('collectionIntroWho')?.focus();
+    return;
+  }
+  const current = field.value.trim();
+  const added = answers.join(' ');
+  const limit = Number(field.maxLength) > 0 ? Number(field.maxLength) : 1200;
+  const combined = current ? `${current}\n\n${added}` : added;
+  if (combined.length > limit) {
+    showNotice(`That would make the introduction longer than ${limit} characters. Shorten an answer or the text above.`);
+    return;
+  }
+  field.value = combined;
+  ids.forEach(id => { const input = document.getElementById(id); if (input) input.value = ''; });
+  const helper = document.getElementById('collectionIntroHelper');
+  if (helper) helper.open = false;
+  updateCollectionReadinessDraft();
+  field.focus();
+  field.setSelectionRange(field.value.length, field.value.length);
 }
 
 function updateCollectionReadinessDraft() {
@@ -395,23 +437,74 @@ async function moveCollectionItem(collectionId, itemId, position) {
   } catch (error) { showNotice('Could not reorder this collection. Please try again.'); }
 }
 
-async function editCollectionItemNote(collectionId, itemId) {
+// The note under a title, edited in place on the collection's card (it used to be a prompt()).
+function editCollectionItemNote(collectionId, itemId) {
   const collection = collectionsCache.find(item => item.id === collectionId);
   const item = collection?.items.find(entry => entry.id === itemId);
-  if (!item) return;
-  const curatorNote = prompt('What should readers notice about this pick?', item.curator_note || '');
-  if (curatorNote === null) return;
-  if (curatorNote.length > 500) {
-    showNotice('Curator notes can be up to 500 characters.');
-    return;
-  }
-  try {
-    const response = await authenticatedFetch(`${API_BASE}/collections/${collectionId}/items/${itemId}`, {
-      method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ curator_note: curatorNote }),
-    });
-    if (!response.ok) throw new Error('Unable to update note');
-    loadCollections();
-  } catch (error) { showNotice('Could not save that curator note. Please try again.'); }
+  const button = document.querySelector(`[data-action="edit-collection-note"][data-collection-id="${collectionId}"][data-collection-item-id="${itemId}"]`);
+  const copy = button?.closest('.collection-card__item')?.querySelector('.collection-card__item-main > div');
+  if (!item || !copy) return;
+  const open = copy.querySelector('.collection-note-editor');
+  if (open) { open.querySelector('textarea')?.focus(); return; }
+  const editor = document.createElement('div');
+  editor.className = 'collection-note-editor';
+  const label = document.createElement('label');
+  label.className = 'sr-only';
+  label.htmlFor = `collectionNote-${itemId}`;
+  label.textContent = `Note on ${item.title}`;
+  const field = document.createElement('textarea');
+  field.id = `collectionNote-${itemId}`;
+  field.maxLength = 500;
+  field.rows = 3;
+  field.placeholder = 'What should readers notice? Where should they start? Who will like it?';
+  field.value = item.curator_note || '';
+  const row = document.createElement('div');
+  row.className = 'collection-note-editor__row';
+  const save = document.createElement('button');
+  save.type = 'button';
+  save.dataset.noteSave = '';
+  save.textContent = 'Save note';
+  const cancel = document.createElement('button');
+  cancel.type = 'button';
+  cancel.textContent = 'Cancel';
+  const count = document.createElement('small');
+  const updateCount = () => { count.textContent = `${field.value.length}/500`; };
+  updateCount();
+  row.append(save, cancel, count);
+  editor.append(label, field, row);
+  const existing = copy.querySelector('.collection-card__item-note');
+  if (existing) existing.hidden = true;
+  copy.appendChild(editor);
+  button.disabled = true;
+  const close = () => {
+    editor.remove();
+    if (existing) existing.hidden = false;
+    button.disabled = false;
+    button.focus();
+  };
+  field.addEventListener('input', updateCount);
+  field.addEventListener('keydown', event => {
+    if (event.key === 'Escape') { event.preventDefault(); close(); }
+    if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) { event.preventDefault(); save.click(); }
+  });
+  cancel.addEventListener('click', close);
+  save.addEventListener('click', async () => {
+    save.disabled = true;
+    save.textContent = 'Saving…';
+    try {
+      const response = await authenticatedFetch(`${API_BASE}/collections/${collectionId}/items/${itemId}`, {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ curator_note: field.value }),
+      });
+      if (!response.ok) throw new Error('Unable to update note');
+      await loadCollections();
+    } catch (error) {
+      save.disabled = false;
+      save.textContent = 'Save note';
+      showNotice('Could not save that note. Please try again.');
+    }
+  });
+  field.focus();
+  field.setSelectionRange(field.value.length, field.value.length);
 }
 
 async function removeCollectionItem(collectionId, itemId) {

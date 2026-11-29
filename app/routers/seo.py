@@ -18,7 +18,7 @@ from ..discover_guides import GUIDES
 from ..page_hints import SPECULATION_RULES, SPECULATION_RULES_PATH
 from .. import review_quality
 from ..review_quality import AD_MIN_REVIEW_WORDS, MIN_INDEXED_LISTING_REVIEWS, evaluate_public_review, word_count
-from .collections import _approval_is_current, _media_lookup_for_collections
+from .collections import _approval_is_current, _collection_is_searchable, _media_lookup_for_collections
 from .reviews import _current_state_hides_review
 
 router = APIRouter(tags=["seo"])
@@ -197,6 +197,9 @@ def _database_parts(db: Session) -> list[str]:
             )
             if available_count >= 3:
                 eligible_collection_count += 1
+                # In the gallery, but too little of the owner's own writing for search (see collection_quality).
+                if not _collection_is_searchable(collection, db, collection_media):
+                    continue
                 # The list's own dates; it is re-approved whenever its content changes.
                 changed = max((moment for moment in (collection.approved_at, collection.published_at, collection.created_at)
                                if moment), default=None)
@@ -725,7 +728,7 @@ The tier list maker at {base_url}/tier-list ranks movies, TV shows, anime, games
 The top nine maker at {base_url}/top-nine turns the nine films, shows, games, albums, books and other titles someone loved most in a year into a 3x3 grid, with a 1080x1440 picture for a feed post, a 1080x1920 story picture and a link where friends tap the squares they have seen too. It works without an account.
 The binge calculator at {base_url}/binge-calculator works out how many hours a TV show, anime, film series, book series, audiobook or game takes, and either the finish date at a chosen pace or the daily time needed to finish by a chosen date. "How long does it take" guides (for example {base_url}/binge-calculator/breaking-bad and {base_url}/binge-calculator/harry-potter) give hand-checked lengths season by season, book by book or film by film, with what the total leaves out. The break planner at {base_url}/break fills days off (Thanksgiving weekend, Christmas to New Year's, the US long weekends or any dates up to sixteen days) from a member's own library, day by day, with how much time each day has; its guide explains how to plan a long weekend of shows, films, books and games, and visitors can try it on a sample list.
 
-Automatically qualified member collections are browsable at {base_url}/collections/explore. Share-ready collections that miss the stricter discovery checks remain available only by direct link and stay outside the search index. Version-bound reports can temporarily unlist a collection without deleting it.
+Automatically qualified member collections are browsable at {base_url}/collections/explore. Share-ready collections that miss the stricter discovery checks remain available only by direct link and stay outside the search index. Gallery collections are only listed in the sitemap and open to search engines once their owner has written about 150 words across the introduction and the notes. Version-bound reports can temporarily unlist a collection without deleting it.
 
 ## Quality and Advertising Boundaries
 - Public ad-eligible pages are intended to be original, useful, and readable before signup.

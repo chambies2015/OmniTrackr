@@ -45,7 +45,7 @@ def _kind(value: str) -> Optional[str]:
 def search_api(request: Request, response: Response, q: str = Query("", max_length=200),
                kind: str = Query("", max_length=20), limit: int = Query(8, ge=1, le=API_LIMIT_MAX),
                db: Session = Depends(get_db)):
-    """Titles, guides, pages and people for one search; popular titles for an empty one. No account needed."""
+    """Titles, guides, pages, member collections and people for one search; popular titles for an empty one."""
     response.headers["Cache-Control"] = "public, max-age=300"
     return site_search.search(db, q, _kind(kind), limit=limit)
 
@@ -142,6 +142,17 @@ def _people_html(people: list[dict]) -> str:
             f'<ul class="search-people">{links}</ul></section>')
 
 
+def _lists_html(lists: list[dict]) -> str:
+    if not lists:
+        return ""
+    cards = "".join(
+        f'<li><a href="{_e(item["url"])}"><span class="search-guide__section">Collection · {_e(item["picks"])} picks</span>'
+        f'<strong>{_e(item["title"])}</strong><span>{_e(item["formats"])}</span></a></li>'
+        for item in lists)
+    return ('<section class="search-section" aria-labelledby="search-lists"><h2 id="search-lists">Collections</h2>'
+            f'<ul class="search-guides">{cards}</ul></section>')
+
+
 def _empty_html(q: str, kind: Optional[str], signed_in: bool) -> str:
     where = f" among {KIND_PLURALS[kind].lower()}" if kind else ""
     lines = [f'<h2>Nothing called “{_e(q)}”{_e(where)} yet</h2>']
@@ -193,6 +204,7 @@ def render(db: Session, q: str, kind: Optional[str], signed_in: bool) -> str:
         if not result["titles"]:
             body.append(_empty_html(q, kind, signed_in))
         body.append(_guides_html(result["guides"]))
+        body.append(_lists_html(result.get("lists", [])))
         body.append(_people_html(result["people"]))
     else:
         popular = site_search.popular(title_search.index(db), kind, limit=POPULAR_ON_PAGE)

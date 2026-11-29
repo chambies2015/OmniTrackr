@@ -66,11 +66,11 @@
   <link rel="apple-touch-startup-image" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" href="/static/splash/launch-1260x2736.png?v=20261118-app-1">
   <script src="/static/pwa.js?v=20261118-app-1" defer></script>
   <script src="/static/visit.js?v=20261118-search-1" defer></script>
-  <link rel="preload" href="./styles.css?v=20261121-text-limits-1" as="style">
+  <link rel="preload" href="./styles.css?v=20261129-lists-1" as="style">
   <link rel="preload" href="/static/fonts/poppins-700-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/static/fonts/poppins-800-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/fonts.css?v=20261009-fonts-1">
-  <link rel="stylesheet" href="./styles.css?v=20261121-text-limits-1">
+  <link rel="stylesheet" href="./styles.css?v=20261129-lists-1">
   <link rel="stylesheet" href="/static/progress.css?v=20260922-progress">
   <link rel="stylesheet" href="/static/episodes.css?v=20261121-sweep-1">
   <link rel="stylesheet" href="/static/app-theme.css?v=20261114-search-1">
@@ -2416,7 +2416,7 @@
       <section class="collections-hero">
         <p class="collections-hero__eyebrow">Private by default · share only by choice</p>
         <h2>Collections</h2>
-        <p>Make a list of anything in your library: a ranked top 10, comfort rewatches, where a newcomer should start. Once it has three titles you can send it to anyone with a link. Write a short introduction and it can also go in the public gallery.</p>
+        <p>Make a list of anything in your library: a ranked top 10, comfort rewatches, where a newcomer should start. Once it has three titles you can send it to anyone with a link. Write a short introduction and it can also go in the <a href="/collections/explore" target="_blank" rel="noopener">public gallery</a>.</p>
       </section>
       <section class="card collections-create">
         <h3>Create a collection</h3>
@@ -2431,7 +2431,7 @@
             <button type="button" data-action="collection-starter" data-starter-name="Perfect for a rainy weekend">Rainy weekend</button>
           </div>
           <input id="collectionRanked" type="hidden" value="">
-          <textarea id="collectionDescription" maxlength="500" rows="2" placeholder="What belongs here? Private until you choose to publish."></textarea>
+          <textarea id="collectionDescription" maxlength="1200" rows="2" placeholder="What belongs here? Private until you choose to publish."></textarea>
           <button type="submit" class="action-btn">Create collection</button>
         </form>
       </section>
@@ -4280,7 +4280,18 @@
           <label for="collectionStudioName">Collection title</label>
           <input id="collectionStudioName" type="text" maxlength="80" required>
           <label for="collectionStudioDescription">Your introduction</label>
-          <textarea id="collectionStudioDescription" maxlength="500" rows="5" aria-describedby="collectionStudioHint" placeholder="Optional for a share link. What ties these together, and who is the list for?"></textarea>
+          <textarea id="collectionStudioDescription" maxlength="1200" rows="5" aria-describedby="collectionStudioHint" placeholder="Optional for a share link. What ties these together, and who is the list for?"></textarea>
+          <details id="collectionIntroHelper" class="collection-intro-helper">
+            <summary>Not sure what to write? Answer three questions</summary>
+            <p class="collection-studio-modal__hint">Your answers go into the introduction as you wrote them. Change anything you like before you save.</p>
+            <label for="collectionIntroWho">Who is this list for?</label>
+            <textarea id="collectionIntroWho" maxlength="300" rows="2" placeholder="For anyone who loved Arrival and wants more films that take their time."></textarea>
+            <label for="collectionIntroWhy">What ties these titles together?</label>
+            <textarea id="collectionIntroWhy" maxlength="400" rows="2" placeholder="They're all slow at the start and pay it back in the last act."></textarea>
+            <label for="collectionIntroStart">Where should someone start, and why?</label>
+            <textarea id="collectionIntroStart" maxlength="300" rows="2" placeholder="Start with the shortest one. If it works for you, the rest will."></textarea>
+            <button type="button" class="action-btn collection-intro-helper__add" data-action="compose-collection-intro">Add to my introduction</button>
+          </details>
           <label for="collectionStudioCover">Collection artwork URL <span class="content-muted">(optional)</span></label>
           <input id="collectionStudioCover" type="url" maxlength="1000" placeholder="https://…">
           <label class="collection-studio-modal__publish"><input id="collectionStudioRanked" type="checkbox"> Ranked list <span class="content-muted">(the shared page shows #1, #2, #3 in your order)</span></label>
@@ -4295,7 +4306,7 @@
             <p class="collection-studio-modal__hint">Anyone with the link sees the titles, their order and your notes, never your ratings or progress. Link-only lists stay out of search and the public gallery. Three titles is all it needs.</p>
             <div id="collectionStudioLink" class="collection-studio-link__body"></div>
           </section>
-          <p id="collectionStudioHint" class="collection-studio-modal__hint"><strong>Public gallery.</strong> Publishing puts the list on its own public page and, once it passes the automatic checks (a real introduction of at least 300 characters, three titles, safe wording), in the gallery, on title pages and in search.</p>
+          <p id="collectionStudioHint" class="collection-studio-modal__hint"><strong>Public gallery.</strong> Publishing puts the list on its own public page and, once it passes the automatic checks (a real introduction of at least 300 characters, three titles, safe wording), in the gallery, on title pages and in OmniTrackr's search. Search engines like Google get the page once you've written about 150 words between the introduction and your notes on the titles.</p>
           <ul id="collectionReadinessChecklist" class="collection-readiness-checklist" aria-live="polite"></ul>
           <label class="collection-studio-modal__publish"><input id="collectionStudioPublic" type="checkbox"> Publish this collection publicly</label>
           <p id="collectionStudioError" class="collection-studio-modal__error" role="alert" hidden></p>

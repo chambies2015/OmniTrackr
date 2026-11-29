@@ -21,7 +21,7 @@ from sqlalchemy.orm import Session, selectinload
 from ..integer_bounds import PositiveDatabaseId
 from ..admin_access import is_moderator, moderator_usernames
 from .. import funnel, models, schemas
-from ..collection_quality import evaluate_public_collection
+from ..collection_quality import SEARCH_MIN_WRITTEN_WORDS, evaluate_public_collection
 from ..review_quality import is_public_review_safe
 from ..site_chrome import apply_site_chrome, editorial_picks, message_page
 from ..csp import strict_html_response
@@ -480,6 +480,9 @@ def _serialize_collection(
             "share_ready": quality.share_ready,
             "link_ready": _link_ready(collection, db, media_lookup),
             "discover_ready": quality.discover_ready and not suspended and collection.moderation_status != "rejected",
+            "search_ready": quality.search_ready and not suspended and collection.moderation_status != "rejected",
+            "written_words": quality.written_words,
+            "search_min_words": SEARCH_MIN_WRITTEN_WORDS,
             "character_count": quality.character_count,
             "word_count": quality.word_count,
             "item_count": quality.item_count,
@@ -542,6 +545,16 @@ def _collection_is_discoverable(
         and _collection_quality(collection, db, media_lookup).discover_ready
         and not _current_report_state_hides_collection(collection, db, media_lookup)
     )
+
+
+def _collection_is_searchable(
+    collection: models.Collection,
+    db: Session,
+    media_lookup: dict | None = None,
+) -> bool:
+    """Discoverable, and the owner wrote enough for search engines to get the page (see collection_quality)."""
+    return _collection_is_discoverable(collection, db, media_lookup) and _collection_quality(
+        collection, db, media_lookup).search_ready
 
 
 def _link_ready(collection: models.Collection, db: Session, media_lookup: dict | None = None) -> bool:
@@ -1094,23 +1107,159 @@ def _credit_html(credit: tuple[str, str] | None) -> str:
     return f'<a href="{escape(link, quote=True)}">{escape(name)}</a>'
 
 
-def _gallery_card(collection: models.Collection, items: list[dict], credit: tuple[str, str] | None) -> str:
-    cover = collection.cover_url or next((item["artwork_url"] for item in items if item["artwork_url"]), "")
-    image = (
-        f'<img src="{escape(cover, quote=True)}" alt="" loading="lazy" referrerpolicy="no-referrer">'
-        if cover else '<span class="collection-tile__placeholder" aria-hidden="true">✦</span>'
+# Library category -> (format key used by the --fmt-* colours, one, many).
+FORMAT_WORDS = {
+    "movies": ("movie", "film", "films"),
+    "tv-shows": ("tv", "show", "shows"),
+    "anime": ("anime", "anime", "anime"),
+    "video-games": ("game", "game", "games"),
+    "music": ("album", "album", "albums"),
+    "books": ("book", "book", "books"),
+    "manga": ("manga", "manga", "manga"),
+    "podcasts": ("podcast", "podcast", "podcasts"),
+    "audiobooks": ("audiobook", "audiobook", "audiobooks"),
+}
+GALLERY_CHIPS = (
+    ("", "All"), ("movies", "Movies"), ("tv-shows", "TV"), ("anime", "Anime"), ("video-games", "Games"),
+    ("music", "Music"), ("books", "Books"), ("manga", "Manga"), ("podcasts", "Podcasts"), ("audiobooks", "Audiobooks"),
+)
+SORT_LABELS = {"helpful": "Most helpful", "newest": "Newest", "popular": "Most read"}
+
+
+SQUARE_ART = {"music", "podcasts", "audiobooks"}
+
+
+def _artwork(collection: models.Collection, items: list[dict], limit: int) -> list[tuple[str, bool]]:
+    """(url, square) for the list's cover, then its titles' posters, without repeats.
+
+    Album, podcast and audiobook covers are square; the rest are posters and book covers.
+    """
+    found: list[tuple[str, bool]] = []
+    seen = set()
+    candidates = [(collection.cover_url, False)] + [(item["artwork_url"], item["category"] in SQUARE_ART) for item in items]
+    for url, square in candidates:
+        if url and url not in seen:
+            seen.add(url)
+            found.append((url, square))
+        if len(found) >= limit:
+            break
+    return found
+
+
+def _format_tally(items: list[dict]) -> list[tuple[str, str]]:
+    """[(format key, "3 films"), ...] in the order the list first uses each format."""
+    counts: dict[str, int] = {}
+    for item in items:
+        counts[item["category"]] = counts.get(item["category"], 0) + 1
+    tally = []
+    for category, count in counts.items():
+        key, one, many = FORMAT_WORDS.get(category, ("", "title", "titles"))
+        tally.append((key, f"{count} {one if count == 1 else many}"))
+    return tally
+
+
+def _format_dots(items: list[dict]) -> str:
+    return "".join(
+        f'<span class="list-format" data-kind="{key}">{escape(label)}</span>'
+        for key, label in _format_tally(items)
     )
-    categories = " · ".join(dict.fromkeys(item["category_label"] for item in items))
+
+
+def _poster_stack(images: list[tuple[str, bool]], class_name: str, placeholder: str) -> str:
+    if not images:
+        return f'<span class="{class_name} {class_name}--empty" aria-hidden="true">{escape(placeholder)}</span>'
+    square_class = ' class="is-square"'
+    posters = "".join(
+        f'<img src="{escape(url, quote=True)}"{square_class if square else ""} alt="" '
+        'loading="lazy" decoding="async" referrerpolicy="no-referrer">'
+        for url, square in images
+    )
+    # The first poster again, blurred, fills the space behind the fan.
+    backdrop = (f'<img class="{class_name}__glow" src="{escape(images[0][0], quote=True)}" alt="" loading="lazy" '
+                'decoding="async" referrerpolicy="no-referrer">')
+    return f'<span class="{class_name}" data-count="{len(images)}">{backdrop}<span class="{class_name}__fan">{posters}</span></span>'
+
+
+def _gallery_card(collection: models.Collection, items: list[dict], credit: tuple[str, str] | None) -> str:
+    stack = _poster_stack(_artwork(collection, items, 3), "collection-tile__stack", "✦")
+    ranked = '<span class="collection-tile__ranked">Ranked</span>' if collection.ranked else ""
     return (
         '<article class="collection-tile">'
-        f'<a class="collection-tile__art" href="/collections/public/{collection.id}" tabindex="-1" aria-hidden="true">{image}</a>'
+        f'<a class="collection-tile__art" href="/collections/public/{collection.id}" tabindex="-1" aria-hidden="true">{stack}{ranked}</a>'
         '<div class="collection-tile__copy">'
-        f'<p>{escape(categories)}</p><h2><a href="/collections/public/{collection.id}">{escape(collection.name)}</a></h2>'
+        f'<p class="collection-tile__formats">{_format_dots(items)}</p><h2><a href="/collections/public/{collection.id}">{escape(collection.name)}</a></h2>'
         f'<span>{len(items)} picks · {collection.helpful_count or 0} helpful</span>'
         f'<span class="collection-tile__curator">By {_credit_html(credit)}</span>'
         f'<p class="collection-tile__intro">{escape((collection.description or "")[:180])}</p>'
         '</div></article>'
     )
+
+
+def _excerpt(text: str, limit: int) -> str:
+    text = " ".join((text or "").split())
+    if len(text) <= limit:
+        return text
+    return text[:limit].rsplit(" ", 1)[0].rstrip(",;:.") + "…"
+
+
+def _feature_card(collection: models.Collection, items: list[dict], credit: tuple[str, str] | None, sort: str) -> str:
+    """The first list in the gallery, shown large: a fan of posters, the start of the introduction and the top three."""
+    label = {"helpful": "Most helpful right now", "newest": "Newest list", "popular": "Most read"}[sort]
+    stack = _poster_stack(_artwork(collection, items, 5), "list-feature__stack", "✦")
+    peek = "".join(
+        f'<li><span>{"#" + str(position) if collection.ranked else str(position).zfill(2)}</span>{escape(item["title"])}</li>'
+        for position, item in enumerate(items[:3], 1)
+    )
+    more = len(items) - 3
+    return (
+        '<article class="list-feature" aria-labelledby="list-feature-title">'
+        f'<a class="list-feature__art" href="/collections/public/{collection.id}" tabindex="-1" aria-hidden="true">{stack}</a>'
+        '<div class="list-feature__copy">'
+        f'<p class="list-feature__eyebrow">{escape(label)}{" · Ranked" if collection.ranked else ""}</p>'
+        f'<h2 id="list-feature-title"><a href="/collections/public/{collection.id}">{escape(collection.name)}</a></h2>'
+        f'<p class="list-feature__by">By {_credit_html(credit)} · {len(items)} picks</p>'
+        f'<p class="list-feature__formats">{_format_dots(items)}</p>'
+        f'<p class="list-feature__intro">{escape(_excerpt(collection.description or "", 320))}</p>'
+        f'<ol class="list-feature__peek">{peek}</ol>'
+        + (f'<p class="list-feature__more">and {more} more</p>' if more > 0 else "")
+        + f'<a class="site-btn site-btn--primary site-btn--md" href="/collections/public/{collection.id}">Read the list</a>'
+        '</div></article>'
+    )
+
+
+def _hero_wall(shown: list[tuple]) -> str:
+    """Posters from the lists on the page for the hero: one from each list first, then the rest."""
+    queues = [[url for url, _ in _artwork(collection, items, 6)] for collection, items in shown[:12]]
+    picked: list[str] = []
+    depth = 0
+    while len(picked) < 12 and any(len(queue) > depth for queue in queues):
+        for queue in queues:
+            if len(queue) > depth and queue[depth] not in picked:
+                picked.append(queue[depth])
+                if len(picked) >= 12:
+                    break
+        depth += 1
+    if len(picked) < 6:
+        return ""
+    lazy = ' loading="lazy"'
+    posters = "".join(
+        f'<img src="{escape(url, quote=True)}" alt="" decoding="async" referrerpolicy="no-referrer"'
+        f'{lazy if index >= 6 else ""}>'
+        for index, url in enumerate(picked)
+    )
+    return f'<div class="lists-hero__wall" aria-hidden="true" data-count="{len(picked)}">{posters}</div>'
+
+
+def _chips_html(normalized_query: str, category: str, sort: str) -> str:
+    links = []
+    for value, label in GALLERY_CHIPS:
+        params = [(key, val) for key, val in (("q", normalized_query), ("category", value),
+                                               ("sort", "" if sort == "helpful" else sort)) if val]
+        href = "/collections/explore" + ("?" + "&".join(f"{key}={quote(val, safe='')}" for key, val in params) if params else "")
+        current = ' aria-current="page"' if value == category else ""
+        kind = FORMAT_WORDS[value][0] if value else ""
+        links.append(f'<a class="lists-chip" href="{escape(href, quote=True)}" data-kind="{kind}"{current}>{escape(label)}</a>')
+    return f'<nav class="lists-chips" aria-label="Lists by format">{"".join(links)}</nav>'
 
 
 def _title_identities(items: list[dict]) -> set[tuple[str, str]]:
@@ -1192,11 +1341,16 @@ def explore_collections(
         if len(shown) >= 48 or len(collections) < GALLERY_BATCH:
             break
     credits = _curator_credits(db, [collection for collection, _ in shown])
-    cards = [_gallery_card(collection, items, credits.get(collection.user_id)) for collection, items in shown]
+    filtered = bool(normalized_query or category)
+    # Unfiltered, the first list in the chosen order is shown large above the grid.
+    featured = shown[0] if shown and not filtered else None
+    grid = shown[1:] if featured else shown
+    cards = [_gallery_card(collection, items, credits.get(collection.user_id)) for collection, items in grid]
     template = apply_site_chrome((Path(__file__).parents[1] / "templates" / "collection_gallery.html").read_text(encoding="utf-8"))
-    if cards:
+    total = len(shown)
+    if shown:
         gallery_content = "".join(cards)
-    elif normalized_query or category or sort != "helpful":
+    elif filtered or sort != "helpful":
         gallery_content = '<div class="collection-gallery__empty"><h2>No collections found</h2><p>Try a different search or media type.</p></div>'
     else:
         gallery_content = editorial_picks(
@@ -1204,29 +1358,35 @@ def explore_collections(
             "Member collections join this gallery once they pass the discovery checks. Until then, these "
             "editorial trails connect films, series, anime, games, albums, and books around one idea.",
         )
+    if total:
+        noun = "list" if total == 1 else "lists"
+        where = f" with {dict(GALLERY_CHIPS)[category].lower()}" if category else ""
+        matching = f" matching “{normalized_query}”" if normalized_query else ""
+        summary = f"{total} {noun}{where}{matching} · {SORT_LABELS[sort].lower()} first"
+    elif filtered:
+        summary = "Nothing matches yet"
+    else:
+        summary = "Editorial picks while the gallery fills"
+    wall = _hero_wall(shown) if not filtered else ""
     values = {
         "COLLECTIONS": gallery_content,
+        "FEATURE": _feature_card(featured[0], featured[1], credits.get(featured[0].user_id), sort) if featured else "",
+        "HERO_WALL": wall,
+        "HERO_CLASS": "lists-hero site-hero" + (" lists-hero--wall" if wall else ""),
+        "CHIPS": _chips_html(normalized_query, category, sort),
         "QUERY": escape(normalized_query, quote=True),
         "CATEGORY": escape(category, quote=True),
-        "COUNT": (f"{len(cards)} approved collection(s)" if cards or normalized_query or category
-                  else "Editorial picks while the gallery fills"),
-        "SELECT_ALL": "selected" if not category else "",
-        "SELECT_MOVIES": "selected" if category == "movies" else "",
-        "SELECT_TV_SHOWS": "selected" if category == "tv-shows" else "",
-        "SELECT_ANIME": "selected" if category == "anime" else "",
-        "SELECT_VIDEO_GAMES": "selected" if category == "video-games" else "",
-        "SELECT_MUSIC": "selected" if category == "music" else "",
-        "SELECT_BOOKS": "selected" if category == "books" else "",
-        "SELECT_MANGA": "selected" if category == "manga" else "",
-        "SELECT_PODCASTS": "selected" if category == "podcasts" else "",
-        "SELECT_AUDIOBOOKS": "selected" if category == "audiobooks" else "",
+        "COUNT": escape(summary),
         "SORT_HELPFUL": "selected" if sort == "helpful" else "",
         "SORT_NEWEST": "selected" if sort == "newest" else "",
         "SORT_POPULAR": "selected" if sort == "popular" else "",
     }
     # One pass, so a name or description containing "{{KEY}}" is never filled in a second time.
     template = re.sub(r"\{\{([A-Z_]+)\}\}", lambda match: values.get(match.group(1), match.group(0)), template)
-    gallery_is_indexable = not normalized_query and not category and sort == "helpful" and len(cards) >= PUBLIC_COLLECTION_GALLERY_MIN
+    if not category:
+        # The hidden category field only keeps a chip's format when the search box is used.
+        template = template.replace('<input type="hidden" name="category" value="">', "")
+    gallery_is_indexable = not normalized_query and not category and sort == "helpful" and total >= PUBLIC_COLLECTION_GALLERY_MIN
     if not gallery_is_indexable:
         template = template.replace(
             '<meta name="robots" content="index, follow">',
@@ -1344,7 +1504,7 @@ def _render_collection_page(
         + "".join(_gallery_card(candidate, candidate_items, credits.get(candidate.user_id)) for candidate, candidate_items in related)
         + '</div><p class="related-collections__more"><a href="/collections/explore">Browse every collection →</a></p></section>'
     ) if related else ""
-    cover = collection.cover_url or next((item["artwork_url"] for item in items if item["artwork_url"]), "")
+    artwork = _artwork(collection, items, 5)
     kind = "Ranked list" if ranked else ("Shared list" if link_only else "Shared collection")
     meta_description = description[:160] if description else (
         f"{len(items)} picks: " + ", ".join(item["title"] for item in items[:5])
@@ -1391,9 +1551,11 @@ def _render_collection_page(
         "RELATED": related_html,
         "ROBOTS": "index, follow" if indexable else "noindex, follow",
         "COVER": (
-            f'<img class="share-cover" src="{escape(cover, quote=True)}" alt="" referrerpolicy="no-referrer">'
-            if cover else ""
+            f'<div class="share-hero__art" aria-hidden="true">{_poster_stack(artwork, "share-stack", "✦")}</div>'
+            if artwork else ""
         ),
+        "HERO_CLASS": "share-hero" + (" share-hero--art" if artwork else ""),
+        "FORMATS": _format_dots(items),
         "OG_IMAGE": (
             f'<meta property="og:image" content="https://omnitrackr.xyz{escape(path, quote=True)}/card.png">'
             '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
@@ -1436,7 +1598,7 @@ def public_collection(
     return _render_collection_page(
         collection, request, db, viewer,
         path=f"/collections/public/{collection.id}",
-        indexable=_approval_is_current(collection, db, media_lookup),
+        indexable=_collection_is_searchable(collection, db, media_lookup),
         link_only=False,
     )
 
