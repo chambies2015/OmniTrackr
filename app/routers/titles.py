@@ -51,6 +51,12 @@ def _singular(kind: str) -> str:
     return label if kind == "tv" else label.lower()
 
 
+def _with_article(noun: str, capital: bool = False) -> str:
+    """'a movie', 'an anime', 'an album': the singulars here are all plain nouns."""
+    article = "an" if noun[:1].lower() in "aeiou" else "a"
+    return f"{article.capitalize() if capital else article} {noun}"
+
+
 def _plural(kind: str) -> str:
     return KIND_PLURALS[kind] if kind == "tv" else KIND_PLURALS[kind].lower()
 
@@ -1913,6 +1919,7 @@ def search_titles(request: Request, response: Response, q: str = Query("", max_l
 
 
 TITLES_INDEX_CACHE_SECONDS = 10 * 60
+TITLES_INDEX_PER_KIND = 18
 _titles_index_cache: dict = {"at": 0.0, "page": None}
 _titles_index_lock = threading.Lock()
 
@@ -1940,10 +1947,41 @@ def titles_index(request: Request, db: Session = Depends(get_db)):
     return response
 
 
+def _titles_index_notes() -> str:
+    """What the numbers on /titles mean and what a title page holds. Every figure comes from the code that applies it."""
+    return (
+        '<section class="title-section title-chart__method" aria-labelledby="titles-count-heading">'
+        '<h2 id="titles-count-heading">How this page is counted</h2>'
+        '<p>The number under each title is how many members have it in their library. That includes everyone who '
+        'added it, whether they have finished it, are partway through or saved it for later, and each member counts '
+        'once. A title needs two members before it is listed, so one person\'s shelf can\'t fill the page. Members who '
+        'make a shelf private are left out, and so is the editors\' own account.</p>'
+        f'<p>Each format shows its {TITLES_INDEX_PER_KIND} most-tracked titles, and the page refreshes about every '
+        f'{TITLES_INDEX_CACHE_SECONDS // 60} minutes. Because it counts libraries rather than ratings or recent activity, '
+        'a favorite that people added on their first day can sit above something they are watching this week. The '
+        '<a href="/trending">trending charts</a> count only the last week or month, and the highest-rated links above rank '
+        f'titles by member scores. A title needs {title_charts.CHART_MIN_RATINGS} ratings to join those, and the score is '
+        'weighted, so a few perfect tens can\'t carry a title past one that dozens of members rated highly.</p></section>'
+        '<section class="title-section title-chart__method" aria-labelledby="titles-page-heading">'
+        '<h2 id="titles-page-heading">What a title page holds</h2>'
+        '<p>Each card opens a page for that title. The top has the facts: the year, how long it runs or how many '
+        'episodes there are, who made it, a trailer where there is one, and where to watch, play, read or listen to it. '
+        'The facts come from Wikipedia, Wikidata and other sources, and the page credits each one.</p>'
+        '<p>Below that is what members made of it. The average member score appears once '
+        f'{title_pages.MIN_RATINGS_SHOWN} members have rated it, and the spread of high and low scores once '
+        f'{title_pages.SPREAD_MIN_RATINGS} have, so no single rating can be traced back to the person who gave it. Then '
+        'come public reviews, a place to start a discussion, and what to try next: titles the same members also track, '
+        'the guides that mention it, the public collections it is in and, for a series, the order to watch or read it.</p>'
+        '<p>A new title page is mostly those borrowed facts, and the member writing is what makes it OmniTrackr\'s own. '
+        f'So a page is offered to search engines only once its public reviews add up to about {title_pages.AD_MIN_REVIEW_WORDS} '
+        'words. Until then it still works for anyone who follows a link to it.</p></section>'
+    )
+
+
 def _titles_index_page(db: Session) -> tuple[str, bool]:
     sections, total, listed = [], 0, []
     for kind in title_pages.KINDS:
-        items = title_pages.popular(db, kind, limit=18)
+        items = title_pages.popular(db, kind, limit=TITLES_INDEX_PER_KIND)
         total += len(items)
         if not items:
             continue
@@ -1971,6 +2009,8 @@ def _titles_index_page(db: Session) -> tuple[str, bool]:
                     '<p class="title-section__lead">Three formats have hand-picked shelves to begin from: '
                     '<a href="/browse/manga">manga worth starting</a>, <a href="/browse/podcasts">podcasts worth subscribing to</a> '
                     'and <a href="/browse/audiobooks">audiobooks worth the listen</a>, each with the current chart from the source the tracker searches.</p></section>')
+    if listed:
+        sections.append(_titles_index_notes())
     # The directory itself is mostly links; it's only worth indexing once enough titles have member reviews.
     index_directory = len(title_pages.reviewed_titles(db)) >= 8
     robots = "index, follow" if index_directory else "noindex, follow"
@@ -2070,7 +2110,7 @@ def title_chart(kind: str, request: Request, db: Session = Depends(get_db)):
                       f'<ol class="title-chart">{"".join(_chart_entry_html(entry) for entry in ranked)}</ol></section>')
     else:
         chart_html = (f'<section class="title-section"><h2>Not enough ratings to chart yet</h2>'
-                      f'<p class="title-empty">A {_e(singular)} joins this chart once {title_charts.CHART_MIN_RATINGS} members '
+                      f'<p class="title-empty">{_e(_with_article(singular, capital=True))} joins this chart once {title_charts.CHART_MIN_RATINGS} members '
                       f'have rated it. Rate the {_e(plural)} you have finished and they will start to appear here.</p></section>')
     tracked = ""
     if data["tracked"]:
@@ -2086,8 +2126,8 @@ def title_chart(kind: str, request: Request, db: Session = Depends(get_db)):
     mean = f" The average member rating across every {_e(singular)} is {_e(data['mean'])} out of 10." if data["mean"] is not None else ""
     method = (
         '<section class="title-section title-chart__method" aria-labelledby="method-heading"><h2 id="method-heading">How this chart works</h2>'
-        f'<p>Every rating here comes from an OmniTrackr member who rated a {_e(singular)} in their own library, out of 10. '
-        f'Each member counts once per title, and a {_e(singular)} needs at least {title_charts.CHART_MIN_RATINGS} member ratings '
+        f'<p>Every rating here comes from an OmniTrackr member who rated {_e(_with_article(singular))} in their own library, out of 10. '
+        f'Each member counts once per title, and {_e(_with_article(singular))} needs at least {title_charts.CHART_MIN_RATINGS} member ratings '
         'to chart.</p>'
         '<p>Titles are ranked by a weighted average rather than a plain one. A title with only a few ratings is pulled '
         'toward the typical rating until more members weigh in, so a handful of perfect scores does not automatically '

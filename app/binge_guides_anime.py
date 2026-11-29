@@ -11,13 +11,14 @@ UPDATED = "2026-11-20"  # guides that gained a third section
 DEEPENED = "2026-11-23"  # guides that gained a fourth section
 FILLED = "2026-11-25"  # guides that gained a section on November 25
 WIDENED = "2026-11-27"  # Naruto gained a fourth section
+ROUNDED = "2026-11-29"  # guides that gained a section or an answer on November 29
 # Episode 1180 aired on 2026-09-27 and closed the first part of Elbaf; the next episodes are due
 # in 2027 with no date yet, so the count holds until then.
 ONE_PIECE_EPISODES = 1180
 
 GUIDES = {
     "fullmetal-alchemist-brotherhood": {
-        "name": "Fullmetal Alchemist: Brotherhood", "kind": "anime", "reviewed": FILLED, "in_order": "fullmetal-alchemist",
+        "name": "Fullmetal Alchemist: Brotherhood", "kind": "anime", "reviewed": ROUNDED, "in_order": "fullmetal-alchemist",
         "summary": "Fullmetal Alchemist: Brotherhood is 64 episodes, about 26 hours. How long each part takes and how it differs from the 2003 series.",
         "titles": [{"kind": "anime", "title": "Fullmetal Alchemist: Brotherhood", "year": 2009,
                     "aka": ["Fullmetal Alchemist Brotherhood"]}],
@@ -76,10 +77,13 @@ GUIDES = {
              "No. Brotherhood starts the story again from the beginning and follows the manga to its ending."),
             ("Is there filler in Fullmetal Alchemist: Brotherhood?",
              "Almost none. Episode 27 is mostly a recap and can be skipped; everything else adapts the manga."),
+            ("Who made Fullmetal Alchemist: Brotherhood?",
+             "Bones, the studio that also made the 2003 series. Yasuhiro Irie directed Brotherhood, Seiji "
+             "Mizushima directed the 2003 version, and Akira Senju wrote Brotherhood's music."),
         ],
     },
     "death-note": {
-        "name": "Death Note", "kind": "anime", "reviewed": DEEPENED,
+        "name": "Death Note", "kind": "anime", "reviewed": ROUNDED,
         "summary": "Death Note is 37 episodes, about 14 hours: short enough for a long weekend. See how its two halves split and plan your own pace.",
         "titles": [{"kind": "anime", "title": "Death Note", "year": 2006}],
         "see_also": ["cowboy-bebop", "fullmetal-alchemist-brotherhood", "attack-on-titan"],
@@ -125,6 +129,15 @@ GUIDES = {
                 "and it has none of Death Note's darkness. Platinum End, their third series together, is closer in tone, "
                 "with a 24-episode anime from 2021 and 2022.",
             ]),
+            ("voices", "Japanese or English voices", [
+                "Both versions are complete, so watch whichever you prefer. In Japanese, Light is Mamoru Miyano, L is "
+                "Kappei Yamaguchi and Ryuk is Shidō Nakamura, a kabuki actor who also voiced him in the live-action "
+                "films. The English dub was recorded in Vancouver by Ocean Productions, with Brad Swaile as Light, "
+                "Alessandro Juliani as L and Brian Drummond as Ryuk, and it started on Adult Swim in October 2007.",
+                "The opening song changes at episode 20. The first, \"The World\", is by the rock band Nightmare. The "
+                "second, \"What's up, people?!\", is by Maximum the Hormone and is a lot heavier. The score is by "
+                "Yoshihisa Hirano and Hideki Taniuchi.",
+            ]),
         ],
         "faq": [
             ("How many episodes of Death Note are there?",
@@ -136,7 +149,7 @@ GUIDES = {
         ],
     },
     "cowboy-bebop": {
-        "name": "Cowboy Bebop", "kind": "anime", "reviewed": DEEPENED,
+        "name": "Cowboy Bebop", "kind": "anime", "reviewed": ROUNDED,
         "summary": "Cowboy Bebop is 26 episodes, about 10 and a half hours, plus an optional two-hour film. Where the film fits and how to pace the series.",
         "titles": [{"kind": "anime", "title": "Cowboy Bebop", "year": 1998}],
         "see_also": ["death-note", "fullmetal-alchemist-brotherhood", "hunter-x-hunter-2011"],
@@ -185,6 +198,16 @@ GUIDES = {
                 "Aerosmith. Yoko Kanno wrote the music and recorded it with her band, the Seatbelts, including the "
                 "opening theme, \"Tank!\".",
             ]),
+            ("next", "What Watanabe made next", [
+                "Shinichirō Watanabe directed Bebop at the studio Sunrise. His next series was Samurai Champloo, 26 "
+                "episodes from 2004 and 2005 about two swordsmen and a girl crossing Edo-period Japan to find \"the "
+                "samurai who smells of sunflowers\", set to a hip-hop score. It is built the same way, a road trip of "
+                "mostly self-contained episodes, and it takes about the same ten hours.",
+                "His 2025 series, Lazarus, is 13 episodes made at MAPPA and first shown on Adult Swim. It is closest "
+                "to Bebop's darker sessions: a miracle painkiller turns out to be a slow poison, and a small team has "
+                "30 days to find the man who made it. Between the two he also made Space Dandy, a broad comedy, and "
+                "Carole & Tuesday, about two young musicians on Mars, if you want something lighter.",
+            ]),
         ],
         "faq": [
             ("How many episodes of Cowboy Bebop are there?",
@@ -197,7 +220,7 @@ GUIDES = {
         ],
     },
     "hunter-x-hunter-2011": {
-        "name": "Hunter x Hunter (2011)", "kind": "anime", "reviewed": FILLED,
+        "name": "Hunter x Hunter (2011)", "kind": "anime", "reviewed": ROUNDED,
         "summary": "Hunter x Hunter (2011) is 148 episodes, about 57 hours. Arc-by-arc lengths, including the 61-episode Chimera Ant arc, and a planner.",
         "titles": [{"kind": "anime", "title": "Hunter x Hunter", "year": 2011, "aka": ["Hunter x Hunter (2011)", "Hunter × Hunter"]}],
         "see_also": ["fullmetal-alchemist-brotherhood", "naruto-and-shippuden", "one-piece"],
@@ -255,6 +278,9 @@ GUIDES = {
              "61 episodes, numbers 76 to 136. That is about 23 hours, more than the first three arcs put together."),
             ("Does Hunter x Hunter have filler?",
              "The 2011 series has no filler arcs. Two episodes, 13 and 26, are recaps."),
+            ("Who voices Gon and Killua?",
+             "In Japanese, Megumi Han plays Gon and Mariya Ise plays Killua. In the English dub, which began on "
+             "Adult Swim's Toonami block in 2016, they are Erica Mendez and Cristina Vee."),
         ],
     },
     "dragon-ball-z": {
@@ -398,7 +424,7 @@ GUIDES = {
         ],
     },
     "attack-on-titan": {
-        "name": "Attack on Titan", "kind": "anime", "reviewed": DEEPENED,
+        "name": "Attack on Titan", "kind": "anime", "reviewed": ROUNDED,
         "summary": "Attack on Titan is 87 episodes and two feature-length finale specials, about 37 hours. Season lengths and how the Final Season is split.",
         "titles": [{"kind": "anime", "title": "Attack on Titan", "year": 2013, "aka": ["Shingeki no Kyojin"]}],
         "see_also": ["fullmetal-alchemist-brotherhood", "death-note", "hunter-x-hunter-2011"],
@@ -460,6 +486,9 @@ GUIDES = {
              "The Final Chapters are two specials of about 61 and 85 minutes, roughly two hours 26 minutes together."),
             ("Does the anime finish the story?",
              "Yes. The Final Chapters adapt the last chapters of the manga, which ended in 2021."),
+            ("Who wrote Attack on Titan?",
+             "Hajime Isayama, who wrote and drew the manga. It ran in Kodansha's Bessatsu Shōnen Magazine from "
+             "2009 to 2021, 139 chapters in 34 volumes, and the last two specials follow its ending."),
         ],
     },
     "one-piece": {

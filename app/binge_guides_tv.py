@@ -12,6 +12,7 @@ UPDATED = "2026-11-20"  # guides that gained a third section
 DEEPENED = "2026-11-23"  # guides that gained a fourth section
 FILLED = "2026-11-25"  # five more TV guides that gained a fourth section
 WIDENED = "2026-11-27"  # Friends gained a fourth section
+ROUNDED = "2026-11-29"  # guides that gained a section or answers on November 29
 
 GUIDES = {
     "breaking-bad": {
@@ -143,7 +144,7 @@ GUIDES = {
         ],
     },
     "the-sopranos": {
-        "name": "The Sopranos", "kind": "tv", "reviewed": DEEPENED,
+        "name": "The Sopranos", "kind": "tv", "reviewed": ROUNDED,
         "summary": "The Sopranos is 86 episodes over six seasons, about 79 hours. Season-by-season lengths and how long it takes at one or two episodes a night.",
         "titles": [{"kind": "tv", "title": "The Sopranos", "year": 1999}],
         "see_also": ["the-wire", "mad-men", "breaking-bad"],
@@ -201,10 +202,18 @@ GUIDES = {
              "about 43 minutes to a little over 70."),
             ("Do I need to watch The Many Saints of Newark first?",
              "No. It was made 14 years after the finale and plays best once you have seen the series."),
+            ("Who created The Sopranos?",
+             "David Chase, who had spent years writing and producing network shows such as The Rockford Files. He "
+             "based Tony's mother, Livia, on his own mother, and he wrote and directed both the first episode and "
+             "the last."),
+            ("Where was The Sopranos filmed?",
+             "Mostly in northern New Jersey, with the indoor sets at Silvercup Studios in Queens. The Bada Bing "
+             "was a real club, Satin Dolls in Lodi, and Satriale's Pork Store was a shop front on a corner in "
+             "Kearny."),
         ],
     },
     "the-wire": {
-        "name": "The Wire", "kind": "tv", "reviewed": DEEPENED,
+        "name": "The Wire", "kind": "tv", "reviewed": ROUNDED,
         "summary": "The Wire is 60 episodes over five seasons, about 59 hours. How long each season takes, and why it is best watched a season at a time.",
         "titles": [{"kind": "tv", "title": "The Wire", "year": 2002}],
         "see_also": ["the-sopranos", "breaking-bad", "succession"],
@@ -265,6 +274,10 @@ GUIDES = {
              "storyline come back, and season 5 pays off things that start there."),
             ("How long is the final episode of The Wire?",
              "The finale, \"-30-\", runs 93 minutes, about half an hour longer than a normal episode."),
+            ("Is The Wire based on real cases?",
+             "Partly. Much of it comes from what David Simon saw as a crime reporter and what Ed Burns worked on "
+             "as a detective, and several characters draw on real people. Omar Little, the stickup man who robs "
+             "dealers, owes a lot to Baltimore robbers such as Donnie Andrews."),
         ],
     },
     "game-of-thrones": {
@@ -333,7 +346,7 @@ GUIDES = {
         ],
     },
     "mad-men": {
-        "name": "Mad Men", "kind": "tv", "reviewed": DEEPENED,
+        "name": "Mad Men", "kind": "tv", "reviewed": ROUNDED,
         "summary": "Mad Men is 92 episodes over seven seasons, about 72 hours without ads. Season lengths and a planner for finishing by a date you pick.",
         "titles": [{"kind": "tv", "title": "Mad Men", "year": 2007}],
         "see_also": ["the-sopranos", "succession", "better-call-saul"],
@@ -395,10 +408,17 @@ GUIDES = {
             ("Why was the last season of Mad Men split in two?",
              "AMC aired the final 14 episodes as two runs of seven, a year apart, as it had done with Breaking Bad. "
              "On streaming they sit together as season 7."),
+            ("Where was Mad Men filmed?",
+             "In Los Angeles, mostly on sound stages at Los Angeles Center Studios, which stood in for the "
+             "Manhattan offices, bars and apartments."),
+            ("Is Sterling Cooper a real agency?",
+             "No, the agency is invented, though many of its clients are real. Lucky Strike, its biggest account "
+             "in the early seasons, is real, and so is the \"It's toasted\" line Don comes up with in the first "
+             "episode, which the brand had used since 1917."),
         ],
     },
     "lost": {
-        "name": "Lost", "kind": "tv", "reviewed": DEEPENED,
+        "name": "Lost", "kind": "tv", "reviewed": ROUNDED,
         "summary": "Lost is 121 episodes over six seasons, about 87 hours without ads. Season lengths, where the short seasons fall, and a pace planner.",
         "titles": [{"kind": "tv", "title": "Lost", "year": 2004}],
         "see_also": ["supernatural", "stranger-things", "game-of-thrones"],
@@ -459,6 +479,13 @@ GUIDES = {
             ("Why is season 4 of Lost so short?",
              "The 2007 to 2008 writers' strike stopped production. The season was cut to 14 episodes and the lost hours "
              "were partly made up in seasons 5 and 6."),
+            ("Where was Lost filmed?",
+             "On Oahu, in Hawaii. The beach camp was at Mokulēʻia on the north shore, and Honolulu stood in for "
+             "most of the flashbacks, from Sydney to Seoul to Los Angeles."),
+            ("Who created Lost?",
+             "Jeffrey Lieber, J. J. Abrams and Damon Lindelof share the credit. ABC's Lloyd Braun wanted a drama "
+             "about the survivors of a plane crash, Lieber wrote the first script, and Abrams and Lindelof rewrote "
+             "it into the pilot."),
         ],
     },
     "friends": {
@@ -669,7 +696,7 @@ GUIDES = {
         ],
     },
     "stranger-things": {
-        "name": "Stranger Things", "kind": "tv", "reviewed": DEEPENED,
+        "name": "Stranger Things", "kind": "tv", "reviewed": ROUNDED,
         "summary": "Stranger Things is 42 episodes over five seasons, about 45 hours, and the episodes keep getting longer. Season totals and a planner.",
         "titles": [{"kind": "tv", "title": "Stranger Things", "year": 2016}],
         "see_also": ["lost", "game-of-thrones", "breaking-bad"],
@@ -726,10 +753,18 @@ GUIDES = {
              "The season 4 finale, \"The Piggyback\", at 2 hours 22 minutes. The series finale is the second longest, at just over two hours."),
             ("Can I watch Stranger Things in a week?",
              "Only at about six and a half hours a day. Two weeks at a little over three hours a day is more realistic."),
+            ("Where was Stranger Things filmed?",
+             "Mostly in and around Atlanta, Georgia. Downtown Hawkins is the square in Jackson, Georgia, about an "
+             "hour south of the city. Season 4's Russian prison scenes were shot in Vilnius, Lithuania, in a "
+             "prison that had recently closed."),
+            ("Is there a Stranger Things prequel?",
+             "On stage. Stranger Things: The First Shadow is set in Hawkins in 1959, with Jim Hopper, Joyce and "
+             "Henry Creel as teenagers. It opened in London's West End in December 2023 and on Broadway in April "
+             "2025. It isn't counted here, and you don't need it for the series."),
         ],
     },
     "succession": {
-        "name": "Succession", "kind": "tv", "reviewed": DEEPENED,
+        "name": "Succession", "kind": "tv", "reviewed": ROUNDED,
         "summary": "Succession is 39 episodes over four seasons, about 41 hours. Season lengths, the 88-minute finale, and a plan for finishing it in a month.",
         "titles": [{"kind": "tv", "title": "Succession", "year": 2018}],
         "see_also": ["mad-men", "the-sopranos", "better-call-saul"],
@@ -778,6 +813,17 @@ GUIDES = {
                 "Abbass), Logan's third wife; and Gerri Kellman (J. Smith-Cameron), the company's general counsel. That "
                 "is ten names in the first hour. Once they stick, the rest of season 1 is much easier to follow.",
             ]),
+            ("next", "What to watch after the finale", [
+                "Jesse Armstrong's next project after Succession was Mountainhead, a 2025 HBO film. Four tech "
+                "billionaires meet at a mountain house for a weekend while the world outside comes apart, partly "
+                "because of what one of their own platforms has set loose. It is the same kind of people talking the "
+                "same way, and it takes one evening.",
+                "Before Succession, Armstrong co-wrote In the Loop (2009), Armando Iannucci's film about British and "
+                "American officials talking their way into a war, and the script was nominated for an Oscar. With Sam "
+                "Bain he created Peep Show and Fresh Meat for Channel 4. Peep Show is the one to start with: nine "
+                "short series of six episodes about two flatmates in Croydon who keep making things worse for "
+                "themselves, with their thoughts in voice-over.",
+            ]),
         ],
         "faq": [
             ("How many episodes of Succession are there?",
@@ -787,6 +833,13 @@ GUIDES = {
             ("Can I finish Succession in a weekend?",
              "Not comfortably. It is about 41 hours, so even a three-day weekend would need more than 13 hours a day. "
              "A season per weekend, about ten hours, is doable."),
+            ("Is Succession based on a real family?",
+             "Not on one family. Jesse Armstrong had earlier written a screenplay about Rupert Murdoch that was "
+             "never made, and the Roys borrow from several media dynasties, but the characters and Waystar Royco "
+             "are invented."),
+            ("Did Succession win the Emmy for best drama?",
+             "Three times, for seasons 2, 3 and 4. The last came at the ceremony for 2023, which the writers' and "
+             "actors' strikes pushed back to January 2024."),
         ],
     },
 }
