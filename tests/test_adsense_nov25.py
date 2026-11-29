@@ -51,7 +51,7 @@ def test_new_binge_sections_are_on_their_pages_and_in_the_log(client):
     assert len(logged) == 10
     for slug, ids in corrections_log._NOV25_ADDED.items():
         guide = BINGE[slug]
-        assert guide["reviewed"] == "2026-11-25", slug
+        assert guide["reviewed"] >= "2026-11-25", slug  # a later pass may have checked it again
         assert [section[0] for section in guide["sections"]][-len(ids):] == list(ids), slug
         html = client.get(f"/binge-calculator/{slug}").text
         for section_id, heading, _ in guide["sections"]:

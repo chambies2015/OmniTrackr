@@ -391,6 +391,46 @@ def _binge_nov27() -> Change:
     )
 
 
+
+# The guides that gained something on November 29: (new section id or None, how many answers were added at the end).
+_NOV29_ADDED = {
+    "succession": ("next", 2), "the-sopranos": (None, 2), "death-note": ("voices", 0),
+    "cowboy-bebop": ("next", 0), "fullmetal-alchemist-brotherhood": (None, 1), "the-stormlight-archive": ("appendix", 1),
+    "stranger-things": (None, 2), "hunter-x-hunter-2011": (None, 1), "the-wire": (None, 1), "mad-men": (None, 2),
+    "attack-on-titan": (None, 1), "lost": (None, 2),
+}
+
+
+def _binge_nov29() -> Change:
+    from . import binge_calculator
+    from .binge_guides import GUIDES
+
+    def line(slug: str) -> str:
+        section_id, answers = _NOV29_ADDED[slug]
+        guide = GUIDES[slug]
+        parts = []
+        if section_id:
+            heading = next(title for sid, title, _ in guide["sections"] if sid == section_id)
+            parts.append(f"the section “{heading}”")
+        questions = [f"“{question}”" for question, _ in guide["faq"][len(guide["faq"]) - answers:]] if answers else []
+        if questions:
+            joined = questions[0] if len(questions) == 1 else f"{questions[0]} and {questions[1]}"
+            parts.append(f"{'an answer' if len(questions) == 1 else 'answers'} to {joined}")
+        text = "Added " + " and ".join(parts)
+        return text if text.endswith("?”") else text + "."
+
+    pages = tuple((binge_calculator.path(slug), line(slug)) for slug in _NOV29_ADDED)
+    return Change(
+        "2026-11-29", "added", f"{len(pages)} “How long it takes” guides", binge_calculator.BASE_PATH,
+        "The twelve guides with ads that still had the least writing of their own gained a section or new answers. "
+        "Four have new sections: what Jesse Armstrong made before and after Succession, the Japanese and English "
+        "casts of Death Note, the other series from Cowboy Bebop's director, and the appendix and art in the "
+        "Stormlight books. The new answers cover who made or created each series and where it was filmed, the "
+        "Stranger Things stage prequel, the real cases behind The Wire, and whether Sterling Cooper and the Roys "
+        "were real.",
+        pages,
+    )
+
 def _percy_jackson_season_three() -> Change:
     return Change(
         "2026-11-27", "update", "Percy Jackson in order", "/in-order/percy-jackson",
@@ -496,7 +536,7 @@ def _dated_lines_nov28() -> Change:
 
 def guide_changes() -> tuple[Change, ...]:
     """Every logged change to a guide or hub, newest first."""
-    changes = [_dated_lines_nov28(), _binge_nov27(), _percy_jackson_season_three(), _dune_part_three(), _winter_recheck(), _dated_lines(), _binge_nov25(), _seasonal_formats(), _best_of_still_to_come(), *_awards_depth(), _binge_fourth_sections(), _switch_fixes(), _switch_sections(), _in_order_dates(),
+    changes = [_binge_nov29(), _dated_lines_nov28(), _binge_nov27(), _percy_jackson_season_three(), _dune_part_three(), _winter_recheck(), _dated_lines(), _binge_nov25(), _seasonal_formats(), _best_of_still_to_come(), *_awards_depth(), _binge_fourth_sections(), _switch_fixes(), _switch_sections(), _in_order_dates(),
                _binge_sections(), _if_you_liked_decks(), _best_of_decks(), _hubs(), *_grammys(),
                _if_you_liked_questions(), _edition_notes(), _spring_tv_dates()]
     return tuple(sorted(changes, key=lambda change: change.date, reverse=True))
