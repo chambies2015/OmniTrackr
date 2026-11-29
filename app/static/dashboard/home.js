@@ -800,6 +800,7 @@ function resetDailyDashboard() {
   window.OmniBreak?.reset();
   window.OmniSwapHome?.reset();
   window.OmniYearbookHome?.reset();
+  window.OmniBingoHome?.reset();
   for (const id of ['nextUpQueueItems', 'nextUpQueueFilters', 'nextUpQueueSuggestList', 'libraryPulseContinue', 'libraryPulseReflect', 'todaysPickName', 'todaysPickCategory', 'todaysPickReason']) {
     document.getElementById(id)?.replaceChildren();
   }
@@ -1860,6 +1861,8 @@ function runDashboardLayoutBatch() {
   window.OmniSwapHome?.refresh();
   // Yearbook: late November into January, new notes and friends' yearbooks to sign (at most every minute).
   window.OmniYearbookHome?.refresh();
+  // December bingo: the member's card or an offer to start one (at most every 30 seconds unless forced).
+  window.OmniBingoHome?.refresh();
   // The first batch reuses the cards auth.js just requested; later ones fetch fresh.
   const cardRequests = (!firstDashboardLayoutBatchRan && window.dashboardHomeCards) || [
     window.refreshYearGoals?.(),

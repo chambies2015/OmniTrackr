@@ -145,6 +145,16 @@ def _advent() -> list[dict]:
              "summary": edition["summary"], "updated": edition["published"]}]
 
 
+def _bingo() -> list[dict]:
+    from . import bingo
+    year = bingo.current_year()
+    if year is None:
+        return []
+    edition = bingo.edition(year)
+    return [{"section": "seasonal", "href": bingo.BASE_PATH, "name": edition["headline"],
+             "summary": edition["summary"], "updated": edition["published"]}]
+
+
 def _awards() -> list[dict]:
     from . import awards, awards_data
     season = awards_data.SEASON
@@ -158,7 +168,7 @@ def _awards() -> list[dict]:
 
 def entries() -> list[dict]:
     """Every guide, newest first (ties keep catalog order)."""
-    pieces = _discover() + _monthly() + _in_order() + _if_you_liked() + _seasonal() + _new_year() + _advent() + _awards() + _best_of() + _essentials() + _new_releases() + _binge()
+    pieces = _discover() + _monthly() + _in_order() + _if_you_liked() + _seasonal() + _new_year() + _advent() + _bingo() + _awards() + _best_of() + _essentials() + _new_releases() + _binge()
     return sorted(pieces, key=lambda piece: piece["updated"], reverse=True)
 
 

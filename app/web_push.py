@@ -145,6 +145,9 @@ TOPICS = (
     ("yearbook", "Yearbook", "When someone signs your yearbook or leaves a note for you to let in, when a friend opens "
      "theirs, and when signing closes.", True,
      ("yearbook_signed", "yearbook_waiting", "yearbook_friend", "yearbook_closed")),
+    ("bingo", "December bingo", "When a friend who plays December bingo gets their first line or fills their "
+     "whole card.", True,
+     ("bingo_line", "bingo_full")),
     ("recommendations", "Friend recommendations", "When a friend sends you something, or answers when you ask.", True,
      ("friend_recommendation", "friend_recommendation_added", "recommendation_received",
       "recommendation_invitation", "take_received")),

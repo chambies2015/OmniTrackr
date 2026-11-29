@@ -125,7 +125,7 @@ def test_guest_homepage_loads_the_new_header_and_sign_in_scripts(client):
     assert 'data-public-shell="true"' in page
     assert f"/static/site-nav.js?v={site_chrome.SITE_NAV_JS_VERSION}" in page
     assert site_chrome.SITE_NAV_JS_VERSION >= "20261128-signed-out-1"
-    assert "/auth.js?v=20261128-sweep-sessions-1" in page
+    assert "/auth.js?v=20261128-bingo-sessions-1" in page
 
 
 def test_header_leaves_the_guest_homepage_to_auth_js():
