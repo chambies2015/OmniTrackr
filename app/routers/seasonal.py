@@ -69,6 +69,11 @@ def extra_links(slug: str, today: Optional[date] = None) -> list[dict]:
         if year is not None:
             links.insert(0, {"path": advent_calendar.BASE_PATH, "name": "Advent calendar",
                              "tagline": advent_calendar.edition(year)["card"]})
+        from .. import bingo
+        bingo_year = bingo.current_year()
+        if bingo_year is not None and today <= date(bingo_year, 12, 31):
+            links.insert(1 if year is not None else 0, {"path": bingo.BASE_PATH, "name": "December bingo",
+                                                        "tagline": bingo.edition(bingo_year)["card"]})
     return [link for link in links if not _over(link, today)] + [link for link in links if _over(link, today)]
 
 

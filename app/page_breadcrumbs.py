@@ -47,6 +47,7 @@ HUBS = {
     "/holidays/thanksgiving": "Thanksgiving weekend",
     "/holidays/reading-and-listening": "Reading and listening",
     "/holidays/advent-calendar": "Advent calendar",
+    "/holidays/bingo": "December bingo",
     "/halloween": "Halloween picks",
     "/valentines-day": "Valentine's Day picks",
     "/binge-calculator": "Binge calculator",

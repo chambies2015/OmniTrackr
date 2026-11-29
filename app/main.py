@@ -1608,6 +1608,30 @@ for route in advent_calendar_router.router.routes:
             bind_rate_limited_endpoint(route, limiter.limit(limit)(route.endpoint))
 app.include_router(advent_calendar_router.router)
 
+from .routers import bingo as bingo_router
+# The home card and the page load the member's card; one count of a card reads about forty small queries.
+BINGO_LIMITS = {
+    ("/api/bingo", "GET"): "60/minute",
+    ("/api/bingo/{year}", "GET"): "60/minute",
+    ("/api/bingo/{year}/start", "POST"): "10/minute",
+    ("/api/bingo/{year}/seen", "POST"): "60/minute",
+    ("/api/bingo/{year}/friends", "PUT"): "20/minute",
+    ("/api/bingo/{year}/share", "POST"): "10/minute",
+    ("/api/bingo/{year}/share", "DELETE"): "10/minute",
+    ("/api/bingo/{year}/invite", "POST"): "10/minute",
+    ("/holidays/bingo", "GET"): "60/minute",
+    ("/holidays/bingo/{year}/card.png", "GET"): "30/minute",
+    ("/holidays/bingo/c/{token}", "GET"): "60/minute",
+    ("/holidays/bingo/c/{token}/card.png", "GET"): "30/minute",
+    ("/holidays/bingo/with/{token}", "GET"): "30/minute",
+}
+for route in bingo_router.router.routes:
+    for method in getattr(route, "methods", set()) or ():
+        limit = BINGO_LIMITS.get((getattr(route, "path", None), method))
+        if limit:
+            bind_rate_limited_endpoint(route, limiter.limit(limit)(route.endpoint))
+app.include_router(bingo_router.router)
+
 from .routers import deals_guide as deals_guide_router
 app.include_router(deals_guide_router.router)
 
