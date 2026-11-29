@@ -8,6 +8,8 @@ import pytest
 
 from app import announcements, auth, models
 
+from tests.conftest import tampered
+
 
 def member(db, name, verified=True, active=True, email=None):
     user = models.User(username=name, email=email or f"{name}@example.com", hashed_password="x",
@@ -179,7 +181,7 @@ def test_unsubscribe_link_confirms_then_opts_out(client, db_session):
 def test_forged_unsubscribe_tokens_do_nothing(client, db_session):
     user = member(db_session, "victim")
     db_session.commit()
-    forged = announcements.unsubscribe_token(user.id)[:-2] + "xx"
+    forged = tampered(announcements.unsubscribe_token(user.id))
     assert "This link isn" in client.get(f"/email/updates/unsubscribe?token={forged}").text
     client.post(f"/email/updates/unsubscribe?token={forged}")
     assert announcements.opted_out(db_session, user.id) is False

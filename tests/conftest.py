@@ -116,6 +116,20 @@ def client(db_session):
     app.dependency_overrides.clear()
 
 
+def tampered(signed: str) -> str:
+    """A signed value with its signature changed for certain.
+
+    Overwriting the last two characters with "xx" left the signature the same about once in a
+    thousand runs: the final base64 character only carries a few bits of it, so the right first
+    character plus any of four last ones decoded to the original bytes (Nov 28 2026 sweep). The
+    first character of the signature carries six full bits, so changing it always changes it.
+    """
+    head, _, signature = signed.rpartition(".")
+    assert head and signature, "expected a dotted signed value"
+    swapped = "A" if signature[0] != "A" else "B"
+    return f"{head}.{swapped}{signature[1:]}"
+
+
 def member_session_cookie(db_session, name="member"):
     """A session token for a real, verified member.
 

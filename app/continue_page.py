@@ -28,7 +28,7 @@ from . import app_browsers, google_signin
 PAGE_PATH = "/continue"
 CSS_VERSION = "20261126-continue-2"
 JS_VERSION = "20261126-continue-2"
-GUEST_LIST_JS = "/static/guest-list.js?v=20261122-shelf-1"
+GUEST_LIST_JS = "/static/guest-list.js?v=20261128-bar-clear-1"
 # The page the visitor pressed the button on (from the Referer), so the new library can link back.
 _FROM_PATH = re.compile(r"/[A-Za-z0-9/_.-]{0,200}")
 _SKIP_FROM = ("/auth", "/continue", "/api", "/static")

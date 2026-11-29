@@ -114,7 +114,7 @@ def test_every_page_loads_the_new_guest_list_script(client):
     stale = [path for path in (ROOT / "app").rglob("*") if path.suffix in (".py", ".html")
              and "guest-list.js?v=20261118-sheet-1" in path.read_text(encoding="utf-8")]
     assert stale == []
-    assert "/static/guest-list.js?v=20261122-shelf-1" in client.get("/in-order/star-wars").text
+    assert "/static/guest-list.js?v=20261128-bar-clear-1" in client.get("/in-order/star-wars").text
 
 
 def test_essentials_lists_offer_a_titles_only_view(client):

@@ -192,13 +192,23 @@ def sign_out_other_sessions(
     """
     if not _password_confirmed(current_user, payload.password):
         raise HTTPException(status_code=400, detail="Incorrect password")
+    from .. import two_factor
+    # With two-factor on, a lost phone that was told to skip the code could sign straight back in
+    # with a saved password or its Google session, so remembered browsers are forgotten too (Nov 28
+    # 2026 sweep). This one included: the cookie that remembers it is only sent to /auth pages.
+    second_step = two_factor.enabled_for(db, current_user)
+    if second_step is not None:
+        second_step.trusted_epoch = (second_step.trusted_epoch or 0) + 1
     auth.end_other_sessions(current_user)
     db.commit()
     db.refresh(current_user)
-    response = JSONResponse(
-        content={"message": "Every other browser and device is signed out. This one stays signed in."},
-        headers={"Cache-Control": "no-store"},
-    )
+    message = "Every other browser and device is signed out. This one stays signed in."
+    if second_step is not None:
+        message += " Each browser, this one too, will ask for a two-factor code at its next log-in."
+    if current_user.google_sub:
+        # Continue with Google needs no password here, so a lost phone still signed in to Google can come back.
+        message += " If a lost device is still signed in to your Google account, sign it out there as well."
+    response = JSONResponse(content={"message": message}, headers={"Cache-Control": "no-store"})
     auth.set_auth_cookie(response, auth.create_user_access_token(current_user))
     return response
 

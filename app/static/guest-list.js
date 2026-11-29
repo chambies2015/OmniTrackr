@@ -114,6 +114,48 @@
     if (typeof CustomEvent === 'function' && typeof document.dispatchEvent === 'function') {
       document.dispatchEvent(new CustomEvent('omni:guest-list', { detail: { list } }));
     }
+    keepClearOfBar();
+  }
+
+  // Save bars sit fixed at the bottom of the screen. While one showed, pressing Tab could land
+  // on a link or button hidden behind it, and on a small phone the first tap on a cover under
+  // the homepage headline opened the bar over the very row that was tapped (Nov 28 2026). So
+  // while a bar shows, the page keeps its height free when it scrolls to whatever has focus,
+  // and a tapped tile that ends up behind the bar scrolls up above it.
+  function coveringBar() {
+    if (typeof window.getComputedStyle !== 'function' || typeof document.querySelectorAll !== 'function') return null;
+    const bars = document.querySelectorAll('[data-guest-bar]');
+    for (let i = 0; i < bars.length; i += 1) {
+      const bar = bars[i];
+      if (bar.hidden || typeof bar.getBoundingClientRect !== 'function') continue;
+      if (window.getComputedStyle(bar).position !== 'fixed') continue;
+      const box = bar.getBoundingClientRect();
+      if (box.height > 0 && box.top < window.innerHeight) return box;
+    }
+    return null;
+  }
+
+  function keepClearOfBar(tile) {
+    const root = document.documentElement;
+    if (!root || !root.style || typeof window.innerHeight !== 'number') return;
+    const bar = coveringBar();
+    // 12px more than the bar, so a focus outline shows above it too.
+    const space = bar ? Math.ceil(window.innerHeight - bar.top + 12) : 0;
+    root.style.scrollPaddingBottom = space ? `${space}px` : '';
+    // The page also needs that much room below its last link (the footer), or it can't scroll
+    // far enough. Pages that already leave room for their bar keep their own padding.
+    const body = document.body;
+    if (body && body.style) {
+      body.style.paddingBottom = '';
+      if (space && (parseFloat(window.getComputedStyle(body).paddingBottom) || 0) < space) body.style.paddingBottom = `${space}px`;
+    }
+    if (!bar || !tile || typeof tile.getBoundingClientRect !== 'function' || typeof window.scrollBy !== 'function') return;
+    const box = tile.getBoundingClientRect();
+    // A tile wholly behind the bar wasn't the one tapped; one near the top of the screen stays put.
+    const by = Math.min(box.bottom - bar.top + 12, box.top - 80);
+    if (box.top >= bar.top || by <= 0) return;
+    const still = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollBy({ top: by, behavior: still ? 'auto' : 'smooth' });
   }
 
   function toggleTile(tile) {
@@ -128,8 +170,18 @@
     if (!document.querySelector('[data-guest-bar]')) return;
     document.addEventListener('click', event => {
       const tile = event.target && event.target.closest ? event.target.closest(TILE) : null;
-      if (tile) toggleTile(tile);
+      if (!tile) return;
+      toggleTile(tile);
+      keepClearOfBar(tile);
     });
+    // The bar changes height after it first shows (the homepage adds covers to it, fonts load,
+    // the phone turns round), so its free space is measured again whenever it does.
+    if (typeof window.ResizeObserver === 'function') {
+      const watch = new window.ResizeObserver(() => keepClearOfBar());
+      document.querySelectorAll('[data-guest-bar]').forEach(bar => watch.observe(bar));
+    } else if (typeof window.addEventListener === 'function') {
+      window.addEventListener('resize', () => keepClearOfBar());
+    }
     refreshTiles();
   }
 
