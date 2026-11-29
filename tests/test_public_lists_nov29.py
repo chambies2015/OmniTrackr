@@ -190,7 +190,7 @@ def test_list_page_fans_posters_and_counts_formats(client, db_session):
     make = page.split('<section class="share-make"', 1)[1].split("</section>", 1)[0]
     assert 'href="/?collections=new" data-member-only hidden' in make
     assert 'href="/#signup" data-entry-signup data-guest-only' in make
-    assert "collections-public.css?v=20261129-lists-1" in page
+    assert "collections-public.css?v=20261129-lists-sweep-1" in page
 
 
 def test_list_page_without_art_has_no_empty_fan(client, db_session):
@@ -307,7 +307,7 @@ def test_intro_helper_and_note_editor_are_wired():
     assert "prompt(" not in note_editor
     assert "field.maxLength = 500;" in note_editor
     assert "words in your introduction and notes" in studio
-    assert "./styles.css?v=20261129-lists-1" in index
+    assert "./styles.css?v=20261129-lists-sweep-1" in index
 
 
 def test_gallery_links_members_to_a_new_collection():

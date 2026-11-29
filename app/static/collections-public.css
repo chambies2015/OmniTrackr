@@ -34,7 +34,7 @@
 .share-card .back-link { color: var(--site-violet-soft); display: inline-block; font-weight: 600; margin-bottom: 20px; text-decoration: none; }
 .share-card header { border-bottom: 1px solid var(--site-border); display: grid; gap: 28px; grid-template-columns: minmax(0, 1fr) minmax(160px, 260px); margin-bottom: 30px; padding-bottom: 30px; }
 .share-eyebrow { color: var(--site-teal); font-size: .76rem; font-weight: 700; letter-spacing: .14em; margin: 0 0 12px; text-transform: uppercase; }
-.share-card h1 { color: var(--site-text); font: 800 clamp(2.2rem, 5vw, 3.6rem)/1.05 var(--site-display); letter-spacing: -.035em; margin: 0 0 16px; }
+.share-card h1 { color: var(--site-text); font: 800 clamp(2.2rem, 5vw, 3.6rem)/1.05 var(--site-display); letter-spacing: -.035em; margin: 0 0 16px; overflow-wrap: anywhere; }
 .share-intro { color: var(--site-soft); font-size: 1.08rem; line-height: 1.75; margin: 0; max-width: 760px; white-space: pre-line; }
 .share-note { color: var(--site-muted); font-size: .92rem; line-height: 1.6; margin: 0 0 18px; }
 .share-cover { aspect-ratio: 4 / 3; border: 1px solid var(--site-border-strong); border-radius: 16px; box-shadow: 0 24px 60px rgba(0, 0, 0, .5); height: 100%; max-height: 240px; object-fit: cover; width: 100%; }
@@ -242,7 +242,8 @@
 .share-make__actions .site-btn--primary { color: #fff !important; }
 
 @media (max-width: 860px) {
-  .share-card header.share-hero--art { grid-template-columns: 1fr; }
+  /* minmax(0, ...) so a long unbroken name wraps instead of widening the page. */
+  .share-card header.share-hero--art { grid-template-columns: minmax(0, 1fr); }
   .share-hero__art { height: 230px; order: -1; }
   .share-make { grid-template-columns: 1fr; }
 }
@@ -252,3 +253,6 @@
   .collection-entry__add, .collection-entry__have { grid-column: 3; justify-self: start; }
   .share-stack__fan img { width: 30%; }
 }
+
+/* Member-written names, titles and notes can hold one long unbroken word (Nov 29 2026 sweep). */
+.collection-entry h2, .collection-entry__note, .collection-tile h2, .list-feature h2, .share-intro { overflow-wrap: anywhere; }

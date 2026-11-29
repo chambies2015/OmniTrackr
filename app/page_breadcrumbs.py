@@ -134,8 +134,10 @@ def breadcrumb_json(steps: list[tuple[str, str]]) -> str:
             for index, (label, url) in enumerate(steps, start=1)
         ],
     }
-    # "</" can't appear inside a <script> block.
-    return json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    # No "<" at all inside the <script> block: "</script>" would end it, and "<!--<script>" in a
+    # member's list or title name makes the browser treat the rest of the page as script.
+    encoded = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+    return encoded.replace("&", "\\u0026").replace("<", "\\u003c").replace(">", "\\u003e")
 
 
 def add_breadcrumbs(html: str) -> str:
