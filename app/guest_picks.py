@@ -256,8 +256,13 @@ def stage_items(db, limit: int = STAGE_COLUMNS * STAGE_PER_COLUMN) -> list[dict]
 
 
 def _stage_poster(item: dict) -> str:
+    # Lazy, so each screen only fetches the copies its layout shows (columns on a computer,
+    # the first row on a phone) and only once the stylesheets and text are in. Until Nov 29
+    # 2026 all fifteen covers were requested with the page and took the phone's bandwidth
+    # from the scripts and the hero's own covers. public-landing.js asks for the rest after
+    # the page has loaded, before they drift into view.
     return (f'<li class="lp-stage__poster"><img src="{escape(item["image"], quote=True)}" alt="" width="200" height="300" '
-            f'decoding="async" fetchpriority="low" referrerpolicy="no-referrer">'
+            f'loading="lazy" decoding="async" fetchpriority="low" referrerpolicy="no-referrer">'
             f'<span class="lp-stage__kind">{escape(item["label"])}</span></li>')
 
 
