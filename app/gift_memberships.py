@@ -288,7 +288,7 @@ def redeem(db: Session, user: models.User, raw_code: str) -> models.GiftMembersh
     if claimed != 1:
         db.rollback()
         raise GiftError(409, "This gift has already been opened.")
-    _grant(db, user.id, gift, now)
+    supporters.put_on_saved_look(db, user.id, _grant(db, user.id, gift, now))
     db.commit()
     db.refresh(gift)
     _tell_giver(db, gift)

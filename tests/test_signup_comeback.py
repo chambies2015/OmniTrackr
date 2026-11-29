@@ -8,6 +8,7 @@ stopped waiting up to 30 seconds on a slow mail server, and Site stats now count
 the code email takes, which box stopped people, and who came back to finish.
 """
 import asyncio
+import re
 from pathlib import Path
 
 import pytest
@@ -204,7 +205,9 @@ def test_site_stats_shows_the_new_steps():
                                ("emailDelivery", "email_delivery", "Sending the code email: "),
                                ("emailReturn", "email_return", "Coming back to finish signing up: ")):
         assert f'id="{list_id}"' in page and f"fillList('{list_id}', data.funnel.{key}" in script and line in script
-    assert "site-stats.js?v=20261126-phones-1" in page
+    # The script that fills these lists shipped with the Nov 26 tag; any later tag carries it too.
+    tag = re.search(r"site-stats\.js\?v=(\d{8})-", page)
+    assert tag and tag.group(1) >= "20261126"
 
 
 def test_the_browser_can_report_the_new_steps(client, recorder):

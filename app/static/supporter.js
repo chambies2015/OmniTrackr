@@ -364,9 +364,85 @@
         if (!api) return;
         if (theme) api.preview(theme); else api.restore();
         list.querySelectorAll('button').forEach(other => other.setAttribute('aria-pressed', other === button ? 'true' : 'false'));
+        renderTryKeep(status, theme);
       });
       list.appendChild(button);
     });
+    renderTryKeep(status, null);
+  }
+
+  // After a theme preview: one button that saves the theme and opens Ko-fi, so liking it leads somewhere.
+  function tryKeepPlan(status, theme) {
+    if (!theme) return null;
+    const name = THEME_NAMES[theme] || theme;
+    if (names(status.member_themes).includes(theme)) {
+      return { place: 'tiers', label: `Keep ${name} with Popcorn, $3 a month ↗`, note: `${name} comes with a monthly membership.` };
+    }
+    if (names(status.gold_themes).includes(theme) && status.founding_open === false) {
+      return { place: 'tiers', label: `Keep ${name} with Director's Cut ↗`, note: `${name} needs gold: six months of support, or Director's Cut from the first month.` };
+    }
+    return { place: 'kofi', label: `Keep ${name}: buy a $3 coffee ↗`, note: 'Your pick is saved now and goes on by itself when your perks switch on.' };
+  }
+
+  function renderTryKeep(status, theme) {
+    const box = $('supporterTryKeep');
+    const link = $('supporterTryKeepLink');
+    if (!box || !link) return;
+    const plan = tryKeepPlan(status, theme);
+    box.hidden = !plan;
+    if (!plan) return;
+    link.textContent = plan.label;
+    const url = plan.place === 'tiers' ? status.tiers_url : status.kofi_url;
+    if (typeof url === 'string' && url.startsWith('https://ko-fi.com/')) link.href = url;
+    link.dataset.theme = theme;
+    setText('supporterTryKeepNote', plan.note);
+  }
+
+  function setText(id, text) {
+    const node = $(id);
+    if (node) node.textContent = text || '';
+  }
+
+  async function keepTheme(event) {
+    const link = event.currentTarget;
+    const theme = link && link.dataset.theme;
+    if (!theme || !/^[a-z]{1,16}$/.test(theme)) return;
+    beacon('/api/support/event', { event: 'page_kofi', place: 'app_try' });
+    try {
+      const response = await fetch(`${apiBase()}/api/support/look`, fetchOptions({
+        method: 'POST',
+        keepalive: true,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ theme }),
+      }));
+      if (response.ok) setText('supporterTryKeepNote', `${THEME_NAMES[theme] || theme} is saved. It goes on by itself as soon as your perks switch on.`);
+    } catch (error) { /* Ko-fi still opens; the pick just isn't saved */ }
+  }
+
+  function beacon(url, body) {
+    try {
+      if (navigator.sendBeacon) navigator.sendBeacon(`${apiBase()}${url}`, new Blob([JSON.stringify(body)], { type: 'application/json' }));
+    } catch (error) { /* counting is optional */ }
+  }
+
+  // A look kept on /supporters while signed out waits on this device; once signed in, it moves to the account.
+  const TRY_LOOK_KEY = 'ot-try-look';
+  async function sendDeviceLook(status) {
+    if (!status || status.active) return;
+    let saved = null;
+    try { saved = JSON.parse(stored(TRY_LOOK_KEY) || 'null'); } catch (error) { saved = null; }
+    if (!saved || !saved.pending || !saved.look || typeof saved.look !== 'object') return;
+    const look = {};
+    ['theme', 'accent', 'banner', 'frame'].forEach(kind => {
+      if (typeof saved.look[kind] === 'string' && /^[a-z_]{1,16}$/.test(saved.look[kind])) look[kind] = saved.look[kind];
+    });
+    if (!Object.keys(look).length) return;
+    try {
+      const response = await fetch(`${apiBase()}/api/support/look`, fetchOptions({
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(look),
+      }));
+      if (response.ok || response.status === 422) store(TRY_LOOK_KEY, JSON.stringify({ ...saved, pending: false }));
+    } catch (error) { /* tried again next time */ }
   }
 
   // Keep this device's copy of the theme in step with what the server allows right now.
@@ -608,7 +684,10 @@
     title.textContent = status.founding ? '★ You\'re a founding supporter!' : '♥ Your supporter perks are on!';
     const text = document.createElement('p');
     const number = numberText(status.number);
-    text.textContent = `${number ? `You're supporter ${number}, and that number stays on your badge. ` : ''}Thank you for keeping OmniTrackr running. Pick a color theme for your app, a banner and frame for your profile, and choose whether to join the supporter wall.`;
+    const next = status.look_applied
+      ? 'The look you kept in Try it on is already on. Change it any time, and choose whether to join the supporter wall.'
+      : 'Pick a color theme for your app, a banner and frame for your profile, and choose whether to join the supporter wall.';
+    text.textContent = `${number ? `You're supporter ${number}, and that number stays on your badge. ` : ''}Thank you for keeping OmniTrackr running. ${next}`;
     const actions = document.createElement('div');
     actions.className = 'supporter-welcome__actions';
     const pick = document.createElement('button');
@@ -640,7 +719,8 @@
     const fromKofi = /(^|\.)ko-fi\.com$/i.test((() => { try { return new URL(document.referrer).hostname; } catch (e) { return ''; } })());
     const last = Number(stored(CHECKED_KEY)) || 0;
     const themeKnown = !themeApi() || typeof themeApi().known !== 'function' || themeApi().known();
-    if (!fromKofi && themeKnown && Date.now() - last < RECHECK_MS) return;
+    const lookWaiting = /"pending":true/.test(stored(TRY_LOOK_KEY) || '');
+    if (!fromKofi && themeKnown && !lookWaiting && Date.now() - last < RECHECK_MS) return;
     store(CHECKED_KEY, String(Date.now()));
     try {
       const response = await fetch(`${apiBase()}/api/supporter`, fetchOptions());
@@ -648,6 +728,7 @@
       const status = await response.json();
       syncTheme(status);
       if (status.active && stored(WELCOMED_KEY) !== (status.since || 'yes')) showWelcome(status);
+      sendDeviceLook(status);
     } catch (error) { /* the thank-you is optional */ }
   }
 
@@ -656,6 +737,7 @@
     $('supporterForm').addEventListener('submit', save);
     $('supporterCopyCode').addEventListener('click', copyCode);
     if ($('supporterClaimForm')) $('supporterClaimForm').addEventListener('submit', claim);
+    if ($('supporterTryKeepLink')) $('supporterTryKeepLink').addEventListener('click', keepTheme);
     wrapAccountLoader();
     setTimeout(openFromHash, 600);
     if (window.location.hash !== '#supporter') setTimeout(() => checkWelcome(), 2500);
@@ -663,7 +745,7 @@
   }
 
   window.SupporterSettings = { load, apply };
-  if (typeof module !== 'undefined' && module.exports) module.exports = { load, apply, statusText, showWelcome, membershipText, claim, renderThemes, renderFrames, renderTry };
+  if (typeof module !== 'undefined' && module.exports) module.exports = { load, apply, statusText, showWelcome, membershipText, claim, renderThemes, renderFrames, renderTry, tryKeepPlan, sendDeviceLook };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 })();

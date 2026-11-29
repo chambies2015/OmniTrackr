@@ -2243,6 +2243,12 @@ class SupportAsk(Base):
     lapse_done = Column(DateTime, nullable=True)
     kofi_at = Column(DateTime, nullable=True)
     kofi_from = Column(String(24), nullable=True)
+    # Nov 29 2026: the look a member put together in "Try it on" before supporting (JSON of theme, accent,
+    # banner and frame names). It goes on by itself the first time their perks switch on, and is never
+    # applied over picks they already made. All three nullable, added by migrations.add_support_look_columns.
+    look = Column(String(160), nullable=True)
+    look_saved_at = Column(DateTime, nullable=True)
+    look_used_at = Column(DateTime, nullable=True)
     created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
 
 

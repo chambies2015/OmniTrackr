@@ -4,6 +4,7 @@ Each test pins one thing a frozen-clock walk from Nov 30 to Feb 1 found reading 
 the advent calendar on its first morning, "2026 so far" in January, founding-supporter promises after the
 cutoff, reminders offered once every door had opened, and two bits of copy that read oddly at zero.
 """
+import re
 from datetime import date, datetime
 from html import unescape
 
@@ -107,7 +108,10 @@ def test_the_settings_line_about_founding_can_be_hidden(authenticated_client, cl
     clock(datetime(2026, 12, 2, 12))
     assert authenticated_client.get("/api/supporter").json()["founding_open"] is True
     dashboard = authenticated_client.get("/").text
-    assert 'id="supporterFoundingLine"' in dashboard and "supporter.js?v=20261124-founding-1" in dashboard
+    assert 'id="supporterFoundingLine"' in dashboard
+    # The script that hides it shipped with the Nov 24 tag; any later tag carries it too.
+    tag = re.search(r"/static/supporter\.js\?v=(\d{8})-", dashboard)
+    assert tag and tag.group(1) >= "20261124"
 
 
 # ---------------------------------------------------------------- the advent calendar after Christmas Eve

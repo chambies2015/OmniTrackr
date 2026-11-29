@@ -135,3 +135,7 @@ body.app-shell .account-settings .supporter-claim__row input { flex: 1 1 220px; 
 .supporter-try__theme .supporter-theme__swatch { height: 36px; }
 .supporter-try__theme[aria-pressed="true"] .supporter-theme__swatch { border-color: var(--accent-solid); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-solid) 30%, transparent); }
 .supporter-try__theme:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; border-radius: 10px; }
+/* Nov 29 2026: after a theme preview, one button to keep it. */
+.supporter-try__keep { display: grid; gap: 6px; justify-items: start; margin-top: 12px; }
+.supporter-try__keep[hidden] { display: none; }
+.supporter-try__keep .info-text:empty { display: none; }
