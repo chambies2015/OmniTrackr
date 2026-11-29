@@ -349,4 +349,28 @@
       queueRails();
     }
   }
+
+  // The hero's poster wall loads lazily (guest_picks._stage_poster), so a phone first
+  // fetches the three or four covers it shows. Once the page has loaded, the other covers
+  // in the wall the screen uses are asked for too, so a cover drifting in later is already
+  // there instead of arriving as an empty tile. With reduced motion nothing drifts, so the
+  // covers out of view are never needed.
+  function warmStage() {
+    var stage = document.querySelector('.lp-stage');
+    if (!stage) return;
+    var still = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (still) return;
+    Array.prototype.forEach.call(stage.querySelectorAll('img[loading="lazy"]'), function (img) {
+      // Copies in a hidden wall (the columns on a phone, the rows on a computer) have no box.
+      if (img.getClientRects().length) img.loading = 'eager';
+    });
+  }
+  if (typeof window.addEventListener === 'function' && typeof document.querySelector === 'function') {
+    var afterLoad = function () {
+      if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(warmStage, {timeout: 2000});
+      else window.setTimeout(warmStage, 200);
+    };
+    if (document.readyState === 'complete') afterLoad();
+    else window.addEventListener('load', afterLoad);
+  }
 })();

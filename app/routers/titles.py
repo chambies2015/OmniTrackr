@@ -18,7 +18,7 @@ from sqlalchemy import func
 from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
-from .. import affiliate, models, pick, review_spoilers, supporters, text_limits, title_charts, title_metadata, title_pages, title_search, trending, where_to_watch
+from .. import affiliate, image_sizes, models, pick, review_spoilers, supporters, text_limits, title_charts, title_metadata, title_pages, title_search, trending, where_to_watch
 from ..auth import AUTH_COOKIE_NAME
 from ..csp import strict_html_response
 from ..dependencies import get_current_user, get_db
@@ -1333,8 +1333,18 @@ def _hero_backdrop(group, summary: dict, metadata: dict, image: Optional[str]) -
         return "", False
     # Game backdrops are screenshots, so they are wide too; elsewhere it is usually the poster again.
     shot = group.kind == "game" and bool(metadata.get("backdrop")) and metadata.get("backdrop") != image
-    return (f'<img class="title-hero__backdrop" src="{_e(backdrop)}" alt="" aria-hidden="true" decoding="async" '
-            'fetchpriority="low">'), shot
+    tag = (f'<img class="title-hero__backdrop" src="{_e(backdrop)}" alt="" aria-hidden="true" decoding="async" '
+           'fetchpriority="low">')
+    # When the wash is the poster again, phones take the poster's small copy too, so one file serves both.
+    small = image_sizes.phone_copy(backdrop) if backdrop == image and not shot else None
+    return _for_phones(tag, small), shot
+
+
+def _for_phones(tag: str, small: Optional[str]) -> str:
+    """Offer phones a smaller copy of a hero image through <picture>; other screens keep the <img>'s file."""
+    if not small:
+        return tag
+    return f'<picture><source media="{image_sizes.PHONE_MEDIA}" srcset="{_e(small)}">{tag}</picture>'
 
 
 def _share_actions(share: str, recommend: str, ask: str) -> str:
@@ -1385,7 +1395,8 @@ def render(group, summary: dict, metadata: Optional[dict], indexable: bool, sign
         description_bits.append("trailer")
     meta_description = _excerpt(", ".join(description_bits) + ".", 158)
     robots = "index, follow, max-image-preview:large" if indexable else "noindex, follow"
-    poster = (f'<img class="title-hero__poster" src="{_e(image)}" alt="{_e(group.title)} poster" width="300" height="450" fetchpriority="high">'
+    poster = (_for_phones(f'<img class="title-hero__poster" src="{_e(image)}" alt="{_e(group.title)} poster" width="300" height="450" '
+                          'fetchpriority="high">', image_sizes.phone_copy(image))
               if image else _cover_html(group, kind_label, summary.get("creator")))
     backdrop_html, wide = _hero_backdrop(group, summary, metadata, image)
     hero_lead = "" if _lead_repeats_kicker(lead, group, summary) else lead

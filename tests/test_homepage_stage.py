@@ -23,7 +23,8 @@ def test_stage_renders_columns_and_rows_of_real_covers():
     # Each column and row lists its covers twice so the drift loops cleanly.
     assert html.count('src="https://img.example/0.jpg"') == 2 + 4
     assert "<b>" not in html and "Title 0 &lt;b&gt;" in html
-    assert 'loading="lazy"' not in html  # the copies reuse the same requests, so nothing waits on scroll
+    # Lazy, so a screen only fetches the wall it shows; public-landing.js asks for the rest after load.
+    assert html.count('loading="lazy"') == html.count("<img ") == 15 * 6
 
 
 def test_homepage_swaps_the_vortex_for_the_stage(client, monkeypatch):

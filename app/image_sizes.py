@@ -21,6 +21,10 @@ at about 80 to 120 CSS pixels. Wikimedia makes thumbnails at any width under
 site.js, which puts the original back if a thumbnail ever fails to load, so a
 page without site.js keeps the full-size file.
 
+TVmaze's show posters are stored as "original_untouched" uploads, often 2000 by
+3000 pixels and over a megabyte. Small poster tiles ask for TVmaze's 210-pixel
+"medium_portrait" copy instead, and site.js puts the original back if it fails.
+
 Only <img> src and srcset values in HTML responses are rewritten (see
 html_finish.py). Links, share tags and structured data keep the original URL.
 """
@@ -56,8 +60,13 @@ APPLE_WIDTHS = (200, 400, 600)
 SMALL_THUMB_WIDTH = 240
 
 _HOSTS = ("media.rawg.io/media/", "myanimelist.net/images/", ".mzstatic.com/image/thumb/",
-          "m.media-amazon.com/images/M/", "covers.openlibrary.org/b/", "upload.wikimedia.org/wikipedia/")
+          "m.media-amazon.com/images/M/", "covers.openlibrary.org/b/", "upload.wikimedia.org/wikipedia/",
+          "static.tvmaze.com/uploads/images/original_untouched/")
 _WIKIMEDIA_HOST = "upload.wikimedia.org/wikipedia/"
+_TVMAZE_HOST = "static.tvmaze.com/uploads/images/original_untouched/"
+# TVmaze's medium poster is 210 pixels wide, enough for tiles up to this many CSS pixels on a 2x screen.
+TVMAZE_TILE_MAX = 120
+_HEIGHT = re.compile(r'\sheight="(\d{1,4})"', re.I)
 # site.js swaps a failed Wikimedia thumbnail back to the original upload.
 _FALLBACK_SCRIPT = "/static/site.js"
 _IMG_TAG = re.compile(r"<img\b[^>]*>", re.I)
@@ -119,6 +128,43 @@ def wikimedia_thumb(url: Optional[str], width: int = POSTER_WIDTH, *, display_wi
     return f"https://upload.wikimedia.org/wikipedia/{wiki}/thumb/{dirs}/{name}/{target}px-{name}"
 
 
+# A title page's poster is 104 CSS pixels wide on a phone (title-detail.css, max-width 680px),
+# about 270 to 310 device pixels, while the file behind it is sized for the 280-pixel desktop
+# poster or not sized at all: TVmaze's "original_untouched" covers are often 2000 by 3000 pixels
+# and 700 KB or more. phone_copy() names a copy that still fills the phone's poster, and the
+# title page offers it to phones through <picture>. PHONE_MEDIA must match that breakpoint.
+PHONE_MEDIA = "(max-width: 680px)"
+PHONE_POSTER_WIDTH = 320
+_TVMAZE_ORIGINAL = re.compile(r"^(https://static\.tvmaze\.com/uploads/images/)original_untouched(/\d+/\d+\.(?:jpe?g|png))$", re.I)
+_TMDB_POSTER = re.compile(r"^(https://image\.tmdb\.org/t/p/)(?:w500|w780|original)(/[A-Za-z0-9]+\.(?:jpe?g|png))$", re.I)
+_AMAZON_FULL = re.compile(r"^(https://m\.media-amazon\.com/images/M/[^/?#]+?\._V1_)\.(jpe?g)$", re.I)
+
+
+def phone_copy(url: Optional[str]) -> Optional[str]:
+    """A smaller copy of a hero poster for a phone, or None when the file is already small enough.
+
+    TVmaze only has one smaller size, 210 pixels wide, which is still twice the phone's poster.
+    """
+    if not isinstance(url, str) or not url.startswith("https://"):
+        return None
+    match = _TVMAZE_ORIGINAL.match(url)
+    if match:
+        return f"{match.group(1)}medium_portrait{match.group(2)}"
+    match = _TMDB_POSTER.match(url)
+    if match:
+        return f"{match.group(1)}w342{match.group(2)}"
+    match = _AMAZON_FULL.match(url)
+    if match:
+        return f"{match.group(1)}QL75_UX{PHONE_POSTER_WIDTH}_.{match.group(2)}"
+    if _WIKIMEDIA_HOST in url:
+        thumb = wikimedia_thumb(url, POSTER_WIDTH)
+        return thumb if thumb != url else None
+    if _RAWG.match(url) or _APPLE.match(url):
+        small = sized(url, POSTER_WIDTH)
+        return small if small != url else None
+    return None
+
+
 def _tag_width(tag: str) -> int:
     classes = (_CLASS.search(tag).group(1) if _CLASS.search(tag) else "").lower()
     if "backdrop" in classes:
@@ -136,10 +182,25 @@ def _rewrite_wikimedia(tag: str, width: int, display: Optional[int]) -> str:
                     tag, count=1)
 
 
-def _rewrite_tag(match: re.Match, wikimedia: bool = False) -> str:
+def _rewrite_tvmaze(tag: str) -> str:
+    """Small poster tiles (the title page's join stack, the save bar, Essential 100 rows) get
+    TVmaze's medium poster instead of the original upload, which can be 2000 by 3000 pixels.
+    Only tags that say they are a small portrait tile: TVmaze stills have no medium copy."""
+    width, height = _WIDTH.search(tag), _HEIGHT.search(tag)
+    if not width or not height or _SRCSET.search(tag) or _tag_width(tag) != POSTER_WIDTH:
+        return tag
+    if int(width.group(1)) > TVMAZE_TILE_MAX or int(height.group(1)) <= int(width.group(1)):
+        return tag
+    return _SRC.sub(lambda m: m.group(1) + (phone_copy(m.group(2)) or m.group(2)) + m.group(3), tag, count=1)
+
+
+def _rewrite_tag(match: re.Match, fallback: bool = False) -> str:
     tag = match.group(0)
     if not any(host in tag for host in _HOSTS):
         return tag
+    if _TVMAZE_HOST in tag:
+        # site.js puts the original back if a medium copy is missing; the same switch as Wikimedia's.
+        return _rewrite_tvmaze(tag) if fallback else tag
     width = _tag_width(tag)
     declared = _WIDTH.search(tag)
     # width="200" height="300" on the release lists is an aspect-ratio hint, so
@@ -148,7 +209,7 @@ def _rewrite_tag(match: re.Match, wikimedia: bool = False) -> str:
     if display is not None:
         width = RAWG_WIDTHS[0]  # a 200-pixel copy still covers a 112-pixel tile on a 2x screen
     if _WIKIMEDIA_HOST in tag:
-        return _rewrite_wikimedia(tag, width, display) if wikimedia else tag
+        return _rewrite_wikimedia(tag, width, display) if fallback else tag
     tag = _SRC.sub(lambda m: m.group(1) + (sized(m.group(2), width, display_width=display) or m.group(2)) + m.group(3), tag, count=1)
 
     def srcset(m: re.Match) -> str:
@@ -167,5 +228,5 @@ def shrink_html(html: str) -> str:
     """Rewrite oversized CDN images in every <img> tag of a page."""
     if not any(host in html for host in _HOSTS):
         return html
-    wikimedia = _WIKIMEDIA_HOST in html and _FALLBACK_SCRIPT in html
-    return _IMG_TAG.sub(lambda m: _rewrite_tag(m, wikimedia), html)
+    fallback = _FALLBACK_SCRIPT in html
+    return _IMG_TAG.sub(lambda m: _rewrite_tag(m, fallback), html)

@@ -163,21 +163,38 @@
   if (narrow.addEventListener) narrow.addEventListener('change', sync);
 })();
 
-/* Wikipedia posters arrive as Wikimedia thumbnails (app/image_sizes.py). If one
-   fails to load, show the original upload instead. */
+/* Wikipedia posters arrive as Wikimedia thumbnails, and small TVmaze tiles as TVmaze's
+   medium poster (app/image_sizes.py). If one fails to load, show the original upload instead. */
 (function () {
   const THUMB = /^(https:\/\/upload\.wikimedia\.org\/wikipedia\/[a-z]+\/)thumb\/([0-9a-f]\/[0-9a-f]{2}\/[^/?#]+)\/\d+px-[^/?#]+$/;
+  const TVMAZE = /^(https:\/\/static\.tvmaze\.com\/uploads\/images\/)medium_portrait(\/\d+\/\d+\.(?:jpe?g|png))$/i;
+  const original = function (url) {
+    let match = THUMB.exec(url);
+    if (match) return match[1] + match[2];
+    match = TVMAZE.exec(url);
+    return match ? match[1] + 'original_untouched' + match[2] : null;
+  };
   const restore = function (img) {
     if (!img || img.tagName !== 'IMG' || img.dataset.thumbFailed) return;
-    const match = THUMB.exec(img.getAttribute('src') || '');
-    if (!match) return;
+    // A title page's poster offers phones a smaller copy through <picture>, and the <img>
+    // itself names the original. Without the <source>, the browser loads the <img>'s file.
+    const picture = img.parentElement && img.parentElement.tagName === 'PICTURE' ? img.parentElement : null;
+    if (picture) {
+      if (!img.currentSrc || img.currentSrc === img.src) return;
+      img.dataset.thumbFailed = '1';
+      picture.querySelectorAll('source').forEach(function (source) { source.remove(); });
+      return;
+    }
+    const full = original(img.getAttribute('src') || '');
+    if (!full) return;
     img.dataset.thumbFailed = '1';
-    img.src = match[1] + match[2];
+    img.src = full;
   };
   // "error" does not bubble, so listen in the capture phase; images that failed
   // before this script ran are picked up by the check below.
   document.addEventListener('error', function (event) { restore(event.target); }, true);
-  document.querySelectorAll('img[src*="upload.wikimedia.org/wikipedia/"][src*="/thumb/"]').forEach(function (img) {
+  document.querySelectorAll('img[src*="upload.wikimedia.org/wikipedia/"][src*="/thumb/"], '
+    + 'img[src*="static.tvmaze.com/uploads/images/medium_portrait/"], picture > img').forEach(function (img) {
     if (img.complete && img.naturalWidth === 0 && img.currentSrc) restore(img);
   });
 })();
