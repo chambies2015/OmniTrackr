@@ -78,7 +78,7 @@ EDITIONS = {
             "title or a paid service.",
             "Six squares point at other December pages on the site (the advent calendar, the 2027 pledge, the top "
             "nine maker, the awards ballots and the holiday guides) because those are the things people already do "
-            "here this month.",
+            "here in December.",
         ],
         # Headings for "The squares", each over the next ``count`` squares in order.
         "groups": [
@@ -111,7 +111,7 @@ EDITIONS = {
                        "which formats those are for you."},
             # Kinds of title
             {"key": "new", "short": "From 2026", "label": "Finish something from 2026",
-             "detail": "Anything released this year, going by the year saved on the title. If you need ideas, the "
+             "detail": "Anything released in 2026, going by the year saved on the title. If you need ideas, the "
                        "best of 2026 page has one list per format.",
              "help": ("/best-of", "The best of 2026")},
             {"key": "old", "short": "From before 1990", "label": "Finish something from before 1990",
@@ -141,7 +141,7 @@ EDITIONS = {
             {"key": "formats", "short": "Three formats", "label": "Finish things in three formats", "target": 3, "unit": ("format", "formats"),
              "detail": "Finishes in three of the nine formats. This is also a step of December's monthly "
                        "challenge, so the two fill up together.",
-             "help": ("/#challenge", "This month's challenge")},
+             "help": ("/challenges/december-2026", "The December challenge")},
             {"key": "days", "short": "Twelve days", "label": "Log something on twelve different days", "target": 12, "unit": ("day", "days"),
              "detail": "Adding a title, finishing one, rating it or moving an episode or chapter on all count for "
                        "the day. Days follow your own time zone."},
@@ -162,7 +162,7 @@ EDITIONS = {
              "detail": "A new door opens every morning until Christmas Eve, each with a pick behind it.",
              "help": ("/holidays/advent-calendar", "The advent calendar")},
             {"key": "pledge", "short": "Your 2027 pledge", "label": "Make your 2027 pledge",
-             "detail": "Say how many books, films, games and albums you want to finish next year. It takes about a "
+             "detail": "Say how many books, films, games and albums you want to finish in 2027. It takes about a "
                        "minute.",
              "help": ("/new-year-challenge/2027#pledge", "The 2027 New Year challenge")},
             {"key": "topnine", "short": "Your top nine", "label": "Make your top nine of 2026",
