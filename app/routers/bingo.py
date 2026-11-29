@@ -14,6 +14,7 @@ from typing import Optional
 from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
+from fastapi.responses import RedirectResponse
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
@@ -24,8 +25,8 @@ from .profiles import _CardCache
 
 router = APIRouter(tags=["bingo"])
 _CARDS = _CardCache(size=128)
-CSS_VERSION = "20261128-bingo-2"
-JS_VERSION = "20261128-bingo-2"
+CSS_VERSION = "20261129-bingo-sweep-1"
+JS_VERSION = "20261129-bingo-sweep-1"
 SEASONAL_CSS = "/static/seasonal.css?v=20261106-holiday-guides-1"
 LIKED_CSS = "/static/if-you-liked.css?v=20261106-holiday-guides-1"
 SIGNUP_NEXT = quote(bingo.BASE_PATH, safe="")
@@ -65,7 +66,12 @@ def _plural(count: int, one: str, many: str) -> str:
 # ---------------------------------------------------------------- the card
 
 def grid_html(rows: list[dict], label: str, mini: bool = False, highlight: tuple = (), link_base: str = "") -> str:
-    """The 5x5 card. ``rows`` come from bingo.cells (or mask_cells for a card seen from outside)."""
+    """The 5x5 card. ``rows`` come from bingo.cells (or mask_cells for a card seen from outside).
+
+    A card drawn without square names (a friend's, or the one on an invite) is one picture to a screen
+    reader, "dana's card: 9 of 24 squares filled", not a list of 25 "filled" and "not yet" items.
+    """
+    named = any(row.get("label") for row in rows if not row["free"])
     cells = []
     for row in rows:
         classes = ["bg-cell"]
@@ -77,10 +83,10 @@ def grid_html(rows: list[dict], label: str, mini: bool = False, highlight: tuple
             classes.append("bg-cell--new")
         if row["position"] in highlight:
             classes.append("bg-cell--next")
-        state = "free" if row["free"] else ("filled" if row["done"] else "not yet")
-        if mini:
-            cells.append(f'<li class="{" ".join(classes)}"><span class="bg-sr">{_e(state)}</span></li>')
+        if not named:
+            cells.append(f'<li class="{" ".join(classes)}"></li>')
             continue
+        state = "free" if row["free"] else ("filled" if row["done"] else "not yet")
         said = ", ".join(part for part in (row.get("label"), row.get("progress"), state) if part)
         inner = ""
         if row.get("short"):
@@ -99,6 +105,11 @@ def grid_html(rows: list[dict], label: str, mini: bool = False, highlight: tuple
     letters = "" if mini else ('<div class="bg-letters" aria-hidden="true">'
                                + "".join(f"<span>{letter}</span>" for letter in LETTERS) + "</div>")
     size = " bg-board--mini" if mini else ""
+    if not named:
+        done = sum(1 for row in rows if row["done"] and not row["free"])
+        said = f"{label}: {done} of 24 squares filled"
+        return (f'<div class="bg-board{size}" role="img" aria-label="{_e(said)}">'
+                f'{letters}<ol class="bg-grid" aria-hidden="true">{"".join(cells)}</ol></div>')
     return (f'<div class="bg-board{size}">{letters}<ol class="bg-grid" aria-label="{_e(label)}">{"".join(cells)}</ol></div>')
 
 
@@ -129,7 +140,8 @@ def _friends_html(rows: list[dict]) -> str:
     for row in rows:
         counts = (f'{_plural(row["squares"], "square", "squares")}, '
                   f'{"full house" if row["full"] else _plural(row["lines"], "line", "lines")}')
-        items.append(f'<li class="bg-friend">{grid_html(mask_cells(0, None, row["mask"], False), "Their card", mini=True)}'
+        board = grid_html(mask_cells(0, None, row["mask"], False), row["name"] + "'s card", mini=True)
+        items.append(f'<li class="bg-friend">{board}'
                      f'<div><a class="bg-friend__name" href="{_e(row["profile"])}">{_e(row["name"])}</a>'
                      f'<p class="bg-friend__counts">{_e(counts)}</p></div></li>')
     return f'<ul class="bg-friends__list">{"".join(items)}</ul>'
@@ -145,11 +157,18 @@ def _member_card(year: int, data: dict) -> str:
                     "They fill in the moment you start.")
         else:
             lead = "Your squares are shuffled when you start, and they fill in from what you log this month."
-        closed = "" if data["playing"] else '<p class="bg-note">December is over, so this card can no longer be started.</p>'
+        heading, closed = f"Your {year} card is ready", ""
+        if data.get("over"):
+            heading = f"The {year} cards are closed"
+            lead = ("Cards could be started from December 1 to 31, and this one wasn't. The squares and how each one "
+                    "was counted are still below.")
+        elif not data["playing"]:
+            # A site admin's preview before December 1.
+            closed = f'<p class="bg-note">Cards can be started from {_e(_long_date(bingo.opens(year)))}.</p>'
         button = ('<button type="button" class="button bg-start" data-bingo-start>Start my card</button>'
                   if data["playing"] else "")
         return (f'<div class="bg-mine bg-mine--offer"><div class="bg-mine__head"><p class="eyebrow">YOUR CARD</p>'
-                f'<h2 id="card-heading">Your {year} card is ready</h2><p class="bg-lead">{lead}</p>{closed}'
+                f'<h2 id="card-heading">{_e(heading)}</h2><p class="bg-lead">{lead}</p>{closed}'
                 f'<div class="bg-actions">{button}</div>'
                 '<p class="bg-status" data-bingo-status role="status" aria-live="polite"></p></div>'
                 f'{grid_html(_sample_cells(year), "A sample card: yours is shuffled differently")}</div>')
@@ -179,8 +198,9 @@ def _member_card(year: int, data: dict) -> str:
         f'<p class="bg-lead" data-bingo-next>{_e(next_line)}</p>'
         '<div class="bg-actions">'
         '<button type="button" class="button" data-bingo-share>Share my card</button>'
-        '<button type="button" class="button button--ghost" data-bingo-invite>Invite a friend to play</button>'
-        '</div>'
+        + ('<button type="button" class="button button--ghost" data-bingo-invite>Invite a friend to play</button>'
+           if data["playing"] else "")
+        + '</div>'
         '<p class="bg-status" data-bingo-status role="status" aria-live="polite"></p>'
         f'<label class="bg-toggle"><input type="checkbox" data-bingo-friends-see{" checked" if toggle == "on" else ""}> '
         'Friends who play can see my card (counts and filled spots only)</label>'
@@ -250,7 +270,7 @@ def _related(year: int) -> str:
 
 
 def page_content(year: int, member: Optional[dict], signed_in: bool, preview: bool = False,
-                 counts: Optional[dict] = None) -> str:
+                 counts: Optional[dict] = None, over: bool = False) -> str:
     data = bingo.edition(year)
     how = "".join(f'<li><h3>{_e(name)}</h3><p>{_e(text)}</p></li>' for name, text in data["how"])
     faq = "".join(f'<details class="sn-faq__item"><summary>{_e(question)}</summary><p>{_e(answer)}</p></details>'
@@ -262,6 +282,16 @@ def page_content(year: int, member: Optional[dict], signed_in: bool, preview: bo
         played = f' · {_plural(counts["players"], "person is", "people are")} playing'
     if member is not None:
         card = _member_card(year, member)
+    elif over:
+        # After December nobody can start a card, so the sign-up button stops promising one.
+        card = ('<div class="bg-mine bg-mine--guest"><div class="bg-mine__head"><p class="eyebrow">DECEMBER IS OVER</p>'
+                f'<h2 id="card-heading">The {year} cards are closed</h2>'
+                f'<p class="bg-lead">December bingo ran from December 1 to 31, {year}. This is a sample card, and the '
+                'squares and how each one was counted are below. OmniTrackr itself is a free library for films, shows, '
+                'books, games and albums all year.</p>'
+                '<div class="bg-actions"><a class="button" href="/#signup" data-bingo-signup>Start my free library</a>'
+                '<a class="button button--ghost" href="#squares">See the squares</a></div></div>'
+                f'{grid_html(_sample_cells(year), "A sample bingo card")}</div>')
     else:
         card = ('<div class="bg-mine bg-mine--guest"><div class="bg-mine__head"><p class="eyebrow">GET YOUR CARD</p>'
                 '<h2 id="card-heading">A card that fills itself in</h2>'
@@ -281,7 +311,8 @@ def page_content(year: int, member: Optional[dict], signed_in: bool, preview: bo
             + '<a href="#squares">The squares</a><a href="#how">How it works</a><a href="#faq">Questions</a></nav>')
     return "".join([
         f'<article class="trail-guide sn-hub bg-page" data-season-theme="holiday" data-bingo-year="{year}" '
-        f'data-bingo-member="{"1" if signed_in else "0"}" data-bingo-started="{"1" if member and member.get("started") else "0"}">',
+        f'data-bingo-member="{"1" if signed_in else "0"}" data-bingo-started="{"1" if member and member.get("started") else "0"}"'
+        + (f' data-bingo-tz="{int(member.get("tz") or 0)}"' if member and member.get("started") else "") + '>',
         notice,
         '<header class="hero hero--guide sn-hero bg-hero"><span class="sn-hero__moon" aria-hidden="true"></span>',
         f'<p class="eyebrow">SEASONAL · DECEMBER {year}</p>',
@@ -354,7 +385,8 @@ def bingo_page(request: Request, user=Depends(get_optional_current_user), db: Se
     member = bingo.state(db, user, year) if user is not None else None
     data = bingo.edition(year)
     indexable = not preview
-    content = page_content(year, member, user is not None, preview=preview, counts=bingo.public_counts(db, year))
+    content = page_content(year, member, user is not None, preview=preview, counts=bingo.public_counts(db, year),
+                           over=bingo.is_over(year))
     response = page(data["search_title"], data["summary"], bingo.BASE_PATH, content,
                     structured_data=_structured(year), head=_head(indexable, user is not None),
                     member=user is not None, indexable=indexable,
@@ -475,10 +507,19 @@ def shared_page(token: str, request: Request, user=Depends(get_optional_current_
     full = mask == bingo.FULL_MASK
     counts = _counts_line(card.squares or 0, card.lines or 0, full)
     owner_label = f"{owner.username}'s card"
+    over = bingo.is_over(year)
     if mine:
+        when = "how your card ended in December" if over else "as of the last time you opened your card"
         cta = ('<section class="bg-cta"><div><h2>This is your shared card</h2><p>Anyone with the link sees which squares '
-               'you filled, as of the last time you opened your card. No titles are shown.</p></div>'
+               f'you filled, {when}. No titles are shown.</p></div>'
                f'<a class="button" href="{bingo.BASE_PATH}#card">Back to my card</a></section>')
+    elif over:
+        # December is over: nobody can start a card now, so don't offer one.
+        cta = ('<section class="bg-cta"><div><h2>Keep a library of your own</h2><p>December bingo ran through December '
+               f'{year}. OmniTrackr is a free place to log the films, shows, books, games and albums you finish, '
+               'all year.</p></div>'
+               + (f'<a class="button" href="{bingo.BASE_PATH}">See how bingo worked</a></section>' if user is not None else
+                  '<a class="button" href="/#signup" data-bingo-signup>Start my free library</a></section>'))
     elif user is not None:
         cta = ('<section class="bg-cta"><div><h2>Play your own card</h2><p>Your squares fill in from what you log this '
                'December. Same 24 squares, shuffled differently.</p></div>'
@@ -526,6 +567,15 @@ def invite_page(token: str, request: Request, user=Depends(get_optional_current_
     inviter = friend_invites.inviter_for(db, token) if friend_invites.valid_token(token) else None
     if year is None or inviter is None:
         raise HTTPException(status_code=404, detail="This invite link has expired or was replaced.")
+    if bingo.is_over(year):
+        # Nobody can start a card after December, but the link is still a friend invite: send it to the
+        # ordinary invite page rather than a race that can't happen. The address is built from the stored
+        # invite (one per member, unique user_id), never from the path the visitor sent.
+        stored = db.query(models.FriendInvite.token).filter(models.FriendInvite.user_id == inviter.id).scalar()
+        if not friend_invites.valid_token(stored):
+            raise HTTPException(status_code=404, detail="This invite link has expired or was replaced.")
+        return RedirectResponse(f"/join/{stored}", status_code=307,
+                                headers={"Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer"})
     card = bingo.get_card(db, inviter.id, year)
     name = inviter.username
     inviter_label = f"{name}'s card"

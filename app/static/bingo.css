@@ -219,4 +219,13 @@ a.bg-cell__link:focus-visible { border-radius: 9px; outline: 3px solid #b45309; 
   .bg-letters span { border-radius: 7px; padding: 6px 0 5px; }
   /* Labels wrap to three or four lines in a phone-sized square, so the stamp grows to cover them. */
   .bg-cell__stamp { border-radius: 26%; inset: 3%; }
+  /* On the narrowest phones a long word ("Recommend", "December") is wider than a square: the labels carry
+     soft hyphens (bingo_data.py) and break there, and a row grows taller than square rather than cutting
+     the top line off. Each square stays at least as tall as it is wide. */
+  .bg-page .bg-grid .bg-cell__link { padding: 4px 3px; }
+  .bg-page .bg-grid .bg-cell__label { -webkit-hyphens: manual; hyphens: manual; max-width: 100%; overflow-wrap: break-word; }
+  @supports (container-type: inline-size) {
+    .bg-board:not(.bg-board--mini) .bg-grid { container-type: inline-size; }
+    .bg-board:not(.bg-board--mini) .bg-cell { aspect-ratio: auto; min-height: calc((100cqi - 16px) / 5); }
+  }
 }
