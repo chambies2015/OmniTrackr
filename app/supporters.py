@@ -479,10 +479,21 @@ def _link(db: Session, payment: models.KofiPayment, user_id: int) -> None:
     payment.user_id = user_id
     payment.linked_at = _now()
     if payment.kind in PERK_TYPES:
-        _grant(db, user_id, payment)
+        supporter = _grant(db, user_id, payment)
+        put_on_saved_look(db, user_id, supporter)
     if not looks_like_test(payment):
         from .support_asks import note_support  # avoids a circular import
         note_support(db, user_id)
+
+
+def put_on_saved_look(db: Session, user_id: int, supporter: models.Supporter) -> None:
+    """The look the member kept in "Try it on" goes on with their first perks. Never breaks a link or a gift."""
+    try:
+        from .support_asks import apply_look  # avoids a circular import
+        # Reads and attribute changes only (the session doesn't autoflush), so nothing here can fail the commit.
+        apply_look(db, user_id, supporter)
+    except Exception as error:  # pragma: no cover - defensive
+        print(f"Saved supporter look not applied: {error}")
 
 
 def _waiting():
@@ -704,7 +715,16 @@ def status_payload(db: Session, user) -> dict:
         "kofi_url": KOFI_URL,
         "gift": _gift_summary(db, user.id),
         "gift_path": "/supporters/gift",
+        "look_applied": _look_applied(db, user.id) if active else False,
     }
+
+
+def _look_applied(db: Session, user_id: int) -> bool:
+    from .support_asks import look_applied  # avoids a circular import
+    try:
+        return look_applied(db, user_id)
+    except Exception:  # pragma: no cover - a status read must not fail over the try-on look
+        return False
 
 
 def _gift_summary(db: Session, user_id: int) -> Optional[dict]:

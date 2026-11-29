@@ -847,6 +847,7 @@ def run_migrations():
     add_break_item_undo_column()
     add_kofi_gift_column()
     add_sessions_valid_from_column()
+    add_support_look_columns()
 
 
 def add_kofi_gift_column():
@@ -1098,6 +1099,28 @@ def add_taste_match_link_column():
             print("Added show_taste_match column to public_profiles table")
     except Exception as e:
         print(f"Migration warning (taste match link): {e}")
+
+
+def add_support_look_columns():
+    """Add the saved "Try it on" look to support_asks (Nov 29 2026). All nullable, so existing rows read as no look saved."""
+    try:
+        inspector = inspect(engine)
+        if not inspector.has_table("support_asks"):
+            return
+        columns = {col["name"] for col in inspector.get_columns("support_asks")}
+        with engine.connect() as conn:
+            if "look" not in columns:
+                conn.execute(text("ALTER TABLE support_asks ADD COLUMN look VARCHAR(160)"))
+                print("Added look column to support_asks table")
+            if "look_saved_at" not in columns:
+                conn.execute(text("ALTER TABLE support_asks ADD COLUMN look_saved_at TIMESTAMP"))
+                print("Added look_saved_at column to support_asks table")
+            if "look_used_at" not in columns:
+                conn.execute(text("ALTER TABLE support_asks ADD COLUMN look_used_at TIMESTAMP"))
+                print("Added look_used_at column to support_asks table")
+            conn.commit()
+    except Exception as e:
+        print(f"Migration warning (support look): {e}")
 
 
 def add_sessions_valid_from_column():

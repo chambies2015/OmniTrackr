@@ -324,3 +324,26 @@ a.support-wall__name:hover { background: rgba(var(--wall-accent), .22); }
   .support-gift { grid-template-columns: 1fr; }
   .support-gift__card { max-width: 360px; }
 }
+
+/* Nov 29 2026: "Keep this look" under the try-on, the member's code line, and a goal with nothing in yet. */
+.support-try__stage:not(.is-ready) ~ .support-try__keep { display: none; }
+.support-try__keep { background: radial-gradient(520px 200px at 0 0, rgba(234, 179, 8, .1), transparent 70%), var(--site-surface); border: 1px solid var(--site-border-strong); border-radius: 16px; display: grid; gap: 10px; margin: 18px 0 0; padding: 18px 20px; }
+.support-try__keep > p { margin: 0 !important; }
+.support-try__summary { color: var(--site-text) !important; font-weight: 700; line-height: 1.45; }
+.support-try__summary:empty { display: none; }
+.support-try__need { color: var(--site-soft) !important; font-size: .93rem; }
+.support-try__need[hidden], .support-try__after[hidden], .support-try__hint[hidden] { display: none; }
+.support-try__go .site-btn[hidden] { display: none; }
+.support-try__hint { color: var(--site-muted) !important; font-size: .88rem; line-height: 1.5; }
+.support-try__after { border-top: 1px solid var(--site-border); display: grid; gap: 8px; padding-top: 12px; }
+.support-try__after p { color: var(--site-text); margin: 0 !important; }
+.support-code { color: var(--site-soft) !important; font-size: .92rem; line-height: 1.6; }
+.support-code[hidden] { display: none; }
+.support-code strong { color: var(--site-text); overflow-wrap: anywhere; }
+.support-code code { background: rgba(139, 92, 246, .16); border: 1px solid rgba(139, 92, 246, .35); border-radius: 6px; color: var(--site-text); font-size: .9em; padding: 1px 6px; white-space: nowrap; }
+.support-code__copy { background: none; border: 1px solid var(--site-border-strong); border-radius: 999px; color: var(--site-text); cursor: pointer; font: inherit; font-size: .82rem; font-weight: 600; margin-left: 4px; min-height: 32px; padding: 2px 12px; }
+.support-code__copy:hover { border-color: var(--site-violet-soft); }
+.support-code__copy:focus-visible { outline: 3px solid var(--site-violet-soft); outline-offset: 2px; }
+.support-hero__try { align-self: center; color: var(--site-soft) !important; font-size: .95rem; font-weight: 600; text-underline-offset: 3px; }
+.support-hero__try:hover { color: var(--site-text) !important; }
+.support-goal__start { color: var(--site-text); font-size: .98rem; line-height: 1.5; margin: 12px 0 0 !important; }

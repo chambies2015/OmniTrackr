@@ -82,6 +82,25 @@ def support_me(response: Response, user: models.User = Depends(get_current_user)
     return support_asks.member_summary(db, user)
 
 
+class LookPicks(BaseModel):
+    theme: Optional[str] = Field(None, max_length=16)
+    accent: Optional[str] = Field(None, max_length=16)
+    banner: Optional[str] = Field(None, max_length=16)
+    frame: Optional[str] = Field(None, max_length=16)
+
+
+@router.post("/api/support/look")
+def support_look(payload: LookPicks, response: Response, user: models.User = Depends(get_current_user),
+                 db: Session = Depends(get_db)):
+    """Keep the look from "Try it on" so it goes on by itself when the member's perks switch on."""
+    _no_store(response)
+    try:
+        look = support_asks.save_look(db, user, payload.model_dump(exclude_none=True))
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error))
+    return {"saved": True, "look": look}
+
+
 class PageEvent(BaseModel):
     event: str = Field(..., max_length=16)
     place: str = Field(..., max_length=16)

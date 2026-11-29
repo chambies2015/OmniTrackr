@@ -5,6 +5,10 @@ goal reached, a library milestone, a run of visits, an anniversary, or supporter
 out. December 2026 adds one dated moment: the last month to become a founding supporter. Nobody sees one in their first three weeks, active supporters never do, "Not now" waits four
 months, and "Don't ask again" stops them for good (Settings → Supporter turns them back on).
 
+Nov 29 2026: the founding note can come three weeks after an unanswered note instead of waiting out the
+two-month gap, since it only happens once and closes with the year. Members can also keep the look they
+put together in "Try it on" on /supporters; it goes on by itself the first time their perks switch on.
+
 Counters go into ``site_traffic_daily`` under kind "support" through the same buffer as page views:
 how often each moment was shown and how members answered, where /supporters visitors came from,
 which Ko-fi button on the page they pressed, and how many Ko-fi presses turned into a linked payment
@@ -12,6 +16,7 @@ within two weeks. None of them names a member.
 """
 from __future__ import annotations
 
+import json
 import re
 from datetime import datetime, timedelta, timezone
 from functools import lru_cache
@@ -38,6 +43,9 @@ CONVERSION_WINDOW = timedelta(days=14)
 
 # The founding supporter note can show from here until supporters.FOUNDING_BEFORE, once per member.
 FOUNDING_ASK_FROM = datetime(2026, 12, 1)
+# The founding note doesn't wait out COOLDOWN after an earlier note the member left unanswered: it's once
+# ever and has a deadline, so three weeks is enough. "Not now", a Ko-fi press and "Don't ask again" still hold.
+FOUNDING_GAP = timedelta(days=21)
 
 TITLE_STEPS = (100, 250, 500, 1000, 2500, 5000)
 DAY_STEPS = (30, 100, 200, 365, 500, 1000)
@@ -62,10 +70,12 @@ PAGE_SOURCES = {
 PAGE_PLACES = {
     "hero": "Top of the page", "coffee": "One-time coffee card", "popcorn": "Popcorn tier", "season_pass": "Season Pass tier",
     "directors_cut": "Director's Cut tier", "how": "How it works", "sticky": "Phone bar at the bottom", "faq": "Questions",
+    "try": "Try it on",
 }
 # Ko-fi buttons on other pages that go straight to Ko-fi (Nov 23 2026: the note at the end of each written guide).
 # Nov 23 2026: the Ko-fi buttons on /supporters/gift, the page for buying someone a gift.
-KOFI_ELSEWHERE = {"guide": "End of a written guide", "gift": "Gift page"}
+# Nov 29 2026: "Keep this theme" under Settings → Supporter's theme preview.
+KOFI_ELSEWHERE = {"guide": "End of a written guide", "gift": "Gift page", "app_try": "Theme preview in Settings"}
 SOURCE_RE = re.compile(r"^[a-z_]{1,16}$")
 
 
@@ -157,7 +167,8 @@ def _facts(db: Session, user: models.User, now: datetime) -> dict:
             "days": int(user.visit_days or 0), "years": years, "anniversary": anniversary}
 
 
-def eligible(db: Session, user: models.User, row: Optional[models.SupportAsk], now: datetime) -> bool:
+def _allowed(db: Session, user: models.User, row: Optional[models.SupportAsk], now: datetime) -> bool:
+    """The rules every note follows, whatever the moment."""
     if row is not None and row.stopped_at is not None:
         return False
     if supporters.is_active(supporters.get_supporter(db, user.id), now):
@@ -165,18 +176,33 @@ def eligible(db: Session, user: models.User, row: Optional[models.SupportAsk], n
     created = user.created_at
     if created is None or now - created < NEW_ACCOUNT or int(user.visit_days or 0) < MIN_VISIT_DAYS:
         return False
-    if row is not None:
-        if row.snoozed_until and row.snoozed_until > now:
-            return False
-        if row.shown_at and now - row.shown_at < COOLDOWN:
-            return False
+    if row is not None and row.snoozed_until and row.snoozed_until > now:
+        return False
     return True
+
+
+def _cooling(row: Optional[models.SupportAsk], now: datetime, gap: timedelta = COOLDOWN) -> bool:
+    return bool(row is not None and row.shown_at and now - row.shown_at < gap)
+
+
+def eligible(db: Session, user: models.User, row: Optional[models.SupportAsk], now: datetime) -> bool:
+    return _allowed(db, user, row, now) and not _cooling(row, now)
+
+
+def _founding_due(supporter, row: Optional[models.SupportAsk], now: datetime) -> bool:
+    return (supporter is None and FOUNDING_ASK_FROM <= now < supporters.FOUNDING_BEFORE
+            and (row is None or row.ask_key != founding_key()))
 
 
 def candidate(db: Session, user: models.User, row: Optional[models.SupportAsk], now: datetime) -> Optional[dict]:
     """The moment to mark now, or None. Doesn't record anything."""
-    if not eligible(db, user, row, now):
+    if not _allowed(db, user, row, now):
         return None
+    if _cooling(row, now):
+        # Inside the usual two months only the founding note can come, and only three weeks after the last one.
+        if _cooling(row, now, FOUNDING_GAP) or not _founding_due(supporters.get_supporter(db, user.id), row, now):
+            return None
+        return {"moment": "founding", "key": founding_key(), "facts": _facts(db, user, now)}
     facts = _facts(db, user, now)
     done = {
         "titles": row.titles_done if row else 0, "days": row.days_done if row else 0,
@@ -190,10 +216,8 @@ def candidate(db: Session, user: models.User, row: Optional[models.SupportAsk], 
     goal = facts["goal"]
     if goal is not None and goal.id > done["goal"] and goal.reached_at and now - goal.reached_at <= GOAL_FRESH:
         return {"moment": "goal", "key": f"goal:{goal.id}", "facts": facts}
-    if supporter is None and FOUNDING_ASK_FROM <= now < supporters.FOUNDING_BEFORE:
-        key = founding_key()
-        if row is None or row.ask_key != key:
-            return {"moment": "founding", "key": key, "facts": facts}
+    if _founding_due(supporter, row, now):
+        return {"moment": "founding", "key": founding_key(), "facts": facts}
     step = _highest(TITLE_STEPS, facts["titles"])
     if step > done["titles"]:
         return {"moment": "titles", "key": f"titles:{step}", "facts": facts}
@@ -275,13 +299,32 @@ def copy_for(db: Session, user: models.User, moment: str, key: str, facts: Optio
     return None
 
 
+def badge_preview(db: Session, user: models.User) -> dict:
+    """The badge this member would get if they supported now, for the little profile preview on the note."""
+    founding = supporters.founding_open()
+    number = supporters.next_number(db)
+    name = user.username or ""
+    return {"name": name, "initial": (name[:1] or "?").upper(), "founding": founding,
+            "badge": f"{'★ Founding supporter' if founding else '♥ Supporter'} #{number}"}
+
+
+def email_words(user: models.User) -> dict:
+    """How a payment finds this member: their own email, or their supporter code in the Ko-fi message."""
+    code = supporters.supporter_code(user.id)
+    email = user.email or ""
+    note = (f"Pay on Ko-fi with {email} and your perks switch on by themselves." if email
+            else "Use the same email on Ko-fi as here and your perks switch on by themselves.")
+    return {"email": email, "code": code, "email_note": note,
+            "code_note": f"Paying with another email? Put {code} in your Ko-fi message."}
+
+
 def payload(db: Session, user: models.User, moment: str, key: str, facts: Optional[dict] = None) -> Optional[dict]:
     words = copy_for(db, user, moment, key, facts)
     if words is None:
         return None
     return {**words, "moment": moment, "key": key, "kofi_url": supporters.KOFI_URL,
-            "perks_url": "/supporters?from=ask", "goal": goal_line(db),
-            "email_note": "Use the same email on Ko-fi as here and your perks switch on by themselves."}
+            "perks_url": "/supporters?from=ask", "try_url": "/supporters?from=ask#try-heading", "goal": goal_line(db),
+            "preview": None if moment == "ended" else badge_preview(db, user), **email_words(user)}
 
 
 def current(db: Session, user: models.User, now: Optional[datetime] = None) -> Optional[dict]:
@@ -438,13 +481,102 @@ def email_note(now: Optional[datetime] = None) -> dict:
 # ---------------------------------------------------------------- /supporters extras
 
 def member_summary(db: Session, user: models.User) -> dict:
-    """What the member has done here, for the line at the top of /supporters."""
+    """What the member has done here, for the line at the top of /supporters, plus what the page needs to
+    personalise "Try it on": their name, the email and code a payment can find them by, and a saved look."""
     supporter = supporters.get_supporter(db, user.id)
     created = user.created_at
+    row = get_row(db, user.id)
     return {"titles": _library_size(db, user.id), "days": int(user.visit_days or 0),
             "since": f"{created:%B} {created.year}" if created else None,
             "supporter": supporters.is_active(supporter), "past_supporter": bool(supporter and not supporters.is_active(supporter)),
-            "asks_off": is_stopped(db, user.id)}
+            "asks_off": is_stopped(db, user.id), "username": user.username or "",
+            "look": read_look(row), **email_words(user)}
+
+
+# ---------------------------------------------------------------- "Try it on" looks
+
+# Each pick and the names it may take. "default" and "none" mean no theme, banner or frame.
+LOOK_CHOICES = {
+    "theme": ("default",) + supporters.ALL_THEMES,
+    "accent": supporters.ACCENTS,
+    "banner": ("none",) + supporters.ALL_BANNERS,
+    "frame": ("none",) + supporters.ALL_FRAMES,
+}
+LOOK_EMPTY = {"theme": "default", "banner": "none", "frame": "none"}
+
+
+def clean_look(picks: dict) -> dict:
+    """Only known picks with known names. Raises ValueError on an unknown name so a typo isn't saved quietly."""
+    look = {}
+    for kind, choices in LOOK_CHOICES.items():
+        value = picks.get(kind)
+        if value is None:
+            continue
+        if value not in choices:
+            raise ValueError(f"Unknown {kind}")
+        look[kind] = value
+    return look
+
+
+def read_look(row: Optional[models.SupportAsk]) -> Optional[dict]:
+    if row is None or not row.look:
+        return None
+    try:
+        return clean_look(json.loads(row.look)) or None
+    except (ValueError, TypeError, AttributeError):
+        return None
+
+
+def save_look(db: Session, user: models.User, picks: dict) -> dict:
+    """Remember the member's try-on look. Picks left out keep what was saved before (Settings → Supporter
+    only sends a theme)."""
+    look = clean_look(picks)
+    if not look:
+        raise ValueError("Pick something first")
+    row = _row(db, user.id)
+    merged = {**(read_look(row) or {}), **look}
+    row.look = json.dumps(merged, separators=(",", ":"), sort_keys=True)
+    row.look_saved_at = _now()
+    row.look_used_at = None
+    db.commit()
+    count("look_saved")
+    return merged
+
+
+def apply_look(db: Session, user_id: int, supporter: models.Supporter) -> list:
+    """Put a saved try-on look on a supporter whose perks just switched on. Called while linking a payment
+    or opening a gift, before the commit. Only for a supporter who hasn't picked anything yet, only picks
+    their perks allow (a member theme needs a membership), and only once. Returns the picks it set."""
+    if supporter is None or not supporters.is_active(supporter):
+        return []
+    if any((supporter.accent, supporter.banner, supporter.avatar_frame, supporter.app_theme)):
+        return []
+    row = get_row(db, user_id)
+    look = read_look(row)
+    if not look or row.look_used_at is not None:
+        return []
+    months = supporters.months_supported(db, user_id)
+    allowed = {
+        "theme": supporters.unlocked_themes(supporter, months), "accent": supporters.unlocked_accents(supporter, months),
+        "banner": supporters.unlocked_banners(supporter), "frame": supporters.unlocked_frames(supporter),
+    }
+    column = {"theme": "app_theme", "accent": "accent", "banner": "banner", "frame": "avatar_frame"}
+    applied = []
+    for kind, value in look.items():
+        if value == LOOK_EMPTY.get(kind) or value not in allowed[kind]:
+            continue
+        setattr(supporter, column[kind], value)
+        applied.append(kind)
+    row.look_used_at = _now()
+    if applied:
+        count("look_used")
+    return applied
+
+
+def look_applied(db: Session, user_id: int, now: Optional[datetime] = None) -> bool:
+    """A saved look went on in the last month, so the thank-you can say so."""
+    row = get_row(db, user_id)
+    return bool(row and row.look_used_at and (now or _now()) - row.look_used_at < timedelta(days=30))
 
 
 CHANGELOG = Path(__file__).resolve().parent / "templates" / "changelog.html"
@@ -496,4 +628,6 @@ def stats(db: Session, days: int, now: datetime) -> dict:
         "elsewhere_kofi": [{"place": label, "count": get(f"page_kofi_{key}")} for key, label in KOFI_ELSEWHERE.items()],
         "converted": [row for row in converted if row["count"]],
         "converted_total": sum(row["count"] for row in converted),
+        "looks_saved": get("look_saved"),
+        "looks_used": get("look_used"),
     }

@@ -60,6 +60,15 @@
     setText('supportAskBody', ask.body);
     setText('supportAskNote', ask.email_note);
     setText('supportAskStatus', '');
+    renderPreview(ask.preview);
+    const tryLink = $('supportAskTry');
+    if (tryLink) {
+      const url = safePath(ask.try_url);
+      tryLink.hidden = !url || !ask.preview;
+      if (url) tryLink.href = url;
+    }
+    const code = $('supportAskCode');
+    if (code) code.hidden = true;
     const kofi = $('supportAskKofi');
     if (kofi) {
       kofi.textContent = `${ask.action || 'Support on Ko-fi'} ↗`;
@@ -76,8 +85,49 @@
       }
     }
     card.querySelectorAll('.support-ask__actions, .support-ask__foot').forEach(node => { node.hidden = false; });
+    moveToTop(card);
     card.hidden = false;
     watchSeen(card);
+  }
+
+  // The note comes once every couple of months at most, and its moment (December's founding deadline above all)
+  // passes. At the end of the rail it sat below the challenge, the season card and the rest: three screens down
+  // on a laptop, and off to the side of the sideways rail on a phone. So it goes to the top of the rail while open.
+  function moveToTop(card) {
+    const rail = card.parentElement;
+    if (!rail || typeof rail.querySelector !== 'function') return;
+    const first = rail.querySelector(':scope > section');
+    if (first && first !== card) rail.insertBefore(card, first);
+  }
+
+  // Only our own pages, so a bad value can't send anyone elsewhere.
+  function safePath(path) {
+    return typeof path === 'string' && /^\/supporters(?:\?[a-z=&_]*)?(?:#[a-z-]*)?$/.test(path) ? path : null;
+  }
+
+  // The member's own name with the badge they'd get: "★ Founding supporter #1".
+  function renderPreview(preview) {
+    const box = $('supportAskPreview');
+    if (!box) return;
+    const ok = preview && typeof preview === 'object' && typeof preview.badge === 'string' && typeof preview.name === 'string';
+    box.hidden = !ok;
+    if (!ok) return;
+    box.classList.toggle('support-ask__preview--founding', preview.founding === true);
+    setText('supportAskName', preview.name);
+    setText('supportAskInitial', typeof preview.initial === 'string' ? preview.initial.slice(0, 1) : '');
+    setText('supportAskBadge', preview.badge);
+  }
+
+  function validCode(code) {
+    return typeof code === 'string' && /^OT-\d{1,10}-[0-9a-f]{6}$/i.test(code) ? code : null;
+  }
+
+  // After the Ko-fi press: how the payment finds this account, and the code to copy if the emails differ.
+  function thankYouNote(ask) {
+    const email = ask && typeof ask.email === 'string' && ask.email.includes('@') ? ask.email : '';
+    const where = email ? `Pay with ${email} and your supporter perks switch on by themselves, usually within a minute.`
+      : 'Use the same email there as here and your supporter perks switch on by themselves, usually within a minute.';
+    return `Ko-fi opened in a new tab. ${where}`;
   }
 
   // Counted as shown once at least half the card is on screen, so a note nobody saw doesn't use up the moment.
@@ -123,13 +173,31 @@
     if (!card || card.dataset.bound) return;
     card.dataset.bound = '1';
     $('supportAskKofi')?.addEventListener('click', () => {
+      const ask = state.ask;
       answer('kofi');
       card.classList.add('is-thanked');
       setText('supportAskTitle', 'Thank you!');
-      setText('supportAskBody', 'Ko-fi opened in a new tab. Use the same email there as here and your supporter perks switch on by themselves, usually within a minute.');
+      setText('supportAskBody', thankYouNote(ask));
+      setText('supportAskNote', '');
       settle(card, '');
       const goal = $('supportAskGoal');
       if (goal) goal.hidden = true;
+      const code = validCode(ask && ask.code);
+      const line = $('supportAskCode');
+      if (line && code) {
+        setText('supportAskCodeText', `Paying with another email? Put ${code} in your Ko-fi message.`);
+        line.hidden = false;
+      }
+    });
+    $('supportAskCopy')?.addEventListener('click', () => {
+      const code = validCode(state.ask && state.ask.code);
+      const button = $('supportAskCopy');
+      if (!code || !button) return;
+      try {
+        navigator.clipboard.writeText(code).then(() => { button.textContent = 'Copied'; }, () => { button.textContent = code; });
+      } catch (error) {
+        button.textContent = code;
+      }
     });
     $('supportAskPerks')?.addEventListener('click', () => { answer('perks'); });
     $('supportAskLater')?.addEventListener('click', () => {
@@ -201,6 +269,6 @@
     window.resetSupportAsk = resetSupportAsk;
   }
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { safeKofi, meterWidth };
+    module.exports = { safeKofi, meterWidth, safePath, thankYouNote, validCode };
   }
 })();

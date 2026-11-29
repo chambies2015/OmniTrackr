@@ -33,13 +33,27 @@ def _goal_html(db: Session) -> str:
     if progress is None:
         return ""
     percent = progress["percent"]
+    goal = _money(progress["goal"])
+    costs = sum(item["amount"] for item in supporters.monthly_costs())
+    # "Past the goal goes into features" is only true when the goal covers the bills listed further down.
+    past = " Anything past the goal goes into new features." if costs <= progress["goal"] else ""
+    if percent < 5:
+        # An empty bar at 0% reads as "nobody pays". Say what the goal is and that the first coffee starts it.
+        return (
+            '<section class="support-goal support-goal--start" aria-labelledby="goal-heading">'
+            f'<div class="support-goal__head"><h2 id="goal-heading">{_e(progress["month"])}\'s hosting</h2>'
+            f'<p><strong>{_e(goal)}</strong> goal</p></div>'
+            '<p class="support-goal__start">Nothing in yet this month. The first $3 coffee starts the meter.</p>'
+            f'<p class="support-goal__note">Servers, the database, email and title data.{past}</p>'
+            '</section>'
+        )
     return (
         '<section class="support-goal" aria-labelledby="goal-heading">'
         f'<div class="support-goal__head"><h2 id="goal-heading">{_e(progress["month"])}\'s hosting</h2>'
-        f'<p><strong>{percent}%</strong> of {_e(_money(progress["goal"]))} covered</p></div>'
+        f'<p><strong>{percent}%</strong> of {_e(goal)} covered</p></div>'
         f'<div class="support-goal__bar" role="progressbar" aria-label="Hosting covered this month" aria-valuemin="0" '
         f'aria-valuemax="100" aria-valuenow="{percent}"><span class="support-goal__fill support-goal__fill--{percent // 5 * 5}"></span></div>'
-        '<p class="support-goal__note">Servers, the database, email and title data. Anything past the goal goes into new features.</p>'
+        f'<p class="support-goal__note">Servers, the database, email and title data.{past}</p>'
         '</section>'
     )
 
@@ -110,6 +124,32 @@ def _try_controls_html() -> str:
         _try_group("banner", "Banner", ("none",) + supporters.ALL_BANNERS, "aurora", members),
         _try_group("frame", "Avatar frame", ("none",) + supporters.ALL_FRAMES, "halo", members),
     ))
+
+
+def _try_badge_html(db: Session) -> str:
+    """The badge on the try-on profile: the one the next supporter would get, number and all."""
+    following = supporters.next_number(db)
+    if supporters.founding_open():
+        return f'<span class="support-sample support-try__badge" data-try-badge>★ Founding supporter #{following}</span>'
+    return f'<span class="support-sample support-try__badge" data-try-badge>♥ Supporter #{following}</span>'
+
+
+def _try_keep_html() -> str:
+    """Under the try-on: what the look needs and one button to get it. supporters-page.js keeps the words
+    in step with the picks, saves the look for signed-in members and shows their code after the press."""
+    founding = "1" if supporters.founding_open() else "0"
+    return (
+        f'<div class="support-try__keep" data-try-keep data-founding="{founding}" '
+        f'data-kofi-url="{_e(supporters.KOFI_URL)}" data-tiers-url="{_e(supporters.tiers_url())}">'
+        '<p class="support-try__summary" data-try-summary aria-live="polite"></p>'
+        '<p class="support-try__need" data-try-need hidden></p>'
+        '<p class="support-try__go"><a class="site-btn site-btn--primary" data-kofi data-kofi-place="try" data-try-go '
+        f'href="{_e(supporters.KOFI_URL)}" target="_blank" rel="noopener noreferrer">Keep this look: buy a $3 coffee ↗</a></p>'
+        '<p class="support-try__hint" data-try-hint>Your picks stay on this device. <a href="/">Log in</a> here before you '
+        'pay and they move to your account, so they go on by themselves when your perks switch on.</p>'
+        '<div class="support-try__after" data-try-after role="status" hidden></div>'
+        '</div>'
+    )
 
 
 # What each Ko-fi tier adds, on top of every supporter perk. Lower tiers' extras carry up.
@@ -252,7 +292,8 @@ def page_sections(db: Session) -> dict:
             "<!--SUPPORTERS_TIERS-->": _tiers_html(), "<!--SUPPORTERS_WALL-->": _wall_html(db),
             "<!--SUPPORTERS_COFFEE-->": _coffee_html(), "<!--SUPPORTERS_RECENT-->": _recent_html(),
             "<!--SUPPORTERS_FOUNDING-->": _founding_html(), "<!--SUPPORTERS_NUMBER-->": _number_perk_html(db),
-            "<!--SUPPORTERS_GIFT_FOUNDING-->": _gift_founding_html()}
+            "<!--SUPPORTERS_GIFT_FOUNDING-->": _gift_founding_html(), "<!--SUPPORTERS_TRY_BADGE-->": _try_badge_html(db),
+            "<!--SUPPORTERS_TRY_KEEP-->": _try_keep_html()}
 
 
 def _gift_founding_html() -> str:
