@@ -385,7 +385,7 @@ def clear_cache() -> None:
 # ---------------------------------------------------------------- write-up
 
 def _plural(count: int, singular: str, plural: Optional[str] = None) -> str:
-    return f"{count} {singular if count == 1 else (plural or singular + 's')}"
+    return f"{count:,} {singular if count == 1 else (plural or singular + 's')}"
 
 
 def _join(words: list[str]) -> str:

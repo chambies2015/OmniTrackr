@@ -10,6 +10,7 @@ from .dated_text import Dated
 REVIEWED = "2026-11-10"
 UPDATED = "2026-11-20"  # guides that gained a third section
 WIDENED = "2026-11-27"  # guides that gained a fourth section on November 27
+ROUNDED = "2026-11-29"  # Stormlight gained a fourth section on November 29
 
 
 def _book(name, year, words, audio, creator, **extra):
@@ -344,7 +345,7 @@ GUIDES = {
         ],
     },
     "the-stormlight-archive": {
-        "name": "The Stormlight Archive", "kind": "book", "reviewed": UPDATED, "in_order": "cosmere",
+        "name": "The Stormlight Archive", "kind": "book", "reviewed": ROUNDED, "in_order": "cosmere",
         "heading": "How long does it take to read The Stormlight Archive?",
         "summary": "The five Stormlight Archive books so far are about 2.18 million words: roughly 182 hours to read, or 269 hours on audio. Book-by-book times.",
         "audio": {"narrator": "Michael Kramer and Kate Reading", "note": "Audiobook lengths are for the Michael Kramer and Kate Reading recordings."},
@@ -388,6 +389,16 @@ GUIDES = {
                 "That is a reason not to skim them. The flashbacks usually explain the choice that character makes at the "
                 "climax.",
             ]),
+            ("appendix", "What's in the back of each book", [
+                "Each novel ends with an Ars Arcanum, a short appendix written as if from inside the story. It sets "
+                "out the ten Essences, with the gemstone and the properties tied to each, and explains how the magic "
+                "works. It reads more easily after The Way of Kings than before it, because the story takes its time "
+                "showing what the magic can do.",
+                "The books also carry illustrations made to look like documents from Roshar: maps, pages from "
+                "Shallan's sketchbook and Navani's notes on fabrials, drawn by Isaac Stewart and Ben McSweeney. Print "
+                "and ebook editions have them. On audio they are easy to miss, so keep a map of Roshar open while you "
+                "listen.",
+            ]),
         ],
         "faq": [
             ("How many Stormlight Archive books are there?",
@@ -396,6 +407,10 @@ GUIDES = {
              "About 383,000 words: roughly 32 hours of reading, or 45 hours 30 minutes as an audiobook."),
             ("How long is the Wind and Truth audiobook?",
              "62 hours 48 minutes, the longest in the series."),
+            ("Do I need to read Sanderson's other books first?",
+             "No. Stormlight shares a universe with Mistborn, Elantris and Warbreaker, and a few characters cross "
+             "between them, but it explains everything it uses. If you want one, Warbreaker is the stand-alone "
+             "novel that pays off most, because some of its characters turn up from Words of Radiance on."),
         ],
     },
 }
