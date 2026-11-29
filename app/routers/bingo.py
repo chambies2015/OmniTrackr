@@ -569,8 +569,12 @@ def invite_page(token: str, request: Request, user=Depends(get_optional_current_
         raise HTTPException(status_code=404, detail="This invite link has expired or was replaced.")
     if bingo.is_over(year):
         # Nobody can start a card after December, but the link is still a friend invite: send it to the
-        # ordinary invite page rather than a race that can't happen.
-        return RedirectResponse(f"/join/{quote(token, safe='')}", status_code=307,
+        # ordinary invite page rather than a race that can't happen. The address is built from the stored
+        # invite (one per member, unique user_id), never from the path the visitor sent.
+        stored = db.query(models.FriendInvite.token).filter(models.FriendInvite.user_id == inviter.id).scalar()
+        if not friend_invites.valid_token(stored):
+            raise HTTPException(status_code=404, detail="This invite link has expired or was replaced.")
+        return RedirectResponse(f"/join/{stored}", status_code=307,
                                 headers={"Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer"})
     card = bingo.get_card(db, inviter.id, year)
     name = inviter.username
