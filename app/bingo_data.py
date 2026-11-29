@@ -2,7 +2,9 @@
 
 Each square:
     key      stable id; stored nowhere except in the card's layout, so renaming one is safe
-    short    what the square says on the card itself (two or three words)
+    short    what the square says on the card itself (two or three words). A word too wide for a square on a
+             320px phone ("Recommend", "December", anything of nine letters or more) carries a soft hyphen
+             (U+00AD) where it may break; the hyphen shows only when the word is broken there
     label    the square written out, as the page and screen readers give it
     detail   the longer explanation on the page, under "The squares"
     target   how many it takes (1 for most)
@@ -116,7 +118,7 @@ EDITIONS = {
              "detail": "Going by the year saved on the title. An old film or album is the quickest way to do it, "
                        "and the Essential 100 lists have plenty of both.",
              "help": ("/essentials", "The Essential 100")},
-            {"key": "waiting", "short": "Saved before December", "label": "Finish something you saved before December",
+            {"key": "waiting", "short": "Saved before Decem\u00adber", "label": "Finish something you saved before December",
              "detail": "Something that was already in your library on December 1. The backlog draw on your home "
                        "screen deals you three to choose from.",
              "help": ("/#backlog-draw", "Draw from your backlog")},
@@ -127,7 +129,7 @@ EDITIONS = {
             {"key": "friend", "short": "A friend's pick", "label": "Finish something a friend recommended",
              "detail": "A title whose \"Why I added it\" note says a friend or someone you know suggested it. You "
                        "can add the note on the finish screen after you finish."},
-            {"key": "revisit", "short": "An old favourite", "label": "Revisit an old favourite",
+            {"key": "revisit", "short": "An old favour\u00adite", "label": "Revisit an old favourite",
              "detail": "Log a rewatch, reread or replay in your journal, or finish something again that you had "
                        "finished before."},
             # Habits
@@ -143,7 +145,7 @@ EDITIONS = {
             {"key": "days", "short": "Twelve days", "label": "Log something on twelve different days", "target": 12, "unit": ("day", "days"),
              "detail": "Adding a title, finishing one, rating it or moving an episode or chapter on all count for "
                        "the day. Days follow your own time zone."},
-            {"key": "eve", "short": "Christmas Eve or Day", "label": "Log something on Christmas Eve or Day",
+            {"key": "eve", "short": "Christ\u00admas Eve or Day", "label": "Log something on Christmas Eve or Day",
              "detail": "Anything you log on December 24 or 25 in your own time zone. This is the one square you "
                        "can't fill early."},
             {"key": "reflect", "short": "Rate three", "label": "Rate or note three finishes", "target": 3, "unit": ("finish", "finishes"),
@@ -152,7 +154,7 @@ EDITIONS = {
             {"key": "words", "short": "Fifty words", "label": "Write 50 words about a finish",
              "detail": "For one December finish, its review, the takeaway on the finish screen and any journal "
                        "notes are added together. Fifty words is a short paragraph."},
-            {"key": "recommend", "short": "Recommend one", "label": "Recommend something to a friend",
+            {"key": "recommend", "short": "Recom\u00admend one", "label": "Recommend something to a friend",
              "detail": "Send a title to a friend from its page or from your library. They don't need an account "
                        "to open it."},
             # December on OmniTrackr

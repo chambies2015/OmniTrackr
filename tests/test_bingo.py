@@ -258,7 +258,11 @@ def _fill(db_session, user, key):
                 _finish(db_session, user, model, category, f"{key} {index} {copy}", when, year=2001,
                         rating=8 if copy == 0 else None)
         if key == "reflect":
-            for entry in db_session.query(models.ActivityEntry).filter_by(user_id=user.id).limit(3):
+            # Rate three of the December finishes just logged (other squares' rows, like a March finish or a
+            # journal note with no title, would not count, which made this test fail on some layouts).
+            for entry in db_session.query(models.ActivityEntry).filter(
+                    models.ActivityEntry.user_id == user.id, models.ActivityEntry.action == "completed",
+                    models.ActivityEntry.title.like("reflect %")).order_by(models.ActivityEntry.id).limit(3):
                 entry.rating = 8
         if key == "waiting":
             model = models.Movie

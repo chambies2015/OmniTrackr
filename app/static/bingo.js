@@ -94,16 +94,19 @@
     return board;
   }
 
-  function miniGrid(mask) {
+  // A friend's card has no square names, so it is one picture to a screen reader (the same as grid_html).
+  function miniGrid(mask, name) {
     const board = el('div', 'bg-board bg-board--mini');
     const list = el('ol', 'bg-grid');
-    list.setAttribute('aria-label', 'Their card');
+    list.setAttribute('aria-hidden', 'true');
+    let done = 0;
     for (let position = 0; position < 25; position += 1) {
       const on = (mask >> position) & 1;
-      const item = el('li', `bg-cell${position === 12 ? ' bg-cell--free' : ''}${on ? ' bg-cell--done' : ''}`);
-      item.appendChild(el('span', 'bg-sr', position === 12 ? 'free' : (on ? 'filled' : 'not yet')));
-      list.appendChild(item);
+      if (on && position !== 12) done += 1;
+      list.appendChild(el('li', `bg-cell${position === 12 ? ' bg-cell--free' : ''}${on ? ' bg-cell--done' : ''}`));
     }
+    board.setAttribute('role', 'img');
+    board.setAttribute('aria-label', `${name ? `${name}'s card` : 'Their card'}: ${done} of 24 squares filled`);
     board.appendChild(list);
     return board;
   }
@@ -115,7 +118,7 @@
     const list = el('ul', 'bg-friends__list');
     for (const row of rows) {
       const item = el('li', 'bg-friend');
-      item.appendChild(miniGrid(Number(row.mask) || 4096));
+      item.appendChild(miniGrid(Number(row.mask) || 4096, typeof row.name === 'string' ? row.name : ''));
       const text = el('div');
       const link = el('a', 'bg-friend__name', row.name);
       link.href = typeof row.profile === 'string' && /^\/u\/[A-Za-z0-9_.-]{1,40}$/.test(row.profile) ? row.profile : '#friends';
@@ -217,10 +220,12 @@
       } else if (box) {
         box.remove();
       }
-      if (text) {
-        // Leave the stamps up long enough to be seen, then remember them as seen.
-        window.setTimeout(() => { send('POST', `/api/bingo/${year}/seen`).catch(() => {}); }, 2500);
-      }
+      if (text) markSeen();
+    }
+
+    // Leave the stamps up long enough to be seen, then remember them as seen.
+    function markSeen() {
+      window.setTimeout(() => { send('POST', `/api/bingo/${year}/seen`).catch(() => {}); }, 2500);
     }
 
     async function load() {
@@ -317,7 +322,18 @@
       }
     });
 
-    if (member && started) load();
+    // The server has just drawn the card, so it is only counted again when this browser's time zone differs
+    // from the card's (the two day squares use it). Otherwise the drawn news just needs marking as seen.
+    if (member && started) {
+      const drawnZone = Number(root.dataset.bingoTz);
+      if (!Number.isFinite(drawnZone) || drawnZone !== zone()) {
+        load();
+      } else if (root.querySelector('[data-bingo-celebrate]')) {
+        const box = root.querySelector('[data-bingo-celebrate]');
+        if (!reducedMotion()) box.classList.add('bg-celebrate--pop');
+        markSeen();
+      }
+    }
   }
 
   // ---------------------------------------------------------------- an invite page

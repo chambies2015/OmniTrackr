@@ -47,6 +47,11 @@ LINES: tuple[tuple[int, ...], ...] = (
 )
 # The home card keeps showing a started card into January, as a look back at how December went.
 HOME_UNTIL = (1, 7)
+# December ends at midnight UTC (finishes count in UTC, like the monthly challenge), but the two day squares
+# follow the member's own clock, and the last time zone leaves December 14 hours after UTC does. A card is
+# counted one last time after that and then stays as it ended (Nov 29 2026 sweep: a 2027 pledge or a top nine
+# made in January used to fill squares, and tell friends about a "first line", long after December).
+SETTLE = timedelta(hours=14)
 # A square that needs more than its count shows: "double" counts the most finishes inside 24 hours.
 NEEDS = {"double": 2}
 STRETCH_UNDER = 3
@@ -100,6 +105,21 @@ def current_year(now: Optional[datetime] = None) -> Optional[int]:
 def is_playing(year: int, now: Optional[datetime] = None) -> bool:
     """December itself: squares can still fill."""
     return opens(year) <= today(now) <= date(year, 12, 31)
+
+
+def is_over(year: int, now: Optional[datetime] = None) -> bool:
+    """December has ended in UTC: no new cards, and the copy talks about the card as it ended."""
+    return today(now) > date(year, 12, 31)
+
+
+def closes(year: int) -> datetime:
+    """The end of the edition's December in UTC. Nothing made after it fills a square."""
+    return datetime(year + 1, 1, 1)
+
+
+def is_settled(year: int, when: Optional[datetime]) -> bool:
+    """December is over in every time zone at ``when``."""
+    return when is not None and when >= closes(year) + SETTLE
 
 
 def on_home(year: int, now: Optional[datetime] = None) -> bool:
@@ -262,17 +282,21 @@ def measure(db: Session, user_id: int, year: int, tz: int = 0, now: Optional[dat
     counts["days"] = len(days)
     counts["eve"] = int(bool(days & {date(year, 12, 24), date(year, 12, 25)}))
     start, end = challenges.month_bounds(key)
+    # Everything below was made before December ended; a ballot from an earlier year's awards doesn't count.
     counts["recommend"] = db.query(models.FriendRecommendation.id).filter(
         models.FriendRecommendation.sender_id == user_id,
         models.FriendRecommendation.created_at >= start, models.FriendRecommendation.created_at < end).count()
     counts["advent"] = db.query(models.AdventDoor.id).filter(
-        models.AdventDoor.user_id == user_id, models.AdventDoor.year == year).count()
+        models.AdventDoor.user_id == user_id, models.AdventDoor.year == year, models.AdventDoor.opened_at < end).count()
     counts["pledge"] = int(db.query(models.YearPledge.id).filter(
-        models.YearPledge.user_id == user_id, models.YearPledge.year == year + 1).first() is not None)
+        models.YearPledge.user_id == user_id, models.YearPledge.year == year + 1,
+        models.YearPledge.created_at < end).first() is not None)
     counts["topnine"] = int(db.query(models.TopNine.id).filter(
-        models.TopNine.owner_id == user_id, models.TopNine.year == year, models.TopNine.tile_count > 0).first() is not None)
+        models.TopNine.owner_id == user_id, models.TopNine.year == year, models.TopNine.tile_count > 0,
+        models.TopNine.created_at < end).first() is not None)
     counts["ballot"] = int(db.query(models.AwardBallot.id).filter(
-        models.AwardBallot.user_id == user_id, models.AwardBallot.picks.notin_(("", "{}"))).first() is not None)
+        models.AwardBallot.user_id == user_id, models.AwardBallot.picks.notin_(("", "{}")),
+        models.AwardBallot.created_at >= datetime(year, 1, 1), models.AwardBallot.created_at < end).first() is not None)
     return {"counts": {item["key"]: int(counts.get(item["key"], 0)) for item in squares(year)}, "stretch": stretch}
 
 
@@ -287,12 +311,16 @@ def get_card(db: Session, user_id: int, year: int) -> Optional[models.BingoCard]
 
 
 def start(db: Session, user: models.User, year: int, tz: int = 0) -> models.BingoCard:
-    """The member's card for the year, made now if they don't have one. Commits."""
+    """The member's card for the year, made now if they don't have one. Commits.
+
+    A member who switched off "Share my updates with friends" starts with the card hidden from friends too.
+    """
+    from .friend_feed import sharing
     card = get_card(db, user.id, year)
     if card is not None:
         return card
     card = models.BingoCard(user_id=user.id, year=year, seed=secrets.randbelow(2 ** 31 - 2) + 1,
-                            tz_minutes=clamp_tz(tz), created_at=_now())
+                            tz_minutes=clamp_tz(tz), friends_see=sharing(db, user.id), created_at=_now())
     db.add(card)
     try:
         db.commit()
@@ -375,26 +403,58 @@ def _notify_friends(db: Session, user: models.User, card: models.BingoCard, full
         create_notification(db, friend_id, "bingo_full" if full else "bingo_line", message, link=f"{BASE_PATH}#friends")
 
 
+def _final_counts(year: int, keys: list[str], mask: int, counts: dict[str, int]) -> dict[str, int]:
+    """Counts for a card that has ended, kept in step with its stamps (a title removed in January can't
+    leave a stamped square reading "9 of 10")."""
+    fixed = dict(counts)
+    for position, key in enumerate(keys):
+        item = square(year, key)
+        if item is None:
+            continue
+        if mask >> position & 1:
+            fixed[key] = max(fixed.get(key, 0), need(item))
+        else:
+            fixed[key] = min(fixed.get(key, 0), need(item) - 1)
+    return fixed
+
+
+def _claim(db: Session, card: models.BingoCard, column, now: datetime) -> bool:
+    """Set a once-only moment (first line, full house) unless another request just did. True if this one did."""
+    claimed = db.query(models.BingoCard).filter(models.BingoCard.id == card.id, column.is_(None)).update(
+        {column: now}, synchronize_session=False) == 1
+    if claimed:
+        setattr(card, column.key, now)
+    return claimed
+
+
 def check(db: Session, user: models.User, card: models.BingoCard, now: Optional[datetime] = None) -> dict:
-    """Count the card now and keep the answer on the row. Returns {"keys", "counts", "stretch", "mask", "lines"}."""
+    """Count the card now and keep the answer on the row. Returns {"keys", "counts", "stretch", "mask", "lines"}.
+
+    Once December is over everywhere and the card has been counted after that, it is final: the stored
+    squares stand, and nothing is written or sent.
+    """
     now = now or _now()
     keys = layout(card.year, card.seed)
     measured = measure(db, user.id, card.year, card.tz_minutes or 0, now=now)
+    if is_settled(card.year, card.checked_at):
+        mask = int(card.filled_mask or (1 << FREE))
+        return {"keys": keys, "counts": _final_counts(card.year, keys, mask, measured["counts"]),
+                "stretch": measured["stretch"], "mask": mask, "lines": complete_lines(mask)}
     mask = mask_of(keys, done_keys(card.year, measured["counts"]))
     lines = complete_lines(mask)
     first_line = full = False
     changed = card.filled_mask != mask or card.lines != len(lines)
     if changed:
         card.filled_mask, card.squares, card.lines = mask, len(filled(mask)) - 1, len(lines)
+        # Two requests counting the same card at once (the home screen and the page) tell friends only once.
         if lines and card.first_line_at is None:
-            card.first_line_at = now
-            first_line = True
+            first_line = _claim(db, card, models.BingoCard.first_line_at, now)
         if mask == FULL_MASK and card.full_at is None:
-            card.full_at = now
-            full = True
+            full = _claim(db, card, models.BingoCard.full_at, now)
         if len(lines) > (card.best_lines or 0):
             card.best_lines = len(lines)
-    if changed or card.checked_at is None or now - card.checked_at > timedelta(hours=1):
+    # The first count after December is over everywhere is the last one: checked_at marks the card final.
+    if changed or card.checked_at is None or now - card.checked_at > timedelta(hours=1) or is_settled(card.year, now):
         card.checked_at = now
         db.commit()
     if first_line or full:
@@ -525,8 +585,8 @@ def state(db: Session, user: models.User, year: int, now: Optional[datetime] = N
     now = now or _now()
     card = get_card(db, user.id, year)
     playing = is_playing(year, now)
-    base = {"year": year, "playing": playing, "days_left": days_left(year, now), "total": 24,
-            "lines_total": len(LINES)}
+    base = {"year": year, "playing": playing, "over": is_over(year, now), "days_left": days_left(year, now),
+            "total": 24, "lines_total": len(LINES)}
     if card is None:
         measured = measure(db, user.id, year, 0, now=now)
         done = done_keys(year, measured["counts"])
