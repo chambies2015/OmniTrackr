@@ -587,7 +587,7 @@ body.dark-mode .collection-readiness-checklist .is-ready { color: #5eead4; }
 .collection-card__edit:hover, .collection-card__public-link:hover { text-decoration: underline; }
 .collection-card__delete { background: transparent; border: 0; color: #dc2626; cursor: pointer; font-size: .78rem; padding: 4px; }
 .collection-card__delete:hover { text-decoration: underline; }
-.collection-card__description { color: var(--fg); line-height: 1.5; margin: 12px 0; opacity: .78; }
+.collection-card__description { color: var(--fg); line-height: 1.5; margin: 12px 0; opacity: .78; white-space: pre-line; }
 .collection-card__items { display: grid; gap: 7px; }
 .collection-card__empty { color: var(--fg); font-size: .87rem; margin: 8px 0 0; opacity: .65; }
 .collection-card__item { align-items: center; background: var(--bg); border-radius: 8px; display: flex; gap: 12px; justify-content: space-between; padding: 9px 10px; }
@@ -647,6 +647,8 @@ body.dark-mode .collection-readiness-checklist .is-ready { color: #5eead4; }
 .collection-card__thumb.is-square { aspect-ratio: 1; }
 .collection-card__item-main { align-items: flex-start; display: flex; flex: 1; gap: 12px; min-width: 0; }
 .collection-card__item-main > div { flex: 1; min-width: 0; }
+/* A title or note can be one long unbroken word; it wraps instead of widening the page on a phone. */
+.collection-card { overflow-wrap: anywhere; }
 .collection-card__next { background: var(--bg); border-left: 3px solid var(--primary); border-radius: 6px; color: var(--fg); font-size: .82rem; line-height: 1.5; margin: 10px 0 12px; padding: 8px 12px; }
 .collection-card__next button { background: transparent; border: 0; color: var(--primary); cursor: pointer; font: inherit; font-weight: 700; padding: 0; text-decoration: underline; }
 .collection-note-editor { display: grid; gap: 6px; margin-top: 8px; max-width: 680px; }
@@ -655,7 +657,7 @@ body.dark-mode .collection-readiness-checklist .is-ready { color: #5eead4; }
 .collection-note-editor__row small { color: var(--fg); font-size: .74rem; margin-left: auto; opacity: .62; }
 .collection-note-editor__row button { background: transparent; border: 1px solid var(--border); border-radius: 999px; color: var(--fg); cursor: pointer; font: inherit; font-size: .78rem; font-weight: 700; padding: 4px 12px; }
 .collection-note-editor__row button[data-note-save] { background: var(--primary); border-color: transparent; color: var(--bg); }
-@media (max-width: 540px) { .collection-card { padding: 15px; } .collection-card__header { flex-direction: column; } .collection-card__actions { justify-content: flex-start; } .collection-card__item { align-items: flex-start; flex-direction: column; } .collection-card__item-controls { align-self: flex-end; } }
+@media (max-width: 540px) { .collection-card { padding: 15px; } .collection-card__header { flex-direction: column; } .collection-card__actions { justify-content: flex-start; } .collection-card__item { align-items: flex-start; flex-direction: column; } .collection-card__item-main { align-self: stretch; } .collection-card__item-controls { align-self: flex-end; } }
 
 .public-site-nav {
   align-items: center;

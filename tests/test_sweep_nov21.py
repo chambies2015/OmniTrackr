@@ -28,7 +28,7 @@ def test_changed_assets_carry_new_tags():
     # (challenges.js again for the Nov 21 midday sweep and the October, November and December challenges;
     # styles.css for the review length limit, then the collection note editor; home-layout.js again for the Nov 21 afternoon sweep's reveal and
     # the Nov 22 "On your services" card, then Watch together).
-    for tag in ("./styles.css?v=20261129-lists-1", "/static/challenges.js?v=20261121-between-the-years-1",
+    for tag in ("./styles.css?v=20261129-lists-sweep-1", "/static/challenges.js?v=20261121-between-the-years-1",
                 "/static/home-layout.js?v=20261128-bingo-1"):
         assert tag in INDEX, tag
 

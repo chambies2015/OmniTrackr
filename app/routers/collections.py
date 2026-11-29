@@ -1319,7 +1319,9 @@ def explore_collections(
         query = query.filter(
             (models.Collection.name.ilike(search)) | (models.Collection.description.ilike(search))
         )
-    if category in CATEGORIES:
+    # An unknown format (an old link, a typo) shows every list, as if no chip were picked.
+    category = category if category in CATEGORIES else ""
+    if category:
         query = query.filter(models.Collection.items.any(models.CollectionItem.category == category))
     sort = sort if sort in GALLERY_SORTS else "helpful"
     ordered = query.order_by(*_gallery_order(sort))
