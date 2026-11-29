@@ -159,7 +159,13 @@ def phone_copy(url: Optional[str]) -> Optional[str]:
     if _WIKIMEDIA_HOST in url:
         thumb = wikimedia_thumb(url, POSTER_WIDTH)
         return thumb if thumb != url else None
-    if _RAWG.match(url) or _APPLE.match(url):
+    if _RAWG.match(url):
+        # RAWG covers are wide screenshots cropped to the tall poster, so the crop's height is
+        # what has to fill the phone: the 420 copy is 236 pixels tall for a 156-pixel box,
+        # soft on a 2x or 3x screen. The 640 copy (360 tall) is the poster's own file, and a
+        # wash backdrop that is the poster again shares it instead of taking the 1280 copy.
+        return sized(url, HERO_WIDTH)
+    if _APPLE.match(url):
         small = sized(url, POSTER_WIDTH)
         return small if small != url else None
     return None
