@@ -16,6 +16,7 @@ def get_audiobooks(
     order: Optional[str] = None,
 ) -> List[models.Audiobook]:
     query = db.query(models.Audiobook).filter(models.Audiobook.user_id == user_id)
+    search = (search or "").strip()
     if search:
         like_pattern = f"%{search}%"
         query = query.filter(

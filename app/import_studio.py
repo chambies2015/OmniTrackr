@@ -233,13 +233,29 @@ def _detect_source(headers: set[str]) -> str:
     raise ValueError("Could not find a title column or recognize this export format.")
 
 
+def _decode_csv(content: bytes) -> str:
+    """UTF-8 first. Excel on Windows saves "CSV (Comma delimited)" as Windows-1252 and
+    "Unicode Text" as UTF-16, so a list edited there is read too rather than refused.
+    The preview shows every title before anything is saved."""
+    if content.startswith((b"\xff\xfe", b"\xfe\xff")):
+        try:
+            return content.decode("utf-16")
+        except UnicodeDecodeError:
+            pass
+    try:
+        return content.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        pass
+    try:
+        return content.decode("cp1252")
+    except UnicodeDecodeError as exc:
+        raise ValueError("CSV files must use UTF-8 text encoding. In Excel, choose Save As and pick CSV UTF-8.") from exc
+
+
 def _read_csv(content: bytes) -> tuple[list[dict[str, str]], set[str]]:
     if len(content) > MAX_IMPORT_BYTES:
         raise ValueError("CSV files must be 5 MB or smaller.")
-    try:
-        text = content.decode("utf-8-sig")
-    except UnicodeDecodeError as exc:
-        raise ValueError("CSV files must use UTF-8 text encoding.") from exc
+    text = _decode_csv(content)
     if "\x00" in text:
         raise ValueError("The selected file is not a plain-text CSV file.")
     try:

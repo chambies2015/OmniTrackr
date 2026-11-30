@@ -16,6 +16,7 @@ def get_books(
     order: Optional[str] = None,
 ) -> List[models.Book]:
     query = db.query(models.Book).filter(models.Book.user_id == user_id)
+    search = (search or "").strip()
     if search:
         like_pattern = f"%{search}%"
         query = query.filter(

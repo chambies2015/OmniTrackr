@@ -16,6 +16,7 @@ def get_movies(
     order: Optional[str] = None,
 ) -> List[models.Movie]:
     query = db.query(models.Movie).filter(models.Movie.user_id == user_id)
+    search = (search or "").strip()
     if search:
         like_pattern = f"%{search}%"
         query = query.filter(

@@ -161,23 +161,31 @@ def _import_media(db: Session, user_id: int, entries, model, identity_fields, la
     # Reserve SQLite's outer write transaction before nested savepoints, and
     # serialize same-owner imports before their duplicate checks on every DB.
     lock_progress_owner(db, user_id)
+    # Rows this restore already created or updated. A backup can hold two entries
+    # with the same identity (a rewatch, two editions); each one gets its own row
+    # rather than the second overwriting the first.
+    claimed: set[int] = set()
     for incoming in entries:
         try:
             with db.begin_nested():
                 identity = {field: getattr(incoming, field) for field in identity_fields}
-                existing = db.query(model).filter_by(user_id=user_id, **identity).first()
+                unclaimed = db.query(model).filter_by(user_id=user_id)
+                if claimed:
+                    unclaimed = unclaimed.filter(model.id.notin_(claimed))
+                existing = unclaimed.filter_by(**identity).order_by(model.id).first()
                 if existing is None:
                     # An earlier restore of this backup saved a too-long title or name
                     # shortened; match that copy instead of adding a second one.
                     short_identity = {field: text_limits.clip(field, value, restore=True) for field, value in identity.items()}
                     if short_identity != identity:
-                        existing = db.query(model).filter_by(user_id=user_id, **short_identity).first()
+                        existing = unclaimed.filter_by(**short_identity).order_by(model.id).first()
                 values = incoming.model_dump(exclude_unset=existing is not None)
                 if values.get("rating") is not None:
                     values["rating"] = round(float(values["rating"]), 1)
                 if existing is None:
                     cut = text_limits.clip_fields(values, restore=True)
-                    db.add(model(**_library_row(values), user_id=user_id))
+                    row = model(**_library_row(values), user_id=user_id)
+                    db.add(row)
                 else:
                     # A restore can hide a review but must not re-publish one
                     # the user has since made private.
@@ -189,6 +197,7 @@ def _import_media(db: Session, user_id: int, entries, model, identity_fields, la
                         if field != "added_at":
                             setattr(existing, field, value)
                 db.flush()
+                claimed.add(row.id if existing is None else existing.id)
             if existing is None:
                 created += 1
             else:

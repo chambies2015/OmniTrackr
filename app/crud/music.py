@@ -16,6 +16,7 @@ def get_music(
     order: Optional[str] = None,
 ) -> List[models.Music]:
     query = db.query(models.Music).filter(models.Music.user_id == user_id)
+    search = (search or "").strip()
     if search:
         like_pattern = f"%{search}%"
         query = query.filter(
