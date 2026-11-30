@@ -320,7 +320,7 @@ body.app-shell #mainFooter .footer-link:hover { color: var(--primary); transform
   .app-notices { left: 16px; max-width: none; right: 16px; }
   body.has-app-dock .app-notices { bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
   /* A title's action sheet rises from the bottom; a notice there covered Delete and Details. */
-  body.has-app-dock:has(.row-menu[open]) .app-notices { bottom: auto; top: calc(12px + env(safe-area-inset-top, 0px)); }
+  body.has-app-dock.row-sheet-open .app-notices { bottom: auto; top: calc(12px + env(safe-area-inset-top, 0px)); }
 }
 @media (prefers-reduced-motion: reduce) {
   .app-notice { animation: none; }

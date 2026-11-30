@@ -263,7 +263,11 @@ def test_the_guide_is_linked_from_the_hub_sitemap_and_guide_index(client, authen
     assert any(piece["href"] == "/holidays/gifts" for piece in editorial_index.entries())
     monkeypatch.setattr(seasonal, "current", lambda today=None: "holidays")
     card = authenticated_client.get("/api/seasonal/current").json()
-    assert card["links"][0]["path"] == "/holidays/gifts"
+    # The advent calendar (from Nov 30) and December bingo go in front while they run; the gift guide
+    # leads the hub's own links whatever the date.
+    from app import advent_calendar, bingo
+    paths = [link["path"] for link in card["links"] if link["path"] not in (advent_calendar.BASE_PATH, bingo.BASE_PATH)]
+    assert paths[0] == "/holidays/gifts"
     assert "gift_buy_clicked" in funnel.CLIENT_EVENTS and "gift_list_signup_clicked" in funnel.CLIENT_EVENTS
 
 

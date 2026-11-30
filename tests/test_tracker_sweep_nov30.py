@@ -92,7 +92,9 @@ class TestExcelCsvEncodings:
 
 def test_phone_notices_move_above_an_open_action_sheet():
     css = (ROOT / "app/static/app-theme.css").read_text(encoding="utf-8")
-    assert "body.has-app-dock:has(.row-menu[open]) .app-notices { bottom: auto; top:" in css
+    assert "body.has-app-dock.row-sheet-open .app-notices { bottom: auto; top:" in css
+    js = (ROOT / "app/static/dashboard/library.js").read_text(encoding="utf-8")
+    assert "document.body?.classList.toggle('row-sheet-open', menu.open || !!document.querySelector?.('details.row-menu[open]'))" in js
     html = (ROOT / "app/templates/index.html").read_text(encoding="utf-8")
     assert "/static/app-theme.css?v=20261130-sheet-1" in html
 
