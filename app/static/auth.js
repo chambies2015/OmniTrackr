@@ -520,12 +520,15 @@ function signupProblem(email, username, password, confirmPassword) {
 }
 
 // Which sign-up box a server answer is about, so the message can sit under it.
+// The box named first wins: "Email already registered. Log in, or reset your password"
+// is about the email, and used to sit under the password box (Nov 30 2026 sweep).
 function signupFieldFor(message) {
     const text = String(message || '').toLowerCase();
-    if (/password/.test(text)) return 'registerPassword';
-    if (/username/.test(text)) return 'registerUsername';
-    if (/e-?mail/.test(text)) return 'registerEmail';
-    return null;
+    const found = [[/password/, 'registerPassword'], [/username/, 'registerUsername'], [/e-?mail/, 'registerEmail']]
+        .map(([pattern, field]) => [text.search(pattern), field])
+        .filter(([at]) => at >= 0)
+        .sort((a, b) => a[0] - b[0]);
+    return found.length ? found[0][1] : null;
 }
 
 // ----------------------------------------------------------------------------
@@ -1217,11 +1220,11 @@ async function login(username, password) {
             const errorMsg = error.detail || 'Please verify your email address before logging in.';
             // Check if it's a deactivated account error
             if (errorMsg.toLowerCase().includes('deactivated') || errorMsg.toLowerCase().includes('reactivate')) {
-                // Show reactivation option
-                displayAuthError(errorMsg + ' Type your password, then press "Reactivate account" below.');
-                // Show reactivation button
+                // The password was right: offer the button, and say where it is. The caller
+                // shows the thrown message, so the hint goes in it (it used to be shown here
+                // and then replaced by the server's bare text).
                 showReactivateOption(username);
-                throw new Error(errorMsg);
+                throw new Error(/reactivate account/i.test(errorMsg) ? errorMsg : `${errorMsg} Press "Reactivate account" below to bring it back.`);
             }
             throw new Error(errorMsg);
         }
@@ -1628,12 +1631,16 @@ async function reactivateAccount(usernameOrEmail, password) {
         });
         
         if (response.ok) {
-            const user = await response.json();
-            displayAuthSuccess('Your account is active again. Log in to open your library.');
-            // Hide reactivate button
+            await response.json().catch(() => null);
+            displayAuthSuccess('Your account is active again. Opening your library…');
             document.getElementById('reactivateContainer').style.display = 'none';
-            // Clear password field for security
-            document.getElementById('loginPassword').value = '';
+            // The password was just checked, so log straight in instead of asking for it
+            // again (a two-factor account gets its code box from login()).
+            try {
+                await login(usernameOrEmail, password);
+            } catch (loginError) {
+                displayAuthError(loginError.message || 'Your account is active again. Log in to open your library.');
+            }
         } else {
             const error = await response.json();
             displayAuthError(error.detail || 'Failed to reactivate account. Please try again.');
