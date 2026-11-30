@@ -95,3 +95,25 @@ def test_phone_notices_move_above_an_open_action_sheet():
     assert "body.has-app-dock:has(.row-menu[open]) .app-notices { bottom: auto; top:" in css
     html = (ROOT / "app/templates/index.html").read_text(encoding="utf-8")
     assert "/static/app-theme.css?v=20261130-sheet-1" in html
+
+
+class TestStartWallNeedsMoreThanTwoTypedCopies:
+    @staticmethod
+    def _entry(title, members, image=None):
+        from app import title_pages
+        base = title_pages.slugify(title)
+        return {"kind": "movie", "title": title, "year": 2001, "slug": f"{base}-2001", "base": base,
+                "image": image, "members": members}
+
+    def test_two_members_without_a_cover_stay_off_the_wall(self):
+        from app import start_flow
+        index = [self._entry("<script>alert(1)</script>", 2), self._entry("Amelie", 2, "https://image.tmdb.org/t/p/w342/a.jpg"),
+                 self._entry("Memento", 3)]
+        ids = [card["id"] for card in start_flow.deck(index, {}, ["movie"])]
+        assert ids[:2] == ["movie/memento-2001", "movie/amelie-2001"]
+        assert not any("script" in card_id for card_id in ids)
+
+    def test_a_cover_that_is_not_a_web_address_does_not_count(self):
+        from app import start_flow
+        ids = [card["id"] for card in start_flow.deck([self._entry("Typo Film", 2, "N/A")], {}, ["movie"])]
+        assert "movie/typo-film-2001" not in ids
