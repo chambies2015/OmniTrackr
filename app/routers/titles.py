@@ -27,7 +27,7 @@ from ..site_chrome import apply_site_chrome, editorial_picks, message_page, view
 
 router = APIRouter(tags=["titles"])
 SITE_URL = os.getenv("SITE_URL", "https://omnitrackr.xyz").rstrip("/")
-CSS_VERSION = "20261103-where-1"
+CSS_VERSION = "20261130-mine-1"
 JS_VERSION = "20261121-text-limits-1"
 DETAIL_CSS_VERSION = "20261125-look-1"
 SCHEMA_TYPES = {"movie": "Movie", "tv": "TVSeries", "anime": "TVSeries", "game": "VideoGame", "album": "MusicAlbum", "book": "Book",
@@ -433,7 +433,7 @@ REVIEWS_OPEN = 6
 REVIEWS_SHOWN = 30
 
 
-def _review_card_html(review: dict, top: bool = False) -> str:
+def _review_card_html(review: dict, top: bool = False, viewer_id: Optional[int] = None) -> str:
     rating = f'<span class="title-review__rating">{_e(review["rating"])}/10</span>' if review["rating"] is not None else ""
     author = (f'<a class="title-review__author" href="{_e(review["profile_url"])}">{_e(review["username"])}</a>'
               if review.get("profile_url") else _e(review["username"]))
@@ -445,12 +445,19 @@ def _review_card_html(review: dict, top: bool = False) -> str:
             if review["search_ready"] else "")
     count = _helpful_label(helpful) if helpful else ""
     body = review_spoilers.wrap(review, f'<p>{_e(text)}</p>{read}')
+    if viewer_id is not None and review.get("user_id") == viewer_id:
+        # The writer's own card: marking it helpful is refused and reporting it makes no sense,
+        # so it points at the form further down instead.
+        mine = f'<span class="review-helpful__count">{_e(count)}</span>' if count else ""
+        footer = (f'<footer class="title-review__actions title-review__actions--mine"><span class="title-review__mine">Your review</span>'
+                  f'{mine}<a class="site-btn site-btn--ghost site-btn--sm" href="#write-review">Edit it</a></footer>')
+    else:
+        footer = (f'<footer class="title-review__actions"><div class="review-helpful" data-review-helpful data-category="{_e(review["category"])}" '
+                  f'data-review-id="{_e(review["id"])}"><button type="button" class="site-btn site-btn--ghost site-btn--sm review-helpful__button" '
+                  f'aria-pressed="false">👍 Helpful</button><span class="review-helpful__count" aria-live="polite">{_e(count)}</span></div>'
+                  f'{_report_html(review)}</footer>')
     return (f'<article class="title-review"><header><strong>{author}{supporters.chip_html(review.get("supporter"))}</strong>{rating}</header>'
-            f'{badge}{body}'
-            f'<footer class="title-review__actions"><div class="review-helpful" data-review-helpful data-category="{_e(review["category"])}" '
-            f'data-review-id="{_e(review["id"])}"><button type="button" class="site-btn site-btn--ghost site-btn--sm review-helpful__button" '
-            f'aria-pressed="false">👍 Helpful</button><span class="review-helpful__count" aria-live="polite">{_e(count)}</span></div>'
-            f'{_report_html(review)}</footer></article>')
+            f'{badge}{body}{footer}</article>')
 
 
 def _helpful_label(count: int) -> str:
@@ -518,8 +525,9 @@ def _scorecard_html(group, summary: dict, signed_in: bool) -> str:
             f'<div class="title-scorecard__foot">{_verdict_html(group, summary)}{_scorecard_cta(group, signed_in)}</div></div>')
 
 
-def _community_html(group, summary: dict, signed_in: bool = False) -> str:
-    cards = [_review_card_html(review, top=index == 0) for index, review in enumerate(summary["reviews"][:REVIEWS_SHOWN])]
+def _community_html(group, summary: dict, signed_in: bool = False, viewer_id: Optional[int] = None) -> str:
+    cards = [_review_card_html(review, top=index == 0, viewer_id=viewer_id)
+             for index, review in enumerate(summary["reviews"][:REVIEWS_SHOWN])]
     if cards:
         reviews = f'<div class="title-reviews">{"".join(cards[:REVIEWS_OPEN])}</div>'
         more = len(cards) - REVIEWS_OPEN
@@ -621,7 +629,7 @@ def _section_nav(sections: list[tuple[str, str, str]]) -> str:
     return f'<nav class="title-tabs__inner" aria-label="On this page">{links}</nav>'
 
 
-def _write_review_html(group, summary: dict, signed_in: bool, take=None) -> str:
+def _write_review_html(group, summary: dict, signed_in: bool, take=None, viewer_id: Optional[int] = None) -> str:
     """The prompt (and, for members, the form) that turns a visitor into the next reviewer.
 
     When nobody has started a discussion yet, the empty discussions box folds into this
@@ -630,6 +638,8 @@ def _write_review_html(group, summary: dict, signed_in: bool, take=None) -> str:
     verb = VERBS[group.kind]
     first = not summary["reviews"]
     heading = f"Be the first to review {group.title}" if first else f"Add your review of {group.title}"
+    if viewer_id is not None and any(review.get("user_id") == viewer_id for review in summary["reviews"]):
+        heading = f"Edit your review of {group.title}"
     asked = ""
     if take:
         heading = f"Share your take on {group.title}"
@@ -1373,7 +1383,8 @@ def _tabs_html(nav: str, group, image: Optional[str], signed_in: bool) -> str:
             '</div></div></div>')
 
 
-def render(group, summary: dict, metadata: Optional[dict], indexable: bool, signed_in: bool, take=None) -> str:
+def render(group, summary: dict, metadata: Optional[dict], indexable: bool, signed_in: bool, take=None,
+           viewer_id: Optional[int] = None) -> str:
     metadata = metadata or {}
     kind_label = title_pages.KINDS[group.kind][3]
     canonical = SITE_URL + group.path
@@ -1432,13 +1443,13 @@ def render(group, summary: dict, metadata: Optional[dict], indexable: bool, sign
     # looks like, what it is and who made it, quick answers, then a way to join in and what to try next.
     # Member reviews and numbers stay first: they are the part of the page nobody else has.
     sections = [
-        (_community_html(group, summary, signed_in), "community-title", "Reviews"),
+        (_community_html(group, summary, signed_in, viewer_id), "community-title", "Reviews"),
         (_where_html(group, summary), "where-title", where_to_watch.heading(group.kind)),
         (_trailer_html(group, metadata), "trailer-title", "Trailer"),
         (about, "about-title", "About"),
         (cast or (summary["cast_nested"] and "nested"), "cast-title", CAST_HEADINGS.get(group.kind, "Cast and crew")),
         (_faq_html(group, faq), "faq-title", "Quick answers"),
-        (_write_review_html(group, summary, signed_in, take), "write-review", "Write a review"),
+        (_write_review_html(group, summary, signed_in, take, viewer_id), "write-review", "Write a review"),
         (summary.get("discussions_html", ""), "discussions-title", "Discussions"),
         ("" if signed_in else _join_band_html(group, summary, image), "join-title", "Join"),
         (_if_you_liked_html(group), "liked-title", "What to try next"),
@@ -1568,6 +1579,8 @@ async def title_page(kind: str, slug: str, request: Request, db: Session = Depen
         return RedirectResponse(group.path + keep, status_code=301)
     indexable = title_pages.is_indexable(summary, metadata)
     signed_in = bool(request.cookies.get(AUTH_COOKIE_NAME))
+    from .reviews import _signed_in_user_id
+    viewer_id = _signed_in_user_id(request) if signed_in else None
 
     def finish():
         summary["chart_rank"] = title_charts.rank_of(db, kind, group.path)
@@ -1589,7 +1602,7 @@ async def title_page(kind: str, slug: str, request: Request, db: Session = Depen
         except Exception:
             db.rollback()
             summary["similar"] = []
-        return render(group, summary, metadata, indexable, signed_in, _take_for(db, token, group))
+        return render(group, summary, metadata, indexable, signed_in, _take_for(db, token, group), viewer_id)
 
     response = strict_html_response(await run_in_threadpool(finish))
     response.headers["Cache-Control"] = "private, no-store" if signed_in or token else "public, max-age=600"
