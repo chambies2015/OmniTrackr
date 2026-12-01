@@ -16,6 +16,7 @@ def get_tv_shows(
     order: Optional[str] = None,
 ) -> List[models.TVShow]:
     query = db.query(models.TVShow).filter(models.TVShow.user_id == user_id).filter(models.TVShow.user_id == user_id)
+    search = (search or "").strip()
     if search:
         like_pattern = f"%{search}%"
         query = query.filter(

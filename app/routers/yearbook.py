@@ -304,7 +304,14 @@ def _picks_html(picks: list[dict]) -> str:
 def _numbers_html(numbers: Optional[dict], year: int) -> str:
     if not numbers or not numbers.get("total"):
         return ""
-    chips = "".join(f'<li>{_e(shelf["label"])}</li>' for shelf in numbers["shelves"][:6])
+    shelves = numbers["shelves"]
+    shown = shelves if len(shelves) <= 6 else shelves[:5]
+    chips = "".join(f'<li>{_e(shelf["label"])}</li>' for shelf in shown)
+    rest = sum(shelf["count"] for shelf in shelves[len(shown):])
+    if rest:
+        # Six chips at most, but they still add up to the total in the heading.
+        chips += f'<li>{_e(rest)} more</li>'
+
     return ('<section class="yb-numbers" aria-labelledby="ybNumbersTitle">'
             f'<h2 id="ybNumbersTitle">{_e(yearbook._plural(numbers["total"], "title"))} finished in {year}</h2>'
             f'<ul class="yb-numbers__list">{chips}</ul></section>')

@@ -16,6 +16,7 @@ def get_anime(
     order: Optional[str] = None,
 ) -> List[models.Anime]:
     query = db.query(models.Anime).filter(models.Anime.user_id == user_id).filter(models.Anime.user_id == user_id)
+    search = (search or "").strip()
     if search:
         like_pattern = f"%{search}%"
         query = query.filter(
