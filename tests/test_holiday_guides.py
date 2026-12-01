@@ -175,6 +175,8 @@ def test_guides_are_linked_from_the_hub_card_sitemap_and_loader(authenticated_cl
     monkeypatch.delenv("ADVENT_CALENDAR_OPENS", raising=False)
     monkeypatch.setattr(advent_calendar, "_now", lambda: datetime(2026, 11, 20, 12))  # before the calendar opens
     monkeypatch.setattr(seasonal_router, "_today", lambda: date(2026, 11, 20))
+    from app import bingo
+    monkeypatch.setattr(bingo, "_now", lambda: datetime(2026, 11, 20, 12))  # before December bingo opens
     paths = [link["path"] for link in authenticated_client.get("/api/seasonal/current").json()["links"]]
     assert paths == ["/holidays/gifts", "/holidays/black-friday", "/holidays/christmas", "/holidays/thanksgiving",
                      "/holidays/reading-and-listening"]

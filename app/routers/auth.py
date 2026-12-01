@@ -206,10 +206,14 @@ def login(
                     headers={"WWW-Authenticate": "Bearer"},
                 )
             else:
-                # Account is deactivated but within 90-day window
+                # Account is deactivated but within 90-day window. The card shows a
+                # "Reactivate account" button next to this message, so name it (the old
+                # text told members to "use the reactivate endpoint").
+                days_left = max(1, 90 - days_since_deactivation)
                 raise HTTPException(
                     status_code=403,
-                    detail=f"Account is deactivated. You can reactivate it within {90 - days_since_deactivation} days. Please use the reactivate endpoint.",
+                    detail=(f"This account is deactivated. Press Reactivate account to bring it back "
+                            f"(you have {days_left} {'day' if days_left == 1 else 'days'} left)."),
                     headers={"WWW-Authenticate": "Bearer"},
                 )
         else:
@@ -703,14 +707,16 @@ async def request_password_reset(
     if not user:
         return {"message": "If that email is registered, you will receive a password reset link."}
     
-    reset_token = email_utils.generate_reset_token(email)
+    # The account's own address, not the one as typed (capitals, spaces): the link goes
+    # to the mailbox on file and the token names the account exactly.
+    reset_token = email_utils.generate_reset_token(user.email)
     
     user.reset_token = auth.hash_token(reset_token)
     user.reset_token_expires = datetime.now(timezone.utc) + timedelta(hours=1)
     db.commit()
     
     try:
-        await email_utils.send_password_reset_email(email, user.username, reset_token)
+        await email_utils.send_password_reset_email(user.email, user.username, reset_token)
     except Exception:
         print("Failed to send password reset email.")
     
@@ -779,9 +785,10 @@ def reactivate_account_public(
     """Reactivate a deactivated account via public endpoint (within 90-day window)."""
     user = None
     if reactivate.username:
-        user = crud.get_user_by_username(db, reactivate.username)
-        if not user:
-            user = crud.get_user_by_email(db, reactivate.username)
+        # The same lookup as log-in, so the name that just got "this account is deactivated"
+        # (any capitals, or the email) finds the account here too. An exact-case username
+        # lookup sent "Dan" typed as "dan" to "Invalid credentials" (Nov 30 2026 sweep).
+        user = crud.get_user_by_username_or_email(db, reactivate.username)
     elif reactivate.email:
         user = crud.get_user_by_email(db, reactivate.email)
     else:

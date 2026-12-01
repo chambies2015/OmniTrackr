@@ -280,6 +280,30 @@ function applyPasswordState(hasPassword) {
     form.prepend(note);
   }
   if (note) note.hidden = hasPassword;
+  applyDeactivatePasswordState(hasPassword);
+}
+
+// Deactivating asks for the password, and reactivating later needs one, so an account
+// made with Google is told to set one first instead of facing a password box it can't
+// fill (the server refuses without one; Nov 30 2026 sweep).
+function applyDeactivatePasswordState(hasPassword) {
+  const form = document.getElementById('deactivateAccountForm');
+  const input = document.getElementById('deactivatePassword');
+  if (!form || !input) return;
+  const field = input.closest('.account-field') || input.parentElement;
+  if (field) field.hidden = !hasPassword;
+  input.required = hasPassword;
+  const button = form.querySelector('button[type="submit"]');
+  if (button) button.disabled = !hasPassword;
+  let note = document.getElementById('deactivateGoogleNote');
+  if (!hasPassword && !note) {
+    note = document.createElement('p');
+    note.id = 'deactivateGoogleNote';
+    note.className = 'account-note';
+    note.textContent = 'You signed up with Google, so set a password under Sign-in first. You will need it to reactivate your account later.';
+    form.prepend(note);
+  }
+  if (note) note.hidden = hasPassword;
 }
 
 window.changeUsername = async function (event) {
@@ -457,7 +481,7 @@ window.deactivateAccount = async function (event) {
   errorEl.textContent = '';
   errorEl.style.display = 'none';
 
-  if (!confirm('Are you sure you want to deactivate your account? You can reactivate within 90 days, but after that your account will be permanently deleted.')) {
+  if (!confirm('Deactivate your account? Log in within 90 days to bring it back. After that you can\'t reactivate it yourself.')) {
     return;
   }
 

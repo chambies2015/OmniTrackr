@@ -72,8 +72,10 @@ def test_monthly_editions_explain_how_the_picks_fit(client):
         assert len(edition["notes"]["paragraphs"]) >= 2
         html = client.get(f"/discover/monthly/{slug}").text
         assert 'class="editorial edition-notes"' in html
-        assert f'Updated <time datetime="{edition["reviewed"]}">' in html
-        assert f'"dateModified": "{edition["reviewed"]}"' in html
+        # An edition only gets an "Updated" stamp once it has been reviewed after it went out.
+        if "reviewed" in edition:
+            assert f'Updated <time datetime="{edition["reviewed"]}">' in html
+        assert f'"dateModified": "{edition.get("reviewed", edition["published_date"])}"' in html
 
 
 def test_editorial_page_lists_every_guide_with_its_date(client):

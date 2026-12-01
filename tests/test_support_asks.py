@@ -18,6 +18,9 @@ def counters(monkeypatch):
     monkeypatch.setenv("KOFI_VERIFICATION_TOKEN", TOKEN)
     monkeypatch.delenv("KOFI_MONTHLY_GOAL", raising=False)
     monkeypatch.delenv("KOFI_MONTHLY_COSTS", raising=False)
+    # December's founding note jumps ahead of every other note (tested in test_keep_this_look.py). Close its
+    # window here so these tests see the same notes whatever month CI runs in.
+    monkeypatch.setattr(support_asks, "FOUNDING_ASK_FROM", supporters.FOUNDING_BEFORE)
     RECORDER._pending.clear()
     yield
     RECORDER._pending.clear()
