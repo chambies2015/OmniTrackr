@@ -275,7 +275,7 @@ def page_content(year: int, member: Optional[dict], signed_in: bool, preview: bo
     how = "".join(f'<li><h3>{_e(name)}</h3><p>{_e(text)}</p></li>' for name, text in data["how"])
     faq = "".join(f'<details class="sn-faq__item"><summary>{_e(question)}</summary><p>{_e(answer)}</p></details>'
                   for question, answer in data["faq"])
-    notice = ('<p class="ad-preview bg-preview" role="note">Preview for site admins: the page is hidden from search '
+    notice = ('<p class="advent-preview bg-preview" role="note">Preview for site admins: the page is hidden from search '
               f'until {_e(_long_date(bingo.opens(year)))}.</p>') if preview else ""
     played = ""
     if counts:
