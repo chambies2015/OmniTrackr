@@ -25,8 +25,8 @@ from .profiles import _CardCache
 
 router = APIRouter(tags=["advent-calendar"])
 _CARDS = _CardCache(size=64)
-CSS_VERSION = "20261114-advent-1"
-JS_VERSION = "20261128-card-status-1"
+CSS_VERSION = "20261201-adblock-1"
+JS_VERSION = "20261201-adblock-1"
 SEASONAL_CSS = "/static/seasonal.css?v=20261106-holiday-guides-1"
 LIKED_CSS = "/static/if-you-liked.css?v=20261106-holiday-guides-1"
 GUEST_LIST_JS = "/static/guest-list.js?v=20261128-bar-clear-1"
@@ -123,23 +123,23 @@ def _grid(year: int, days: list[int]) -> str:
     for day in GRID_ORDER:
         item = advent.door(year, day)
         when = advent.door_date(year, day)
-        size = " ad-door--big" if day in BIG_DOORS else ""
+        size = " advent-door--big" if day in BIG_DOORS else ""
         if day in days:
             cells.append(
-                f'<li class="ad-cell{size}"><a class="ad-door ad-door--ready" href="#{advent.door_anchor(day)}" '
+                f'<li class="advent-cell{size}"><a class="advent-door advent-door--ready" href="#{advent.door_anchor(day)}" '
                 f'data-advent-door="{day}" data-advent-date="{when.isoformat()}" '
                 f'aria-label="Door {day}, {_e(_day_label(when))}: {_e(item["hint"])}">'
-                f'<span class="ad-door__front" aria-hidden="true"><span class="ad-door__num">{day}</span>'
-                f'<span class="ad-door__hint">{_e(item["hint"])}</span></span>'
-                f'<span class="ad-door__back" aria-hidden="true"><span class="ad-door__kind">{_e(title_pages.KINDS[item["kind"]][3])}</span>'
-                f'<span class="ad-door__title">{_e(item["title"])}</span></span></a></li>')
+                f'<span class="advent-door__front" aria-hidden="true"><span class="advent-door__num">{day}</span>'
+                f'<span class="advent-door__hint">{_e(item["hint"])}</span></span>'
+                f'<span class="advent-door__back" aria-hidden="true"><span class="advent-door__kind">{_e(title_pages.KINDS[item["kind"]][3])}</span>'
+                f'<span class="advent-door__title">{_e(item["title"])}</span></span></a></li>')
         else:
             cells.append(
-                f'<li class="ad-cell{size}"><span class="ad-door ad-door--locked" data-advent-locked="{day}">'
-                f'<span class="ad-door__front"><span class="ad-door__num">{day}</span>'
-                f'<span class="ad-door__hint">{_e(item["hint"])}</span>'
-                f'<span class="ad-door__when">Opens {_e(when.strftime("%b %d").replace(" 0", " "))}</span></span></span></li>')
-    return f'<ul class="ad-grid" aria-label="The calendar, door by door">{"".join(cells)}</ul>'
+                f'<li class="advent-cell{size}"><span class="advent-door advent-door--locked" data-advent-locked="{day}">'
+                f'<span class="advent-door__front"><span class="advent-door__num">{day}</span>'
+                f'<span class="advent-door__hint">{_e(item["hint"])}</span>'
+                f'<span class="advent-door__when">Opens {_e(when.strftime("%b %d").replace(" 0", " "))}</span></span></span></li>')
+    return f'<ul class="advent-grid" aria-label="The calendar, door by door">{"".join(cells)}</ul>'
 
 
 def _save_button(item: dict, signed_in: bool) -> str:
@@ -159,19 +159,19 @@ def door_html(year: int, item: dict, details: dict, signed_in: bool, heading: st
     image = title_pages._safe_image(detail.get("image"))
     art = (f'<img class="sn-pick__art" src="{_e(image)}" alt="" width="96" height="144" loading="lazy" '
            'decoding="async" referrerpolicy="no-referrer">' if image
-           else f'<span class="sn-pick__art sn-pick__art--letter ad-art" aria-hidden="true">{day}</span>')
+           else f'<span class="sn-pick__art sn-pick__art--letter advent-art" aria-hidden="true">{day}</span>')
     title_link = (f'<a class="sn-pick__link" href="{_e(detail["url"])}">See the title page</a>'
                   if detail.get("url") else "")
     share_title = f"Door {day} of the OmniTrackr advent calendar: {item['title']}"
-    share_button = (f'<button type="button" class="button button--ghost ad-share" data-advent-share="{day}" '
+    share_button = (f'<button type="button" class="button button--ghost advent-share" data-advent-share="{day}" '
                     f'data-share-url="{_e(advent.SITE_URL + advent.door_path(year, day))}" '
                     f'data-share-title="{_e(share_title)}">'
                     'Share this door</button>') if share else ""
     return (
-        f'<article class="pick sn-pick ad-pick" id="{advent.door_anchor(day)}" data-advent-pick="{day}" '
+        f'<article class="pick sn-pick advent-pick" id="{advent.door_anchor(day)}" data-advent-pick="{day}" '
         f'data-advent-date="{when.isoformat()}">'
-        f'<p class="ad-pick__day"><span class="ad-pick__num">Door {day}</span> {_e(_day_label(when))}'
-        '<span class="ad-pick__opened" data-advent-opened hidden>Opened</span></p>'
+        f'<p class="advent-pick__day"><span class="advent-pick__num">Door {day}</span> {_e(_day_label(when))}'
+        '<span class="advent-pick__opened" data-advent-opened hidden>Opened</span></p>'
         f'<div class="sn-pick__head">{art}<div><p class="eyebrow">{_e(_meta_line(item))}</p>'
         f'<{heading}>{_e(item["title"])}</{heading}>'
         f'<p class="sn-pick__time">{_e(item["time"])}</p></div></div>'
@@ -221,27 +221,27 @@ def page_content(year: int, days: list[int], details: dict, signed_in: bool, pre
     status = (f"{len(days)} of {advent.DOORS} doors open" if left else f"All {advent.DOORS} doors are open")
     # Once the last door has opened everywhere there are no more mornings to be reminded about.
     over = not preview and advent.latest_today() > advent.door_date(year, advent.DOORS)
-    remind = ('<div class="ad-remind"><button type="button" class="button button--ghost" data-advent-remind aria-pressed="false">'
-              'Remind me each morning</button><p class="ad-remind__note" data-advent-remind-note role="status" aria-live="polite"></p></div>'
+    remind = ('<div class="advent-remind"><button type="button" class="button button--ghost" data-advent-remind aria-pressed="false">'
+              'Remind me each morning</button><p class="advent-remind__note" data-advent-remind-note role="status" aria-live="polite"></p></div>'
               if not over else "")
     guest_gets = ("keep them and earn the Door Opener badge" if over
                   else "keep them, earn the Door Opener badge and get a reminder each morning")
-    member = ('<section class="sn-progress ad-progress" data-advent-progress aria-labelledby="ad-progress-title" hidden>'
-              '<p class="eyebrow">YOUR CALENDAR</p><h2 id="ad-progress-title" data-advent-progress-title>Your calendar</h2>'
+    member = ('<section class="sn-progress advent-progress" data-advent-progress aria-labelledby="advent-progress-title" hidden>'
+              '<p class="eyebrow">YOUR CALENDAR</p><h2 id="advent-progress-title" data-advent-progress-title>Your calendar</h2>'
               f'<div class="sn-meter" role="progressbar" aria-valuemin="0" aria-valuemax="{advent.DOORS}" aria-valuenow="0" '
-              'aria-labelledby="ad-progress-title" data-advent-meter><span class="sn-meter__fill" data-advent-meter-fill></span></div>'
+              'aria-labelledby="advent-progress-title" data-advent-meter><span class="sn-meter__fill" data-advent-meter-fill></span></div>'
               '<p class="sn-progress__text" data-advent-progress-text></p>'
               + (remind if signed_in else
-                 f'<p class="ad-progress__guest">Your opened doors are kept in this browser. <a href="/?next={SIGNUP_NEXT}#signup" '
+                 f'<p class="advent-progress__guest">Your opened doors are kept in this browser. <a href="/?next={SIGNUP_NEXT}#signup" '
                  f'data-advent-signup>Sign up free</a> to {guest_gets}.</p>')
               + '</section>')
-    notice = ('<p class="ad-preview" role="note">Preview for site admins: every door is open and the page is hidden from '
+    notice = ('<p class="advent-preview" role="note">Preview for site admins: every door is open and the page is hidden from '
               f'search until {_e(_long_date(advent.opens(year)))}.</p>') if preview else ""
     parts = [
-        f'<article class="trail-guide sn-hub ad-calendar" data-season-theme="holiday" data-advent-year="{year}" '
+        f'<article class="trail-guide sn-hub advent-calendar" data-season-theme="holiday" data-advent-year="{year}" '
         f'data-advent-member="{"1" if signed_in else "0"}" data-advent-total="{advent.DOORS}">',
         notice,
-        '<header class="hero hero--guide sn-hero ad-hero"><span class="sn-hero__moon" aria-hidden="true"></span>',
+        '<header class="hero hero--guide sn-hero advent-hero"><span class="sn-hero__moon" aria-hidden="true"></span>',
         f'<p class="eyebrow">SEASONAL · DECEMBER {year}</p>',
         f'<h1>{_e(data["headline"])}</h1><p class="guide-deck">{_e(data["deck"])}</p>',
         '<p class="guide-byline">By <a href="/about">OmniTrackr</a> · Updated ',
@@ -252,17 +252,17 @@ def page_content(year: int, days: list[int], details: dict, signed_in: bool, pre
         '<p class="sn-companion__parent">Part of the <a href="/holidays">holiday picks</a>.</p></header>',
         member,
         f'<div class="guide-intro">{_paragraphs(data["intro"])}</div>',
-        '<section id="calendar" class="ad-board" aria-labelledby="calendar-heading">',
-        '<h2 id="calendar-heading" class="ad-board__title">The calendar</h2>',
-        '<p class="ad-board__lede">' + ("Every door is open now. Tap one to see what is behind it." if over
+        '<section id="calendar" class="advent-board" aria-labelledby="calendar-heading">',
+        '<h2 id="calendar-heading" class="advent-board__title">The calendar</h2>',
+        '<p class="advent-board__lede">' + ("Every door is open now. Tap one to see what is behind it." if over
                                          else "Tap a door to open it. Locked doors show what is coming.") + '</p>',
         _grid(year, days), '</section>',
     ]
     if not signed_in:
         parts.append('<p class="yl-section-intro sn-guest-note">Save any pick to a list as you go, no account needed. '
                      'Your list moves into a free library when you sign up.</p>')
-    parts.append('<section id="doors" class="ad-doors" aria-labelledby="doors-heading"><p class="eyebrow">NEWEST FIRST</p>'
-                 '<h2 id="doors-heading">Behind the doors</h2><div class="ad-doors__list">')
+    parts.append('<section id="doors" class="advent-doors" aria-labelledby="doors-heading"><p class="eyebrow">NEWEST FIRST</p>'
+                 '<h2 id="doors-heading">Behind the doors</h2><div class="advent-doors__list">')
     parts.extend(door_html(year, item, details, signed_in) for item in shown)
     parts.append('</div></section>')
     if not signed_in:
@@ -365,14 +365,14 @@ def door_page(year: int, day: int, request: Request, user=Depends(get_optional_c
     else:
         opened = (f"{len(days)} of {advent.DOORS} doors {'is' if len(days) == 1 else 'are'} open so far, "
                   "a new pick every morning until Christmas Eve.")
-    cta = ('<section class="ad-door-cta"><div><h2>Open the rest of the calendar</h2>'
+    cta = ('<section class="advent-door-cta"><div><h2>Open the rest of the calendar</h2>'
            f'<p>{opened} '
            'Every format is in there: films, TV, anime, games, books, albums, manga, podcasts and audiobooks.</p></div>'
            f'<a class="button" href="{advent.BASE_PATH}#{advent.door_anchor(day)}">See the calendar →</a></section>')
     content = (
-        f'<article class="trail-guide sn-hub ad-calendar ad-calendar--door" data-season-theme="holiday" data-advent-year="{year}" '
+        f'<article class="trail-guide sn-hub advent-calendar advent-calendar--door" data-season-theme="holiday" data-advent-year="{year}" '
         f'data-advent-member="{"1" if signed_in else "0"}" data-advent-total="{advent.DOORS}" data-advent-single="1">'
-        '<header class="hero hero--guide sn-hero ad-hero"><span class="sn-hero__moon" aria-hidden="true"></span>'
+        '<header class="hero hero--guide sn-hero advent-hero"><span class="sn-hero__moon" aria-hidden="true"></span>'
         f'<p class="eyebrow">THE ADVENT CALENDAR · DOOR {day} OF {advent.DOORS}</p>'
         f'<h1>Door {day}: {_e(item["title"])}</h1>'
         f'<p class="guide-deck">{_e(_day_label(when))}. {_e(item["hint"])}.</p>'

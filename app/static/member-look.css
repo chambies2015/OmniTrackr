@@ -158,7 +158,7 @@ body.app-shell .library-nav__label { letter-spacing: .14em; }
 body.app-shell :is(.home-hero__title,
   .library-section .library-panel > .library-heading h2,
   .stats-head h2,
-  .social-head h2,
+  .people-head h2,
   .picks-hero h2,
   .activity-hero h2,
   .postcards-hero h2,
@@ -182,7 +182,7 @@ body.app-shell .home-hero__name {
 /* A short spectrum tick before each page's kicker line, as on the public pages. */
 body.app-shell :is(.home-hero__date:not(:empty),
   .stats-head__eyebrow,
-  .social-head__eyebrow,
+  .people-head__eyebrow,
   .picks-hero__eyebrow,
   .activity-hero__eyebrow,
   .postcards-hero .postcards-eyebrow,

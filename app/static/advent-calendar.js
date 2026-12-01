@@ -102,14 +102,14 @@
     doors.forEach(link => {
       const day = Number(link.dataset.adventDoor);
       if ((link.dataset.adventDate || '') > today) {
-        link.classList.remove('ad-door--ready');
-        link.classList.add('ad-door--locked', 'ad-door--soon');
+        link.classList.remove('advent-door--ready');
+        link.classList.add('advent-door--locked', 'advent-door--soon');
         link.removeAttribute('href');
         link.setAttribute('aria-disabled', 'true');
-        const hint = link.querySelector('.ad-door__front');
-        if (hint && !hint.querySelector('.ad-door__when')) {
+        const hint = link.querySelector('.advent-door__front');
+        if (hint && !hint.querySelector('.advent-door__when')) {
           const when = document.createElement('span');
-          when.className = 'ad-door__when';
+          when.className = 'advent-door__when';
           when.textContent = 'Opens at midnight';
           hint.appendChild(when);
         }
@@ -125,7 +125,7 @@
     function render() {
       doors.forEach(link => {
         const day = Number(link.dataset.adventDoor);
-        link.classList.toggle('ad-door--open', state.opened.has(day));
+        link.classList.toggle('advent-door--open', state.opened.has(day));
         if (state.opened.has(day)) link.setAttribute('aria-label', link.getAttribute('aria-label').replace(/ \(opened\)$/, '') + ' (opened)');
       });
       root.querySelectorAll('[data-advent-pick]').forEach(pick => {
@@ -197,8 +197,8 @@
         const go = () => {
           target.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'start' });
           try { history.replaceState(null, '', `#door-${day}`); } catch (error) { /* the hash is a nicety */ }
-          target.classList.add('ad-pick--flash');
-          setTimeout(() => target.classList.remove('ad-pick--flash'), 1600);
+          target.classList.add('advent-pick--flash');
+          setTimeout(() => target.classList.remove('advent-pick--flash'), 1600);
         };
         // Let the door swing before scrolling to what's behind it.
         if (wasOpen || reducedMotion()) go();
