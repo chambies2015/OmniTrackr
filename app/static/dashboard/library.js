@@ -3498,7 +3498,11 @@ function groupRowActions(cell) {
     panel.style.top = `${top}px`;
   };
   menu.rowMenuPlace = place;
-  menu.addEventListener('toggle', () => { if (menu.open) place(); });
+  menu.addEventListener('toggle', () => {
+    if (menu.open) place();
+    // On phones the open menu is a sheet at the bottom; app-theme.css moves notices to the top meanwhile.
+    document.body?.classList.toggle('row-sheet-open', menu.open || !!document.querySelector?.('details.row-menu[open]'));
+  });
 }
 ['scroll', 'resize'].forEach(type => window.addEventListener(type, () => {
   document.querySelectorAll('details.row-menu[open]').forEach(menu => menu.rowMenuPlace?.());

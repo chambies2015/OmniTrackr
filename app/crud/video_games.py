@@ -16,6 +16,7 @@ def get_video_games(
     order: Optional[str] = None,
 ) -> List[models.VideoGame]:
     query = db.query(models.VideoGame).filter(models.VideoGame.user_id == user_id)
+    search = (search or "").strip()
     if search:
         like_pattern = f"%{search}%"
         query = query.filter(

@@ -139,6 +139,8 @@ def library_page(
         )
     model, schema, _, completion_field, fields = CATEGORIES[category]
     query = db.query(model).filter(model.user_id == current_user.id)
+    # Phone keyboards add a space after a picked word ("Dune "), which matched nothing.
+    search = search.strip()
     if search:
         needle = search.lower()
         query = query.filter(or_(*(

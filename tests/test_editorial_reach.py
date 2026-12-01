@@ -39,7 +39,7 @@ def header(html):
 
 def test_editorial_index_lists_every_guide_newest_first():
     pieces = editorial_index.entries()
-    assert len(pieces) == len(DISCOVER_GUIDES) + len(LIKED_GUIDES) + len(ORDER_GUIDES) + len(published_editions()) + len(SEASONS) + 2 + len(HOLIDAY_GUIDES) + len(BEST_OF_GUIDES) + len(new_releases.published()) + 1 + len(awards_data.SHOWS) + sum(1 for guide in BINGE_GUIDES.values() if binge_calculator.is_indexable(guide)) + len(essentials.lists())  # + monthly editions, seasonal hubs, the gift and Black Friday guides, the guides beside the holiday hub, best-of lists, release guides, the awards calendar and its shows, the indexable binge guides, the Essential 100 lists
+    assert len(pieces) == len(DISCOVER_GUIDES) + len(LIKED_GUIDES) + len(ORDER_GUIDES) + len(published_editions()) + len(SEASONS) + 2 + len(HOLIDAY_GUIDES) + len(BEST_OF_GUIDES) + len(new_releases.published()) + 1 + len(awards_data.SHOWS) + sum(1 for guide in BINGE_GUIDES.values() if binge_calculator.is_indexable(guide)) + len(essentials.lists()) + len(editorial_index._new_year()) + len(editorial_index._advent()) + len(editorial_index._bingo())  # + monthly editions, seasonal hubs, the gift and Black Friday guides, the guides beside the holiday hub, best-of lists, release guides, the awards calendar and its shows, the indexable binge guides, the Essential 100 lists, and the date-gated New Year challenge, advent calendar and bingo pages
     dates = [piece["updated"] for piece in pieces]
     assert dates == sorted(dates, reverse=True)
     latest = editorial_index.latest(6)

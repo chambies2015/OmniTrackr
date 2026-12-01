@@ -16,6 +16,7 @@ def get_podcasts(
     order: Optional[str] = None,
 ) -> List[models.Podcast]:
     query = db.query(models.Podcast).filter(models.Podcast.user_id == user_id)
+    search = (search or "").strip()
     if search:
         like_pattern = f"%{search}%"
         query = query.filter(
