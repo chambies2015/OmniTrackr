@@ -3,7 +3,7 @@ Account management endpoints for the OmniTrackr API.
 """
 import io
 from fastapi.concurrency import run_in_threadpool
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Request, Response, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, UploadFile, File, Request, Response, status
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
@@ -40,11 +40,15 @@ async def get_current_account(current_user: models.User = Depends(get_current_us
 
 
 @router.post("/visit", include_in_schema=False)
-def record_visit(response: Response, current_user: models.User = Depends(get_current_user),
+def record_visit(request: Request, response: Response, current_user: models.User = Depends(get_current_user),
                        db: Session = Depends(get_db)):
-    """Count today as a visit day; the first visit after 3+ days away offers the Welcome Back Deck."""
+    """Count today as a visit day; the first visit after 3+ days away offers the Welcome Back Deck.
+
+    Also keeps a returning member signed in: a session cookie over a day old is renewed.
+    """
     from .. import return_prompt, visits
     response.headers["Cache-Control"] = "private, no-store"
+    auth.renew_auth_cookie(request, response, current_user)
     days_away = visits.record_visit(db, current_user)
     if days_away is None or days_away < visits.WELCOME_BACK_MIN_DAYS:
         return {"return_prompt": schemas.ReturnPromptContext().model_dump()}
@@ -124,9 +128,8 @@ async def change_email(
             current_user.username,
             email_change_token
         )
-    except Exception as e:
-        print(f"Failed to send email change verification email: {e}")
-        # Don't fail the request, but log the error
+    except Exception:
+        print("Failed to send email change verification email.")
     
     return {
         "message": "Verification email sent to new address. Please verify your new email to complete the change."
@@ -136,6 +139,7 @@ async def change_email(
 @router.put("/password", response_model=dict)
 def change_password(
     password_change: schemas.PasswordChange,
+    background_tasks: BackgroundTasks,
     request: Request = None,
     current_user: models.User = Depends(get_current_user),
     db: Session = Depends(get_db)
@@ -150,21 +154,62 @@ def change_password(
         raise HTTPException(status_code=400, detail=error_msg)
 
     hashed_new_password = auth.get_password_hash(password_change.new_password)
-    user_update = schemas.UserUpdate(password=hashed_new_password)
-    updated_user = crud.update_user(db, current_user.id, user_update)
-    
-    if updated_user is None:
-        raise HTTPException(status_code=404, detail="User not found")
-    # A reset link emailed before this change must not undo it.
-    if updated_user.reset_token or updated_user.reset_token_expires or not updated_user.has_password:
-        updated_user.reset_token = None
-        updated_user.reset_token_expires = None
-        updated_user.password_set = True
-        db.commit()
+    table = models.User
+    changed = db.query(table).filter(
+        table.id == current_user.id, table.hashed_password == current_user.hashed_password,
+    ).update({
+        table.hashed_password: hashed_new_password, table.password_set: True,
+        table.reset_token: None, table.reset_token_expires: None,
+    }, synchronize_session=False)
+    if changed != 1:
+        db.rollback()
+        raise HTTPException(status_code=409, detail="Your password changed. Sign in again.")
+    db.commit()
+    db.refresh(current_user)
 
+    # A heads-up to the account's email, in case someone else holds this session.
+    background_tasks.add_task(email_utils.send_security_notice_quietly, current_user.email,
+                              current_user.username, *email_utils.PASSWORD_CHANGED_NOTICE)
     # Other devices are signed out by the new password; keep this one signed in.
     response = JSONResponse(content={"message": "Password changed successfully"}, headers={"Cache-Control": "no-store"})
-    auth.set_auth_cookie(response, auth.create_user_access_token(updated_user))
+    auth.set_auth_cookie(response, auth.create_user_access_token(current_user))
+    return response
+
+
+@router.post("/sessions/sign-out-others", response_model=dict)
+def sign_out_other_sessions(
+    payload: schemas.SignOutOthers,
+    request: Request,
+    current_user: models.User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Sign out every other browser, phone and installed app; this one stays signed in.
+
+    For a lost phone, or a computer that wasn't yours. Changing the password does the
+    same, but accounts made with Google have no password to change. It asks for the
+    password (when there is one), so someone holding a copied cookie can't use it to
+    sign the owner out of every device.
+    """
+    if not _password_confirmed(current_user, payload.password):
+        raise HTTPException(status_code=400, detail="Incorrect password")
+    from .. import two_factor
+    # With two-factor on, a lost phone that was told to skip the code could sign straight back in
+    # with a saved password or its Google session, so remembered browsers are forgotten too (Nov 28
+    # 2026 sweep). This one included: the cookie that remembers it is only sent to /auth pages.
+    second_step = two_factor.enabled_for(db, current_user)
+    if second_step is not None:
+        second_step.trusted_epoch = (second_step.trusted_epoch or 0) + 1
+    auth.end_other_sessions(current_user)
+    db.commit()
+    db.refresh(current_user)
+    message = "Every other browser and device is signed out. This one stays signed in."
+    if second_step is not None:
+        message += " Each browser, this one too, will ask for a two-factor code at its next log-in."
+    if current_user.google_sub:
+        # Continue with Google needs no password here, so a lost phone still signed in to Google can come back.
+        message += " If a lost device is still signed in to your Google account, sign it out there as well."
+    response = JSONResponse(content={"message": message}, headers={"Cache-Control": "no-store"})
+    auth.set_auth_cookie(response, auth.create_user_access_token(current_user))
     return response
 
 
@@ -404,9 +449,11 @@ def deactivate_account(
     if deactivated_user is None:
         raise HTTPException(status_code=404, detail="User not found")
     
-    return {
+    response = JSONResponse(content={
         "message": "Account deactivated. You can reactivate within 90 days. After that, self-service reactivation is unavailable; contact support if you need deletion assistance."
-    }
+    }, headers={"Cache-Control": "no-store"})
+    auth.clear_auth_cookie(response)  # Signed out here too, even if the page never gets to log out.
+    return response
 
 
 @router.post("/reactivate", response_model=schemas.User)

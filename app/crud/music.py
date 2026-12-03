@@ -5,7 +5,7 @@ from typing import List, Optional
 from sqlalchemy.orm import Session
 from sqlalchemy import asc, desc
 
-from .. import models, schemas
+from .. import models, schemas, text_limits
 
 
 def get_music(
@@ -16,6 +16,7 @@ def get_music(
     order: Optional[str] = None,
 ) -> List[models.Music]:
     query = db.query(models.Music).filter(models.Music.user_id == user_id)
+    search = (search or "").strip()
     if search:
         like_pattern = f"%{search}%"
         query = query.filter(
@@ -56,6 +57,8 @@ def update_music(db: Session, user_id: int, music_id: int, music_update: schemas
     if db_music is None:
         return None
     update_dict = music_update.model_dump(exclude_unset=True)
+    # Text saved before the limits stays editable; it just can't grow past them.
+    text_limits.check_update(db_music, update_dict)
     
     allowed_fields = {'title', 'artist', 'year', 'genre', 'rating', 'listened', 'review', 'review_public', 'cover_art_url'}
     for field, value in update_dict.items():

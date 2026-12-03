@@ -1,8 +1,9 @@
 """Taste Match: compare libraries with a friend, privacy-aware, and save a friend's favorite."""
 from datetime import datetime
 
-from app import crud, models, taste_match
+from app import dashboard_assets, crud, models, taste_match
 from app.auth import AUTH_COOKIE_NAME
+from tests.conftest import member_session_cookie
 from tests.test_title_pages import member
 
 
@@ -158,9 +159,11 @@ def test_tiers():
     assert taste_match.tier(39) == "Opposites attract"
 
 
-def test_dashboard_wires_the_panel(client):
-    client.cookies.set(AUTH_COOKIE_NAME, "x")
+def test_dashboard_wires_the_panel(client, db_session):
+    client.cookies.set(AUTH_COOKIE_NAME, member_session_cookie(db_session))
     page = client.get("/").text
     assert 'id="friendTasteMatch"' in page
-    assert "/static/taste-match.js?v=" in page and "/static/taste-match.css?v=" in page
+    assert "/static/taste-match.js?v=" in page
+    # Signed-in pages get their stylesheets as one bundled file (app/dashboard_assets.py).
+    assert any(href.startswith("/static/taste-match.css?v=") for href in dashboard_assets.page_stylesheets(page))
     assert client.get("/static/taste-match.js").status_code == 200

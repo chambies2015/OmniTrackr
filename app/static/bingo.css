@@ -1,0 +1,231 @@
+/* December bingo (/holidays/bingo). Builds on discover.css, if-you-liked.css and seasonal.css
+   (the holiday theme's colours come from .sn-hub). The card is a paper card on a dark board:
+   cream squares, ink labels, a red dauber stamp (a rounded square, so long labels stay on it) on every filled square. */
+
+.bg-page {
+  --bg-paper: #fbf6e9;
+  --bg-paper-edge: #e7dcc1;
+  --bg-ink: #2a1f12;
+  --bg-ink-soft: #6b5a3f;
+  --bg-dauber: rgba(220, 38, 38, .78);
+  --bg-dauber-edge: rgba(153, 27, 27, .9);
+}
+
+.bg-sr {
+  border: 0;
+  clip: rect(0 0 0 0);
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  padding: 0;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+.bg-preview { margin-bottom: 18px; }
+
+/* Your card: copy beside the card on wide screens, above it on phones. */
+.bg-section {
+  background:
+    radial-gradient(640px 280px at 8% 0%, rgba(248, 113, 113, .16), transparent 70%),
+    radial-gradient(520px 260px at 100% 100%, rgba(34, 197, 94, .12), transparent 70%),
+    linear-gradient(180deg, #101531, #0b0f24);
+  border: 1px solid rgba(251, 191, 36, .3);
+  border-radius: 22px;
+  box-shadow: inset 0 0 0 6px rgba(255, 255, 255, .02), 0 24px 60px -30px rgba(0, 0, 0, .8);
+  margin: 32px 0 0;
+  padding: clamp(18px, 3vw, 32px);
+  scroll-margin-top: 80px;
+}
+.bg-mine { display: grid; gap: clamp(16px, 2.6vw, 26px); grid-template-columns: minmax(0, 1fr); }
+.bg-mine .bg-board { justify-self: center; max-width: 640px; width: 100%; }
+.bg-mine__head h2 { font-size: clamp(1.7rem, 3.6vw, 2.5rem); letter-spacing: -.02em; line-height: 1.1; margin: 2px 0 8px; }
+.bg-summary { color: var(--sn-accent-soft); font-weight: 700; margin: 0 0 8px; }
+.bg-lead { color: #d3d6e6; line-height: 1.6; margin: 0 0 16px; max-width: 46ch; }
+.bg-note { color: #a9aec6; font-size: .9rem; margin: 10px 0 0; }
+.bg-note:empty { display: none; }
+.bg-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 12px; }
+.bg-status { color: var(--sn-accent-soft); font-size: .92rem; margin: 0 0 10px; min-height: 1.2em; }
+.bg-status:empty { min-height: 0; }
+.bg-toggle { align-items: center; color: #c3c8dd; cursor: pointer; display: flex; font-size: .9rem; gap: 8px; }
+.bg-toggle input { accent-color: var(--sn-accent); height: 18px; width: 18px; }
+.bg-shared { color: #a9aec6; font-size: .88rem; margin: 8px 0 0; }
+.bg-link { background: none; border: 0; color: var(--sn-accent-soft); cursor: pointer; font: inherit; padding: 0; text-decoration: underline; }
+
+.bg-celebrate {
+  background: linear-gradient(135deg, rgba(251, 191, 36, .2), rgba(248, 113, 113, .18));
+  border: 1px solid rgba(251, 191, 36, .5);
+  border-radius: 14px;
+  color: #fff7ed;
+  font-weight: 700;
+  margin: 4px 0 14px;
+  padding: 10px 14px;
+}
+.bg-celebrate--pop { animation: bg-pop .7s cubic-bezier(.2, 1.4, .4, 1) 1; }
+
+/* The card. */
+.bg-board {
+  background: var(--bg-paper);
+  border: 1px solid var(--bg-paper-edge);
+  border-radius: 18px;
+  box-shadow: 0 18px 40px -22px rgba(0, 0, 0, .9), inset 0 0 0 5px #fff8e8;
+  color: var(--bg-ink);
+  padding: clamp(10px, 2vw, 16px);
+}
+.bg-letters { display: grid; gap: 6px; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 0 0 8px; }
+.bg-letters span {
+  background: #b91c1c;
+  border-radius: 10px;
+  color: #fff7ed;
+  font-size: clamp(1.1rem, 3vw, 1.7rem);
+  font-weight: 900;
+  letter-spacing: .04em;
+  line-height: 1;
+  padding: 8px 0 7px;
+  text-align: center;
+}
+.bg-letters span:nth-child(even) { background: #166534; }
+.bg-grid { display: grid; gap: 6px; grid-template-columns: repeat(5, minmax(0, 1fr)); list-style: none; margin: 0; padding: 0; }
+.bg-cell {
+  aspect-ratio: 1;
+  background: #fffdf6;
+  border: 1px solid var(--bg-paper-edge);
+  border-radius: 10px;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+}
+.bg-page .bg-grid .bg-cell__link {
+  align-items: center;
+  color: var(--bg-ink);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  height: 100%;
+  justify-content: center;
+  padding: 6px 5px;
+  position: relative;
+  text-align: center;
+  text-decoration: none;
+  z-index: 2;
+}
+.bg-page .bg-grid a.bg-cell__link:hover .bg-cell__label { text-decoration: underline; }
+.bg-mine__head { max-width: 62ch; }
+a.bg-cell__link:focus-visible { border-radius: 9px; outline: 3px solid #b45309; outline-offset: -3px; }
+.bg-page .bg-grid .bg-cell__label { color: var(--bg-ink); font-size: clamp(.62rem, 1.7vw, .95rem); font-weight: 700; line-height: 1.2; }
+.bg-page .bg-grid .bg-cell__count { color: var(--bg-ink-soft); font-size: clamp(.58rem, 1.3vw, .78rem); font-variant-numeric: tabular-nums; font-weight: 600; }
+.bg-cell--next:not(.bg-cell--done) { border: 2px dashed #d97706; }
+.bg-cell__stamp {
+  border-radius: 32%;
+  inset: 5%;
+  pointer-events: none;
+  position: absolute;
+  transform: scale(0);
+  z-index: 1;
+}
+.bg-cell--done .bg-cell__stamp {
+  background: radial-gradient(circle at 38% 34%, rgba(248, 113, 113, .8), var(--bg-dauber) 62%, var(--bg-dauber-edge));
+  box-shadow: inset 0 0 0 2px rgba(153, 27, 27, .35);
+  transform: scale(1);
+}
+.bg-page .bg-grid .bg-cell--done :is(.bg-cell__label, .bg-cell__count) { color: #fff; text-shadow: 0 1px 2px rgba(80, 0, 0, .55); }
+.bg-cell--free { background: #fde68a; }
+.bg-cell--free .bg-cell__stamp { background: radial-gradient(circle at 38% 34%, #fcd34d, #f59e0b 64%, #b45309); }
+.bg-page .bg-grid .bg-cell--free .bg-cell__label { color: #3b1d00; font-size: clamp(.8rem, 2vw, 1.15rem); font-weight: 900; letter-spacing: .06em; text-shadow: none; text-transform: uppercase; }
+.bg-cell--new .bg-cell__stamp { animation: bg-stamp .55s cubic-bezier(.2, 1.5, .4, 1) .3s both; }
+@keyframes bg-stamp {
+  0% { opacity: 0; transform: scale(1.8) rotate(-20deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+@keyframes bg-pop {
+  0% { transform: scale(.9); opacity: .2; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bg-cell--new .bg-cell__stamp, .bg-celebrate--pop { animation: none; }
+}
+
+/* Small cards: friends' boards and the invite page. */
+.bg-board--mini { border-radius: 10px; box-shadow: none; padding: 5px; width: 78px; }
+.bg-board--mini .bg-grid { gap: 2px; }
+.bg-board--mini .bg-cell { border-radius: 3px; }
+.bg-board--mini .bg-cell--done { background: #dc2626; border-color: #991b1b; }
+.bg-board--mini .bg-cell--free { background: #f59e0b; border-color: #b45309; }
+
+.bg-friends { margin: 28px 0 0; scroll-margin-top: 80px; }
+.bg-friends h2 { margin: 2px 0 6px; }
+.bg-friends__note, .bg-friends__empty { color: #a9aec6; margin: 0 0 14px; }
+.bg-friends__list { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); list-style: none; margin: 0; padding: 0; }
+.bg-friend {
+  align-items: center;
+  background: rgba(255, 255, 255, .04);
+  border: 1px solid rgba(255, 255, 255, .08);
+  border-radius: 14px;
+  display: flex;
+  gap: 14px;
+  padding: 10px 12px;
+}
+.bg-friend__name { color: #f5f3ff; font-weight: 700; }
+.bg-friend__counts { color: #a9aec6; font-size: .88rem; margin: 2px 0 0; }
+
+/* The squares, written out. */
+.bg-all { margin-top: 36px; }
+.bg-group { margin: 22px 0 0; }
+.bg-group h3 { color: var(--sn-accent-soft); font-size: 1.05rem; margin: 0 0 10px; }
+.bg-squares { display: grid; gap: 10px 22px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); list-style: none; margin: 0; padding: 0; }
+.bg-squares li { border-top: 1px solid rgba(255, 255, 255, .08); padding-top: 10px; scroll-margin-top: 90px; }
+.bg-squares li:target { background: rgba(251, 191, 36, .08); border-radius: 10px; outline: 1px solid rgba(251, 191, 36, .4); padding: 10px 12px; }
+.bg-squares h4 { font-size: 1rem; margin: 0 0 4px; }
+.bg-squares p { color: #c3c8dd; font-size: .94rem; line-height: 1.55; margin: 0; }
+
+/* Shared card and invite pages. */
+.bg-page--shared .bg-section, .bg-page--invite .bg-section { max-width: 620px; }
+.bg-cta {
+  align-items: center;
+  background: rgba(255, 255, 255, .04);
+  border: 1px solid rgba(251, 191, 36, .3);
+  border-radius: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  justify-content: space-between;
+  margin: 24px 0 0;
+  max-width: 620px;
+  padding: 18px 22px;
+}
+.bg-cta h2 { font-size: 1.25rem; margin: 0 0 4px; }
+.bg-cta p { color: #c3c8dd; margin: 0; max-width: 44ch; }
+.bg-invite { align-items: center; display: flex; flex-wrap: wrap; gap: 22px; }
+.bg-invite__card { flex: 0 0 auto; }
+.bg-invite__card .bg-board { width: 220px; }
+.bg-invite__card .bg-grid { gap: 4px; }
+.bg-invite__card .bg-cell { border-radius: 6px; }
+.bg-invite__card .bg-cell--done { background: #dc2626; border-color: #991b1b; }
+.bg-invite__card .bg-cell--free { background: #f59e0b; }
+.bg-invite__counts { color: var(--sn-accent-soft); font-weight: 700; margin: 8px 0 0; text-align: center; }
+.bg-invite__go { flex: 1 1 260px; }
+.bg-invite__go p { color: #d3d6e6; line-height: 1.6; margin: 0 0 14px; }
+.bg-invite__go .button { margin: 0 8px 8px 0; }
+
+@media (max-width: 520px) {
+  .bg-section { border-radius: 16px; margin-left: -4px; margin-right: -4px; padding: 14px 10px; }
+  .bg-board { padding: 7px; }
+  .bg-letters, .bg-grid { gap: 4px; }
+  .bg-cell { border-radius: 7px; }
+  .bg-page .bg-grid .bg-cell__link { padding: 3px 2px; }
+  .bg-page .bg-grid .bg-cell__label { font-size: .6rem; line-height: 1.15; }
+  .bg-page .bg-grid .bg-cell__count { font-size: .56rem; }
+  .bg-letters span { border-radius: 7px; padding: 6px 0 5px; }
+  /* Labels wrap to three or four lines in a phone-sized square, so the stamp grows to cover them. */
+  .bg-cell__stamp { border-radius: 26%; inset: 3%; }
+  /* On the narrowest phones a long word ("Recommend", "December") is wider than a square: the labels carry
+     soft hyphens (bingo_data.py) and break there, and a row grows taller than square rather than cutting
+     the top line off. Each square stays at least as tall as it is wide. */
+  .bg-page .bg-grid .bg-cell__link { padding: 4px 3px; }
+  .bg-page .bg-grid .bg-cell__label { -webkit-hyphens: manual; hyphens: manual; max-width: 100%; overflow-wrap: break-word; }
+  @supports (container-type: inline-size) {
+    .bg-board:not(.bg-board--mini) .bg-grid { container-type: inline-size; }
+    .bg-board:not(.bg-board--mini) .bg-cell { aspect-ratio: auto; min-height: calc((100cqi - 16px) / 5); }
+  }
+}

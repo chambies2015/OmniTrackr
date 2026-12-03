@@ -33,13 +33,16 @@ def owner(db):
 
 
 @pytest.mark.parametrize("key,model,schema,apply,metadata", MEDIA)
-def test_native_import_batch_deduplicates_and_rounds(db_session, key, model, schema, apply, metadata):
+def test_native_import_batch_keeps_repeats_and_rounds(db_session, key, model, schema, apply, metadata):
+    # A backup holds two entries with one identity only when the library did (a rewatch, two copies),
+    # so both come back. Restoring the same backup again updates them instead of adding more.
     user = new_user(db_session)
     first = schema(title="Repeated", rating=7.84, **metadata)
     second = schema(title="Repeated", rating=8.24, **metadata)
-    assert apply(db_session, user.id, [first, second]) == (1, 1, [])
-    item = db_session.query(model).filter_by(user_id=user.id).one()
-    assert item.rating == 8.2
+    assert apply(db_session, user.id, [first, second]) == (2, 0, [])
+    assert apply(db_session, user.id, [first, second]) == (0, 2, [])
+    ratings = sorted(item.rating for item in db_session.query(model).filter_by(user_id=user.id))
+    assert ratings == [7.8, 8.2]
 
 
 @pytest.mark.parametrize("key,model,schema,apply,metadata", MEDIA)

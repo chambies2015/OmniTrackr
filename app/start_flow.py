@@ -4,8 +4,9 @@ Right after a new account's first log-in, the dashboard sends the member here on
 (see COOKIE). The page offers three ways in, all of which already exist elsewhere
 on the site and are only gathered here:
 
-* Quick add: a deck of popular titles in the formats the member picks, answered
-  Seen it, Want to or Skip. Popular means saved by two or more members (from the
+* The poster wall: popular titles in the formats the member picks. A tap on a poster
+  saves it as finished, "Want to" saves it for later, a second tap takes it back
+  (counted as quick add on Site stats). Popular means saved by two or more members (from the
   homepage search index), topped up with a short list of widely known titles per
   format so a thin catalog (manga, podcasts, audiobooks) still has cards.
 * Import: the Import Studio on the dashboard (/?start=import).
@@ -36,8 +37,11 @@ GOAL = STARTER_GOAL
 LAUNCH = datetime(2026, 10, 30)
 COOKIE = "omnitrackr_start"
 COOKIE_MAX_AGE = 2 * 24 * 3600
-DECK_SIZE = 40
+DECK_SIZE = 72
 POPULAR_MIN_MEMBERS = 2
+# A title is typed by hand, so two members can agree on a typo or a test entry. Without a
+# cover (which comes from a catalog lookup) it needs a third member before new members see it.
+POPULAR_WITHOUT_COVER = 3
 
 # Format chips, in the order the page shows them: kind -> (chip label, card label).
 FORMATS = {
@@ -238,6 +242,11 @@ def _card(kind: str, title: str, year, slug: str, *, creator=None, image=None, m
             "year": year, "creator": creator or None, "image": image, "members": members}
 
 
+def _has_cover(entry: dict) -> bool:
+    image = entry.get("image")
+    return isinstance(image, str) and image.startswith(("https://", "http://")) and image != "N/A"
+
+
 def deck(index: list[dict], owned: dict[str, set[str]], kinds: Iterable[str], skip: Iterable[str] = (),
          limit: int = DECK_SIZE) -> list[dict]:
     """Cards for the chosen formats, most saved first, mixed so no format runs long."""
@@ -251,7 +260,8 @@ def deck(index: list[dict], owned: dict[str, set[str]], kinds: Iterable[str], sk
         key = (entry["kind"], entry["base"])
         if entry.get("image") and (key not in art or entry["members"] > art[key]["members"]):
             art[key] = entry
-        if entry["members"] >= POPULAR_MIN_MEMBERS:
+        needed = POPULAR_MIN_MEMBERS if _has_cover(entry) else POPULAR_WITHOUT_COVER
+        if entry["members"] >= needed:
             popular[entry["kind"]].append(entry)
     per_kind: dict[str, list[dict]] = {}
     for kind in kinds:

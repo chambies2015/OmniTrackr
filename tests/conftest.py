@@ -2,17 +2,21 @@
 Pytest configuration and fixtures for OmniTrackr tests.
 """
 import os
+import secrets
 # Application imports create/migrate their configured database before dependency
 # overrides are installed. Keep both startup and fixtures isolated from .env.
 os.environ["PYTHON_DOTENV_DISABLED"] = "1"
 os.environ["DATABASE_URL"] = "sqlite://"
-os.environ["SECRET_KEY"] = "omnitrackr-tests-only-secret-key-32-bytes"
+os.environ["SECRET_KEY"] = secrets.token_urlsafe(32)
 os.environ["ENVIRONMENT"] = "development"
 os.environ["MAIL_USERNAME"] = ""
 os.environ["MAIL_PASSWORD"] = ""
 os.environ["DIGEST_EMAILS"] = "false"
 os.environ["ANNOUNCEMENT_EMAILS"] = "false"
 os.environ["TESTING"] = "true"  # Disable rate limiting in tests
+# Served scripts and stylesheets stay byte for byte as on disk in tests, so assertions on their
+# text keep working. tests/test_minify_assets.py turns minifying on where it checks it.
+os.environ["MINIFY_ASSETS"] = "off"
 os.environ.setdefault("RELEASE_RADAR_CACHE_DIR", "")  # No on-disk Release Radar cache in tests
 
 import pytest
@@ -52,16 +56,35 @@ def offline_release_radar(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def fresh_guide_lists():
+    """The guide library and the corrections notes keep the day's list of guides. A test that opens an
+    edition early (by moving its date) must not leave it listed for the next test in the process."""
+    from app import corrections_log, guide_library
+    yield
+    guide_library._rows_for.cache_clear()
+    corrections_log._guide_names_on.cache_clear()
+
+
+@pytest.fixture(autouse=True)
 def fresh_title_charts():
     """Member charts and the title slug index live per process; each test starts from its own database."""
-    from app import memories, title_charts, title_pages, trending
+    from app import memories, people_to_follow, picked_for_you, title_charts, title_metadata, title_pages, tonight_polls, trending, weekly_preview
+    title_metadata.clear_cooldowns()
     title_charts.clear_cache()
+    tonight_polls.clear_starters_cache()
     trending.clear_cache()
+    picked_for_you.clear_cache()
+    people_to_follow.clear_cache()
     title_pages.SLUG_INDEX.clear()
     memories.clear_push_marks()
+    weekly_preview.clear_cache()
     yield
+    title_metadata.clear_cooldowns()
     title_charts.clear_cache()
+    tonight_polls.clear_starters_cache()
     trending.clear_cache()
+    picked_for_you.clear_cache()
+    people_to_follow.clear_cache()
     title_pages.SLUG_INDEX.clear()
     memories.clear_push_marks()
 
@@ -91,6 +114,34 @@ def client(db_session):
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
+
+
+def tampered(signed: str) -> str:
+    """A signed value with its signature changed for certain.
+
+    Overwriting the last two characters with "xx" left the signature the same about once in a
+    thousand runs: the final base64 character only carries a few bits of it, so the right first
+    character plus any of four last ones decoded to the original bytes (Nov 28 2026 sweep). The
+    first character of the signature carries six full bits, so changing it always changes it.
+    """
+    head, _, signature = signed.rpartition(".")
+    assert head and signature, "expected a dotted signed value"
+    swapped = "A" if signature[0] != "A" else "B"
+    return f"{head}.{swapped}{signature[1:]}"
+
+
+def member_session_cookie(db_session, name="member"):
+    """A session token for a real, verified member.
+
+    Since Nov 28 2026 the homepage checks the cookie with the database, so tests that want the
+    library page need a token for an account that exists (a made-up cookie gets the guest page).
+    """
+    from app import auth
+    user = models.User(username=name, email=f"{name}@example.com", hashed_password=auth.get_password_hash("pw-12345678"),
+                       is_verified=True, is_active=True)
+    db_session.add(user)
+    db_session.commit()
+    return auth.create_user_access_token(user)
 
 
 @pytest.fixture

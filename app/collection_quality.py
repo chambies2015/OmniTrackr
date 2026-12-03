@@ -19,6 +19,11 @@ GENERIC_TITLES = {
     "untitled",
     "untitled collection",
 }
+# A published list is only offered to search engines once its owner has written this much
+# between the introduction and the notes on each title (Nov 29 2026). A short list with a
+# 300-character introduction is mostly titles and page furniture, which reads as a thin
+# page; it still shows in the gallery, on title pages and by link.
+SEARCH_MIN_WRITTEN_WORDS = 150
 
 
 @dataclass(frozen=True)
@@ -33,6 +38,14 @@ class CollectionQuality:
     share_ready: bool
     discover_ready: bool
     checks: dict[str, bool]
+    written_words: int = 0
+    search_ready: bool = False
+
+
+def written_word_count(description: str | None, curator_notes: Iterable[str | None] = ()) -> int:
+    """Words the owner wrote: the introduction plus every note."""
+    parts = [str(description or "")] + [str(note or "") for note in curator_notes]
+    return sum(len(WORD_PATTERN.findall(part)) for part in parts)
 
 
 def evaluate_public_collection(
@@ -43,6 +56,7 @@ def evaluate_public_collection(
     min_description_chars: int = 300,
     min_items: int = 3,
     max_items: int = 50,
+    min_written_words: int = SEARCH_MIN_WRITTEN_WORDS,
 ) -> CollectionQuality:
     """Evaluate a collection without changing the owner's saved content."""
     title = str(name or "").strip()
@@ -67,6 +81,14 @@ def evaluate_public_collection(
         "safe_to_share": safe,
     }
     share_ready = all((checks["description_length"], checks["minimum_items"], checks["within_item_limit"]))
+    discover_ready = share_ready and all((
+        checks["meaningful_title"],
+        checks["enough_words"],
+        checks["structured_thought"],
+        checks["varied_language"],
+        checks["safe_to_share"],
+    ))
+    written = written_word_count(introduction, notes)
     return CollectionQuality(
         character_count=len(introduction),
         word_count=len(words),
@@ -74,12 +96,8 @@ def evaluate_public_collection(
         item_count=item_count,
         safe=safe,
         share_ready=share_ready,
-        discover_ready=share_ready and all((
-            checks["meaningful_title"],
-            checks["enough_words"],
-            checks["structured_thought"],
-            checks["varied_language"],
-            checks["safe_to_share"],
-        )),
+        discover_ready=discover_ready,
         checks=checks,
+        written_words=written,
+        search_ready=discover_ready and written >= min_written_words,
     )

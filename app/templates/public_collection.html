@@ -6,11 +6,11 @@
   <meta name="description" content="{{DESCRIPTION}}">
   <meta name="robots" content="{{ROBOTS}}">
   <meta name="author" content="{{AUTHOR}}">
-  <title>{{TITLE}} | OmniTrackr Collection</title>
+  <title>{{TITLE}} | {{PAGE_SUFFIX}}</title>
   <link rel="canonical" href="https://omnitrackr.xyz{{PATH}}">
   <link rel="icon" type="image/x-icon" href="/omnitrackr_favicon.ico">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="{{TITLE}} | OmniTrackr Collection">
+  <meta property="og:title" content="{{TITLE}}">
   <meta property="og:description" content="{{DESCRIPTION}}">
   <meta property="og:url" content="https://omnitrackr.xyz{{PATH}}">
   <meta property="og:site_name" content="OmniTrackr">
@@ -18,30 +18,29 @@
   <script type="application/ld+json">{{STRUCTURED_DATA}}</script>
   <link rel="preload" href="/static/fonts/poppins-700-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/static/fonts/poppins-800-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/static/fonts.css?v=20261009-fonts-1">
-  <link rel="stylesheet" href="/static/collections-public.css?v=20261019-lists-1">
+  <link rel="stylesheet" href="/static/fonts.css?v=20261122-cwv-1">
+  <link rel="stylesheet" href="/static/collections-public.css?v=20261129-lists-sweep-1">
 </head>
 <body class="site collections-page">
   <!--SITE_NAV:collections-->
   <main class="share-wrap site-wrap">
     <div class="share-card">
       <a class="back-link" href="/collections/explore">← All collections</a>
-      <header>
-        <div><p class="share-eyebrow">Shared collection · {{COUNT}} titles</p>
+      <header class="{{HERO_CLASS}}">
+        <div class="share-hero__copy"><p class="share-eyebrow">{{KIND}} · {{COUNT}} titles</p>
           <h1>{{TITLE}}</h1>
           <p class="share-byline">Curated by {{CURATOR}} · Updated <time datetime="{{UPDATED_ISO}}">{{UPDATED}}</time></p>
-          <p class="share-intro">{{INTRO}}</p>
-          <div class="share-metrics"><span>{{VIEWS}} readers</span><span id="collectionHelpfulCount">{{HELPFUL}} found this helpful</span><button type="button" class="site-btn site-btn--ghost site-btn--sm share-button" data-share data-share-title="{{TITLE}} · an OmniTrackr collection">Share</button></div>
+          <p class="share-formats">{{FORMATS}}</p>
+          <p class="{{INTRO_CLASS}}">{{INTRO}}</p>
+          <div class="share-metrics">{{METRICS}}<button type="button" class="site-btn site-btn--ghost site-btn--sm share-button" data-share data-share-title="{{TITLE}} · on OmniTrackr">Share</button></div>
         </div>
         {{COVER}}
       </header>
       <section aria-labelledby="collection-items-title">
         <p class="share-note" id="collection-items-title">This is a member-curated list. It shows only the titles picked for this collection. The curator's ratings, progress, reviews, and profile details are not shared.</p>
-        <ol class="collection-list">{{ITEMS}}</ol>
-        <div class="collection-actions" data-collection-id="{{COLLECTION_ID}}">
-          <button type="button" data-collection-action="helpful">Helpful</button>
-          <a rel="nofollow" href="/collections/public/{{COLLECTION_ID}}/save">Save a private copy</a>
-          <button type="button" data-collection-action="show-report">Report</button>
+        <ol class="{{LIST_CLASS}}" data-entry-path="{{ENTRY_PATH}}" data-signed-in="{{SIGNED_IN}}">{{ITEMS}}</ol>
+        <div class="collection-actions" data-collection-id="{{COLLECTION_ID}}" data-report-path="{{REPORT_PATH}}" data-helpful-path="{{HELPFUL_PATH}}">
+          {{ACTIONS}}
           <p class="collection-actions__status" id="collectionActionStatus" role="status" aria-live="polite"></p>
         </div>
         <form class="collection-report" id="collectionReportForm" hidden>
@@ -50,12 +49,22 @@
           <button type="submit">Send report</button>
         </form>
       </section>
+      <section class="share-make" aria-labelledby="share-make-title">
+        <div>
+          <h2 id="share-make-title">Make a collection of your own</h2>
+          <p>Collections are built from your own library. Pick three or more titles, put them in order if it matters, and write a line on why each one is there. Then send the link to a friend, or publish it so it can show up in the gallery and on each title's page.</p>
+        </div>
+        <div class="share-make__actions">
+          <a class="site-btn site-btn--primary site-btn--md" href="/?collections=new" data-member-only hidden>Start a collection</a>
+          <a class="site-btn site-btn--primary site-btn--md" href="/#signup" data-entry-signup data-guest-only>Make a free library</a>
+          <a class="site-btn site-btn--ghost site-btn--md" href="/collections/explore">Browse more collections</a>
+        </div>
+      </section>
       {{RELATED}}
-      <footer class="share-footer">Liked this collection? <a href="/#signup">Create a private library</a> and make a collection of your own.</footer>
     </div>
   </main>
   <!--SITE_FOOTER-->
-  <script src="/static/public-collections.js?v=20260922-collection-save" defer></script>
+  <script src="/static/public-collections.js?v=20261106-lists-2" defer></script>
   <script src="/static/share.js?v=20261004-share-1" defer></script>
 </body>
 </html>

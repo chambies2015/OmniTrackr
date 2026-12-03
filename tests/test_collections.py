@@ -17,6 +17,20 @@ PUBLIC_INTRO = (
 )
 
 
+# Since Nov 29 2026 a list reaches search engines only once its owner has written about 150 words
+# between the introduction and the notes; PUBLIC_INTRO alone is 74.
+NOTE = ("I come back to this one when a week has been loud. It asks for patience in the first hour and pays it "
+        "back with an ending I still think about on long walks.")
+
+
+def _add_notes(authenticated_client, collection_id):
+    collection = next(c for c in authenticated_client.get("/collections/").json() if c["id"] == collection_id)
+    for item in collection["items"]:
+        assert authenticated_client.patch(
+            f"/collections/{collection_id}/items/{item['id']}", json={"curator_note": NOTE}
+        ).status_code == 200
+
+
 def _publish_three_item_collection(authenticated_client, test_movie_data, test_anime_data, test_book_data):
     collection = authenticated_client.post(
         "/collections/", json={"name": "Small things that stayed with me", "description": PUBLIC_INTRO}
@@ -31,6 +45,7 @@ def _publish_three_item_collection(authenticated_client, test_movie_data, test_a
         item_responses.append(authenticated_client.post(
             f"/collections/{collection['id']}/items", json={"category": category, "item_id": record["id"]}
         ).json())
+    _add_notes(authenticated_client, collection["id"])
     published = authenticated_client.patch(
         f"/collections/{collection['id']}", json={"is_public": True}
     )
@@ -200,8 +215,18 @@ class TestCollections:
         assert test_movie_data["review"] not in public_page.text
         assert published.json()["moderation_status"] == "approved"
         assert published.json()["readiness"]["discover_ready"] is True
+        # In the gallery, but the introduction alone is too little writing for search engines.
+        assert published.json()["readiness"]["search_ready"] is False
+        assert published.json()["readiness"]["written_words"] < published.json()["readiness"]["search_min_words"] == 150
+        assert public_page.headers["x-robots-tag"] == "noindex, follow"
+        assert public_url not in authenticated_client.get("/sitemap.xml").text
+        assert collection["name"] in authenticated_client.get("/collections/explore").text
+
+        _add_notes(authenticated_client, collection_id)
+        assert authenticated_client.get("/collections/").json()[0]["readiness"]["search_ready"] is True
+        public_page = authenticated_client.get(public_url)
         assert public_page.headers["x-robots-tag"] == "index, follow"
-        assert '<meta name="robots" content="index, follow">' in public_page.text
+        assert '<meta name="robots" content="index, follow, max-image-preview:large">' in public_page.text
         assert public_url in authenticated_client.get("/sitemap.xml").text
 
         unpublished = authenticated_client.patch(f"/collections/{collection_id}", json={"is_public": False})

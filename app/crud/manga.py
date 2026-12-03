@@ -5,7 +5,7 @@ from typing import List, Optional
 from sqlalchemy.orm import Session
 from sqlalchemy import asc, desc
 
-from .. import models, schemas
+from .. import models, schemas, text_limits
 
 
 def get_manga(
@@ -16,6 +16,7 @@ def get_manga(
     order: Optional[str] = None,
 ) -> List[models.Manga]:
     query = db.query(models.Manga).filter(models.Manga.user_id == user_id)
+    search = (search or "").strip()
     if search:
         like_pattern = f"%{search}%"
         query = query.filter(
@@ -56,6 +57,8 @@ def update_manga(db: Session, user_id: int, manga_id: int, manga_update: schemas
     if db_manga is None:
         return None
     update_dict = manga_update.model_dump(exclude_unset=True)
+    # Text saved before the limits stays editable; it just can't grow past them.
+    text_limits.check_update(db_manga, update_dict)
 
     allowed_fields = {'title', 'author', 'year', 'genre', 'volumes', 'chapters', 'rating', 'read', 'review', 'review_public', 'cover_art_url'}
     for field, value in update_dict.items():

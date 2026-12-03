@@ -208,6 +208,7 @@ window.closeAccountModal = function () {
   document.getElementById('changeEmailForm').reset();
   document.getElementById('changePasswordForm').reset();
   document.getElementById('deactivateAccountForm').reset();
+  document.getElementById('signOutOthersForm')?.reset();
   // Put typed passwords back behind dots and empty the strength meter.
   modal.querySelectorAll('[data-password-toggle]').forEach(toggle => {
     const field = document.getElementById(toggle.dataset.passwordToggle);
@@ -255,7 +256,7 @@ window.loadAccountInfo = async function () {
 // Accounts made with Google have no password until the member chooses one, so the
 // "Current password" boxes are hidden and Change Password becomes Set a Password.
 function applyPasswordState(hasPassword) {
-  ['usernamePassword', 'emailPassword', 'currentPassword'].forEach(id => {
+  ['usernamePassword', 'emailPassword', 'currentPassword', 'signOutOthersPassword'].forEach(id => {
     const input = document.getElementById(id);
     if (!input) return;
     input.required = hasPassword;
@@ -276,6 +277,30 @@ function applyPasswordState(hasPassword) {
     note.id = 'googlePasswordNote';
     note.className = 'account-note';
     note.textContent = 'You signed up with Google, so this account has no password yet. Choose one to also log in with your email or username.';
+    form.prepend(note);
+  }
+  if (note) note.hidden = hasPassword;
+  applyDeactivatePasswordState(hasPassword);
+}
+
+// Deactivating asks for the password, and reactivating later needs one, so an account
+// made with Google is told to set one first instead of facing a password box it can't
+// fill (the server refuses without one; Nov 30 2026 sweep).
+function applyDeactivatePasswordState(hasPassword) {
+  const form = document.getElementById('deactivateAccountForm');
+  const input = document.getElementById('deactivatePassword');
+  if (!form || !input) return;
+  const field = input.closest('.account-field') || input.parentElement;
+  if (field) field.hidden = !hasPassword;
+  input.required = hasPassword;
+  const button = form.querySelector('button[type="submit"]');
+  if (button) button.disabled = !hasPassword;
+  let note = document.getElementById('deactivateGoogleNote');
+  if (!hasPassword && !note) {
+    note = document.createElement('p');
+    note.id = 'deactivateGoogleNote';
+    note.className = 'account-note';
+    note.textContent = 'You signed up with Google, so set a password under Sign-in first. You will need it to reactivate your account later.';
     form.prepend(note);
   }
   if (note) note.hidden = hasPassword;
@@ -408,6 +433,46 @@ window.changePassword = async function (event) {
   }
 }
 
+// "Sign out everywhere else": every other browser, phone and installed app has to log
+// in again. The server gives this browser a fresh session in the same answer.
+window.signOutOthers = async function (event) {
+  event.preventDefault();
+  const form = document.getElementById('signOutOthersForm');
+  const password = document.getElementById('signOutOthersPassword').value;
+  const errorEl = document.getElementById('signOutOthersError');
+  const successEl = document.getElementById('signOutOthersSuccess');
+  const button = form.querySelector('button[type="submit"]');
+
+  errorEl.textContent = '';
+  errorEl.style.display = 'none';
+  successEl.textContent = '';
+  successEl.style.display = 'none';
+  button.disabled = true;
+
+  try {
+    const response = await authenticatedFetch(`${API_BASE}/account/sessions/sign-out-others`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: password })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (response.ok) {
+      successEl.textContent = data.message || 'Every other browser and device is signed out.';
+      successEl.style.display = 'block';
+      form.reset();
+    } else {
+      errorEl.textContent = typeof data.detail === 'string' ? data.detail : 'That didn\'t work. Try again.';
+      errorEl.style.display = 'block';
+    }
+  } catch (error) {
+    if (error && error.message === 'Session expired. Please login again.') return;
+    errorEl.textContent = 'That didn\'t work. Check your connection and try again.';
+    errorEl.style.display = 'block';
+  } finally {
+    button.disabled = false;
+  }
+}
+
 window.deactivateAccount = async function (event) {
   event.preventDefault();
   const password = document.getElementById('deactivatePassword').value;
@@ -416,7 +481,7 @@ window.deactivateAccount = async function (event) {
   errorEl.textContent = '';
   errorEl.style.display = 'none';
 
-  if (!confirm('Are you sure you want to deactivate your account? You can reactivate within 90 days, but after that your account will be permanently deleted.')) {
+  if (!confirm('Deactivate your account? Log in within 90 days to bring it back. After that you can\'t reactivate it yourself.')) {
     return;
   }
 
@@ -431,7 +496,9 @@ window.deactivateAccount = async function (event) {
       const data = await response.json();
       // Signing out leaves the dashboard, so this one stays a blocking browser alert.
       alert(data.message || 'Account deactivated successfully. You will be logged out.');
-      logout();
+      // The server already ended the session, so don't ask "Are you sure you want to log out?"
+      // (answering Cancel used to leave the library on screen).
+      logout({ ask: false });
     } else {
       const error = await response.json();
       errorEl.textContent = error.detail || 'Failed to deactivate account';
@@ -692,7 +759,11 @@ function updateTabVisibilityUI(tabVisibility) {
   if (audiobooksTab) {
     audiobooksTab.style.display = tabVisibility.audiobooks_visible === false ? 'none' : '';
   }
-  
+  // The footer's library links follow the tab row.
+  document.querySelectorAll('.app-footer__lib[data-switch-tab]').forEach(link => {
+    link.hidden = getTabButton(link.dataset.switchTab)?.style.display === 'none';
+  });
+
   // If current tab is hidden, switch to first visible tab
   const currentTabElement = document.querySelector('.tab.active');
   if (currentTabElement && currentTabElement.style.display === 'none') {
@@ -897,6 +968,9 @@ async function saveEmailPreference(change) {
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.detail || 'Could not save that. Please try again.');
     showEmailPreferences(data);
+    if ('enabled' in change) {
+      try { document.dispatchEvent(new CustomEvent('omni:weekly-email', { detail: { enabled: Boolean(data.enabled), from: 'account' } })); } catch (error) { /* old browsers */ }
+    }
     if (status && 'enabled' in change) {
       status.textContent = data.enabled ? 'Weekly email on. Every one has a one-click unsubscribe.' : 'Weekly email off.';
     } else if (status) {
@@ -909,6 +983,12 @@ async function saveEmailPreference(change) {
     toggles.forEach(toggle => { if (toggle) toggle.disabled = toggle.dataset.unavailable === 'true'; });
   }
 }
+
+// Turned on from another place on the page (the weekly email preview, the home card): show it here too.
+document.addEventListener('omni:weekly-email', event => {
+  if (!event.detail || event.detail.from === 'account') return;
+  loadEmailPreferences();
+});
 
 document.addEventListener('change', event => {
   if (event.target.id === 'weeklyEmailToggle') saveEmailPreference({ enabled: event.target.checked });
@@ -959,7 +1039,12 @@ async function loadFriendsList() {
       const friendsList = document.getElementById('friendsList');
 
       if (friends.length === 0) {
-        friendsList.innerHTML = '<p class="no-friends">No friends yet</p>';
+        // Empty friends panel: the taste test is the easiest way to bring someone in.
+        friendsList.innerHTML = '<div class="friends-empty" data-invite-box>'
+          + '<p class="no-friends">No friends yet</p>'
+          + '<p class="friends-empty__lead">Send someone a taste test: they rate a few things you\'ve rated and see how close your taste is. If they join, you\'re friends.</p>'
+          + '<button type="button" class="action-btn" data-action="share-friend-invite" data-invite-test="on">Send a taste test</button>'
+          + '<p class="friends-empty__status" data-invite-status role="status" aria-live="polite"></p></div>';
         return;
       }
 
@@ -983,18 +1068,42 @@ window.openFriendRequestModal = function () {
   document.getElementById('friendRequestModal').style.display = 'flex';
 }
 
-// "Friend not on OmniTrackr yet?": share the member's reusable /join link.
+// "Friend not on OmniTrackr yet?": share the member's reusable /join link, as a taste test
+// (data-invite-test="on") or a plain invite ("off"). Buttons without it leave the link as it is.
+function inviteTestChoice(button) {
+  const choice = button && button.dataset ? button.dataset.inviteTest : '';
+  return choice === 'on' ? true : choice === 'off' ? false : undefined;
+}
+
+function inviteShareMessage(data, shared) {
+  if (data.taste_test) {
+    return shared ? 'Taste test sent. You\'ll get a notification when they join.'
+      : 'Taste test link copied. Paste it in a message to your friend.';
+  }
+  const extra = data.taste_test_ready === false && data.rated_needed
+    ? ` Rate ${data.rated_needed} more ${data.rated_needed === 1 ? 'title' : 'titles'} and your link can open on a taste test.` : '';
+  return (shared ? 'Invite sent. You will get a notification when they join.' : 'Invite link copied. Paste it in a message to your friend.') + extra;
+}
+
 async function shareFriendInvite(button) {
-  const status = document.getElementById('friendInviteStatus');
+  const box = button && button.closest ? button.closest('[data-invite-box]') : null;
+  const status = (box && box.querySelector('[data-invite-status]')) || document.getElementById('friendInviteStatus');
   if (button) button.disabled = true;
   try {
-    const response = await authenticatedFetch(`${API_BASE}/api/friends/invite-link`, { method: 'POST' });
+    const choice = inviteTestChoice(button);
+    const init = { method: 'POST' };
+    if (choice !== undefined) {
+      init.headers = { 'Content-Type': 'application/json' };
+      init.body = JSON.stringify({ taste_test: choice });
+    }
+    const response = await authenticatedFetch(`${API_BASE}/api/friends/invite-link`, init);
     const data = await response.json().catch(() => ({}));
     if (!response.ok || typeof data.url !== 'string') throw new Error(data.detail || 'Could not create your invite link. Please try again.');
+    const title = data.taste_test ? 'How close is our taste?' : 'Join me on OmniTrackr';
     if (navigator.share) {
       try {
-        await navigator.share({ title: 'Join me on OmniTrackr', text: data.text, url: data.url });
-        if (status) status.textContent = 'Invite sent. You will get a notification when they join.';
+        await navigator.share({ title, text: data.text, url: data.url });
+        if (status) status.textContent = inviteShareMessage(data, true);
         return;
       } catch (error) {
         if (error && error.name === 'AbortError') return;
@@ -1002,7 +1111,7 @@ async function shareFriendInvite(button) {
     }
     try {
       await navigator.clipboard.writeText(`${data.text} ${data.url}`);
-      if (status) status.textContent = 'Invite link copied. Paste it in a message to your friend.';
+      if (status) status.textContent = inviteShareMessage(data, false);
     } catch (error) {
       if (status) status.textContent = `Copy this link and send it to your friend: ${data.url}`;
     }

@@ -5,6 +5,7 @@ import pytest
 
 from app import auth, models, two_factor
 
+from tests.conftest import tampered
 from .test_google_signin import _sign_in, google  # noqa: F401  (fixture)
 
 
@@ -140,7 +141,7 @@ def test_tampered_challenge_is_refused(authenticated_client):
     _log_in(authenticated_client)
     value = authenticated_client.cookies.get(two_factor.CHALLENGE_COOKIE)
     authenticated_client.cookies.clear()
-    authenticated_client.cookies.set(two_factor.CHALLENGE_COOKIE, value[:-2] + "xx", path="/auth")
+    authenticated_client.cookies.set(two_factor.CHALLENGE_COOKIE, tampered(value), path="/auth")
     response = authenticated_client.post("/auth/login/two-factor", json={"code": _code(secret, 1)})
     assert response.status_code == 401
 
@@ -236,7 +237,7 @@ def test_google_sign_in_asks_for_the_code_too(client, google, db_session, test_u
     client.headers = {}
     client.cookies.clear()
 
-    response = _sign_in(client, google, email="test@example.com", sub="2002")
+    response = _sign_in(client, google, email="test@example.com", hd="example.com", sub="2002")
     assert response.status_code == 303
     assert response.headers["location"] == "/?two_factor=1#landing-auth"
     assert auth.AUTH_COOKIE_NAME not in response.cookies

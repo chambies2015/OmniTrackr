@@ -21,7 +21,10 @@
     var slot = dialog && dialog.querySelector('[data-auth-dialog-slot]');
     var card = document.querySelector('.lp-auth__card');
     if (!dialog || !slot || !card) return false;
-    if (dialog.open) return true;
+    if (dialog.open) {
+      focusAuthCard(card);
+      return true;
+    }
     if (!authHome) authHome = {parent: card.parentNode, next: card.nextSibling};
     slot.appendChild(card);
     try {
@@ -31,7 +34,27 @@
       return false;
     }
     document.body.style.overflow = 'hidden';
+    focusAuthCard(card);
     return true;
+  }
+
+  // Where the cursor starts when the pop-up opens or changes form. With a mouse and
+  // keyboard: the first box, ready to type. On a touch screen: the title, so the
+  // keyboard doesn't cover the Google button before anyone has chosen how to sign up.
+  function focusAuthCard(card) {
+    if (typeof card.querySelectorAll !== 'function') return;
+    var finePointer = typeof window.matchMedia === 'function' && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    var target = null;
+    if (finePointer) {
+      var boxes = card.querySelectorAll('input:not([type="checkbox"])');
+      for (var i = 0; i < boxes.length && !target; i += 1) {
+        if (boxes[i].offsetParent !== null && !boxes[i].value) target = boxes[i];
+      }
+    }
+    if (!target) target = card.querySelector('#authTitle');
+    if (target && typeof target.focus === 'function') {
+      try { target.focus({preventScroll: true}); } catch (error) { target.focus(); }
+    }
   }
 
   function returnAuthCard() {
@@ -95,6 +118,7 @@
       if (actionName === 'show-register-form' || actionName === 'show-login-form') {
         event.preventDefault();
         if (action.hasAttribute && action.hasAttribute('data-hero-signup')) report('hero_signup_clicked');
+        if (action.hasAttribute && action.hasAttribute('data-home-cta')) report('home_cta_clicked');
         showForm(actionName);
         return;
       }
@@ -111,6 +135,26 @@
     }
 
     if (event.target.closest('a[data-hero-signup]')) report('hero_signup_clicked');
+    if (event.target.closest('a[data-home-cta]')) report('home_cta_clicked');
+    if (event.target.closest('[data-home-tool]')) report('home_tool_opened');
+    if (event.target.closest('.lp-quick__pick')) report('home_hero_pick');
+
+    // "Sign up and import": remember the import intent the way /?start=import does,
+    // then open the sign-up pop-up here instead of reloading the page.
+    var importLink = event.target.closest('a[data-home-import]');
+    if (importLink) {
+      report('home_import_clicked');
+      try {
+        sessionStorage.setItem('omnitrackr_demo_start', JSON.stringify({source: 'import', created_at: Date.now()}));
+      } catch (error) {
+        return; // No storage: follow the link, which sets the intent on load.
+      }
+      if (typeof window.showRegisterForm === 'function') {
+        event.preventDefault();
+        window.showRegisterForm();
+      }
+      return;
+    }
 
     // Show/Hide password buttons are handled by auth.js, which every sign-in form loads.
     if (event.target.closest('[data-password-toggle]')) return;
@@ -135,4 +179,198 @@
   document.addEventListener('keydown', function (event) {
     if (event.key === 'Escape') closePreview();
   });
+  // Look inside: tabs over real screens. Arrow keys move between tabs (WAI-ARIA tabs pattern).
+  var canQuery = typeof document.querySelector === 'function';
+  var tour = canQuery ? document.querySelector('[data-tour]') : null;
+  if (tour) {
+    var tabs = Array.prototype.slice.call(tour.querySelectorAll('[data-tour-tab]'));
+    var tourReported = false;
+    function selectTab(tab, focus) {
+      tabs.forEach(function (other) {
+        var selected = other === tab;
+        other.setAttribute('aria-selected', String(selected));
+        other.tabIndex = selected ? 0 : -1;
+        var panel = document.getElementById(other.getAttribute('aria-controls'));
+        if (!panel) return;
+        panel.hidden = !selected;
+        if (selected) {
+          panel.classList.remove('is-entering');
+          void panel.offsetWidth; // restart the fade
+          panel.classList.add('is-entering');
+        }
+      });
+      if (focus) tab.focus();
+      if (typeof tab.scrollIntoView === 'function' && tab.parentNode.scrollWidth > tab.parentNode.clientWidth) {
+        tab.scrollIntoView({block: 'nearest', inline: 'center'});
+      }
+      if (!tourReported) {
+        tourReported = true;
+        report('home_tour_opened');
+      }
+    }
+    tabs.forEach(function (tab, index) {
+      tab.addEventListener('click', function () { selectTab(tab, false); });
+      tab.addEventListener('keydown', function (event) {
+        var next = null;
+        if (event.key === 'ArrowRight') next = tabs[(index + 1) % tabs.length];
+        if (event.key === 'ArrowLeft') next = tabs[(index - 1 + tabs.length) % tabs.length];
+        if (event.key === 'Home') next = tabs[0];
+        if (event.key === 'End') next = tabs[tabs.length - 1];
+        if (next) {
+          event.preventDefault();
+          selectTab(next, true);
+        }
+      });
+    });
+  }
+
+  // Binge calculator demo: series + hours a day -> days and a finish date, worked out here.
+  var binge = canQuery ? document.querySelector('[data-binge-demo]') : null;
+  if (binge) {
+    var select = binge.querySelector('select');
+    var paces = Array.prototype.slice.call(binge.querySelectorAll('[data-hours]'));
+    var bingeReported = false;
+    function hoursText(minutes) {
+      var whole = Math.round(minutes);
+      var hours = Math.floor(whole / 60);
+      var mins = whole % 60;
+      return hours.toLocaleString('en-US') + ' hours' + (mins && hours < 100 ? ' ' + mins + ' min' : '');
+    }
+    function updateBinge(fromVisitor) {
+      var option = select && select.options[select.selectedIndex];
+      if (!option) return;
+      var pace = paces.filter(function (b) { return b.getAttribute('aria-pressed') === 'true'; })[0];
+      var hoursPerDay = pace ? Number(pace.getAttribute('data-hours')) : 2;
+      var minutes = Number(option.getAttribute('data-minutes'));
+      var episodes = Number(option.getAttribute('data-episodes'));
+      var days = Math.ceil(minutes / (hoursPerDay * 60));
+      var finish = new Date();
+      finish.setDate(finish.getDate() + days - 1);
+      binge.querySelector('[data-binge-days]').textContent = days.toLocaleString('en-US');
+      binge.querySelector('[data-binge-days-word]').textContent = days === 1 ? 'day' : 'days';
+      binge.querySelector('[data-binge-detail]').textContent = episodes.toLocaleString('en-US') + ' episodes, about ' + hoursText(minutes) + ' in all.';
+      var finishLine = binge.querySelector('[data-binge-finish]');
+      finishLine.textContent = '';
+      finishLine.appendChild(document.createTextNode('Start today and you finish on '));
+      var when = document.createElement('strong');
+      when.textContent = finish.toLocaleDateString('en-US', days > 300 ? {month: 'long', day: 'numeric', year: 'numeric'} : {weekday: 'long', month: 'long', day: 'numeric'});
+      finishLine.appendChild(when);
+      finishLine.appendChild(document.createTextNode('.'));
+      finishLine.hidden = false;
+      var link = binge.querySelector('[data-binge-link]');
+      // Only a guide slug goes into the link (the options are written by the server).
+      if (link && /^[a-z0-9-]{1,80}$/.test(option.value)) link.setAttribute('href', '/binge-calculator/' + encodeURIComponent(option.value));
+      if (fromVisitor && !bingeReported) {
+        bingeReported = true;
+        report('home_binge_demo_used');
+      }
+    }
+    if (select) select.addEventListener('change', function () { updateBinge(true); });
+    paces.forEach(function (button) {
+      button.addEventListener('click', function () {
+        paces.forEach(function (other) { other.setAttribute('aria-pressed', String(other === button)); });
+        updateBinge(true);
+      });
+    });
+    updateBinge(false);
+  }
+  // Phones (Nov 28 2026): long runs of cards scroll sideways instead of stacking
+  // (public-landing.css, max-width 640px). A thin bar under each run shows how far
+  // along you are. While a run scrolls it also takes keyboard focus, so arrow keys
+  // reach cards that have no link of their own.
+  var RAILS = '.lp-tour, .lp-tools__grid, .lp-reads__grid, .lp-voices__list, .lp-import__list';
+  var railMedia = typeof window.matchMedia === 'function' ? window.matchMedia('(max-width: 640px)') : null;
+  if (railMedia && typeof document.querySelectorAll === 'function' && typeof document.createElement === 'function') {
+    var rails = Array.prototype.slice.call(document.querySelectorAll(RAILS)).map(function (list) {
+      var bar = document.createElement('div');
+      bar.className = 'lp-railbar';
+      bar.setAttribute('aria-hidden', 'true');
+      bar.hidden = true;
+      var thumb = document.createElement('i');
+      bar.appendChild(thumb);
+      list.insertAdjacentElement('afterend', bar);
+      return {list: list, bar: bar, thumb: thumb, focusable: false};
+    });
+    var drawRail = function (rail) {
+      var list = rail.list;
+      var scrolls = railMedia.matches && list.scrollWidth > list.clientWidth + 4;
+      rail.bar.hidden = !scrolls;
+      if (scrolls !== rail.focusable) {
+        rail.focusable = scrolls;
+        if (scrolls) {
+          list.setAttribute('tabindex', '0');
+          var section = list.closest('section');
+          var heading = section && section.querySelector('h2');
+          if (heading && !list.hasAttribute('aria-label')) {
+            if (list.tagName !== 'UL' && list.tagName !== 'OL') list.setAttribute('role', 'group');
+            list.setAttribute('aria-label', heading.textContent.replace(/\s+/g, ' ').trim());
+            list.setAttribute('data-rail-label', '');
+          }
+        } else {
+          list.removeAttribute('tabindex');
+          if (list.hasAttribute('data-rail-label')) {
+            list.removeAttribute('aria-label');
+            list.removeAttribute('data-rail-label');
+            if (list.getAttribute('role') === 'group') list.removeAttribute('role');
+          }
+        }
+      }
+      if (!scrolls) return;
+      var shown = list.clientWidth / list.scrollWidth;
+      var along = list.scrollLeft / Math.max(1, list.scrollWidth - list.clientWidth);
+      rail.thumb.style.width = (shown * 100).toFixed(2) + '%';
+      rail.thumb.style.left = (along * (1 - shown) * 100).toFixed(2) + '%';
+    };
+    var railFrame = 0;
+    var drawRails = function () {
+      railFrame = 0;
+      rails.forEach(drawRail);
+    };
+    var queueRails = function () {
+      if (railFrame) return;
+      railFrame = typeof window.requestAnimationFrame === 'function' ? window.requestAnimationFrame(drawRails) : (drawRails(), 0);
+    };
+    rails.forEach(function (rail) {
+      rail.list.addEventListener('scroll', function () { drawRail(rail); }, {passive: true});
+    });
+    window.addEventListener('resize', queueRails);
+    if (typeof railMedia.addEventListener === 'function') railMedia.addEventListener('change', queueRails);
+    // Sections further down skip layout until they come near (content-visibility), so
+    // each run is measured when it scrolls into view rather than all of them at load.
+    if (typeof window.IntersectionObserver === 'function') {
+      var railWatch = new window.IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          rails.forEach(function (rail) { if (rail.list === entry.target) drawRail(rail); });
+        });
+      }, {rootMargin: '200px 0px'});
+      rails.forEach(function (rail) { railWatch.observe(rail.list); });
+    } else {
+      queueRails();
+    }
+  }
+
+  // The hero's poster wall loads lazily (guest_picks._stage_poster), so a phone first
+  // fetches the three or four covers it shows. Once the page has loaded, the other covers
+  // in the wall the screen uses are asked for too, so a cover drifting in later is already
+  // there instead of arriving as an empty tile. With reduced motion nothing drifts, so the
+  // covers out of view are never needed.
+  function warmStage() {
+    var stage = document.querySelector('.lp-stage');
+    if (!stage) return;
+    var still = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (still) return;
+    Array.prototype.forEach.call(stage.querySelectorAll('img[loading="lazy"]'), function (img) {
+      // Copies in a hidden wall (the columns on a phone, the rows on a computer) have no box.
+      if (img.getClientRects().length) img.loading = 'eager';
+    });
+  }
+  if (typeof window.addEventListener === 'function' && typeof document.querySelector === 'function') {
+    var afterLoad = function () {
+      if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(warmStage, {timeout: 2000});
+      else window.setTimeout(warmStage, 200);
+    };
+    if (document.readyState === 'complete') afterLoad();
+    else window.addEventListener('load', afterLoad);
+  }
 })();

@@ -17,13 +17,22 @@ load_dotenv()
 
 ENVIRONMENT = os.getenv("ENVIRONMENT", "development").lower()
 
-SECRET_KEY = os.getenv("SECRET_KEY")
-if not SECRET_KEY:
-    if ENVIRONMENT == "production":
-        raise ValueError("SECRET_KEY must be set in production environment")
-    SECRET_KEY = "dev-secret-key-change-in-production"
-    import warnings
-    warnings.warn("Using default SECRET_KEY - not for production!")
+
+def _signing_key() -> str:
+    key = os.getenv("SECRET_KEY", "")
+    published_keys = {
+        "dev-secret-key-change-in-production",
+        "your-super-secret-key-change-this-in-production-use-openssl-rand-hex-32",
+        "replace-with-a-local-development-secret",
+        "omnitrackr-tests-only-secret-key-32-bytes",
+        "omnitrackr-isolated-test-key-not-for-deployment",
+    }
+    if len(key.strip().encode("utf-8")) < 32 or key.strip() in published_keys:
+        raise ValueError("Set SECRET_KEY to a private, persistent key of at least 32 bytes.")
+    return key
+
+
+SECRET_KEY = _signing_key()
 
 ALGORITHM = "HS256"
 # Members stay signed in for 30 days; a password change or reset ends every other session.
@@ -161,6 +170,85 @@ def set_auth_cookie(response, access_token: str) -> None:
         samesite="lax",
         path="/",
     )
+
+
+def clear_auth_cookie(response) -> None:
+    """End the session on this browser (same flags as set_auth_cookie, or browsers keep it)."""
+    response.delete_cookie(
+        key=AUTH_COOKIE_NAME,
+        path="/",
+        samesite="lax",
+        secure=ENVIRONMENT == "production",
+        httponly=True,
+    )
+
+
+def cleared_auth_cookie_header() -> str:
+    """The Set-Cookie value that removes the session cookie, for error responses."""
+    from starlette.responses import Response
+    response = Response()
+    clear_auth_cookie(response)
+    return response.headers["set-cookie"]
+
+
+def session_cutoff(user) -> Optional[int]:
+    """Sessions issued before this Unix time no longer open the account (None: no cut-off)."""
+    valid_from = getattr(user, "sessions_valid_from", None)
+    if valid_from is None:
+        return None
+    if valid_from.tzinfo is None:
+        valid_from = valid_from.replace(tzinfo=timezone.utc)
+    return int(valid_from.timestamp())
+
+
+def session_still_valid(payload: dict, user) -> bool:
+    """False once the password changed or the member signed out everywhere since this token was issued."""
+    fingerprint = payload.get("pv")
+    if fingerprint is not None and not hmac.compare_digest(str(fingerprint), password_fingerprint(user.hashed_password)):
+        return False
+    cutoff = session_cutoff(user)
+    if cutoff is None:
+        return True
+    issued = payload.get("iat")
+    if not isinstance(issued, (int, float)) or isinstance(issued, bool):
+        return False
+    return issued >= cutoff
+
+
+def end_other_sessions(user) -> None:
+    """Every session issued before now stops working (the caller commits).
+
+    Whole seconds, because tokens carry their issue time in whole seconds: a token
+    issued for this browser right after this, in the same second, still opens.
+    """
+    user.sessions_valid_from = datetime.now(timezone.utc).replace(tzinfo=None, microsecond=0)
+
+
+# A member who keeps coming back stays signed in. The dashboard's visit ping swaps a
+# cookie session older than this for a fresh 30-day one, so only someone away for a
+# whole 30 days has to log in again. Changing the password still ends every session.
+SESSION_RENEW_AFTER_SECONDS = 24 * 3600
+
+
+def renew_auth_cookie(request, response, user) -> bool:
+    """Re-issue the session cookie for `user` when it is more than a day old.
+
+    Only cookie sessions are renewed, and only when the cookie is the one that
+    signed this request in (no bearer token, same account).
+    """
+    if request.headers.get("authorization"):
+        return False
+    token = request.cookies.get(AUTH_COOKIE_NAME)
+    payload = decode_access_token(token) if token else None
+    if not payload or payload.get("uid") != user.id:
+        return False
+    issued = payload.get("iat")
+    if not isinstance(issued, (int, float)) or isinstance(issued, bool):
+        return False
+    if datetime.now(timezone.utc).timestamp() - issued < SESSION_RENEW_AFTER_SECONDS:
+        return False
+    set_auth_cookie(response, create_user_access_token(user))
+    return True
 
 
 # Marks the browser that created an account, so opening the verification link in that

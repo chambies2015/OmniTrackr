@@ -3,6 +3,7 @@ import pytest
 
 from app import funnel, landing_proof, models
 from app.site_traffic import RECORDER
+from tests.conftest import member_session_cookie
 from tests.test_review_discovery import STANDALONE
 
 LONG = STANDALONE
@@ -36,6 +37,7 @@ def test_round_down_never_inflates(count, expected):
 
 
 def test_pick_reviews_one_per_member_and_mixed_media():
+    text = "It was slower than I expected, but the last hour is one of the best things I have seen this year."
     rows = [
         {"id": 1, "user_id": 1, "category": "movie", "title": "A", "search_ready": True},
         {"id": 2, "user_id": 1, "category": "anime", "title": "B", "search_ready": True},
@@ -44,6 +46,7 @@ def test_pick_reviews_one_per_member_and_mixed_media():
         {"id": 5, "user_id": 4, "category": "game", "title": "E", "search_ready": False},
         {"id": 6, "user_id": 5, "category": "movie", "title": " ", "search_ready": True},
     ]
+    rows = [dict(row, review=text) for row in rows]
     chosen = landing_proof.pick_reviews(rows)
     assert [r["id"] for r in chosen] == [1, 4, 3]
 
@@ -122,10 +125,10 @@ def test_visitor_homepage_views_are_counted(client, recorder):
     assert funnel.STEPS[0][0] == "landing_seen" and funnel.RAW[0][0] == "landing_viewed"
 
 
-def test_members_heads_bots_and_link_clicks_are_not_counted(client, recorder):
+def test_members_heads_bots_and_link_clicks_are_not_counted(client, recorder, db_session):
     client.head("/")
     client.get("/", headers={"user-agent": "Googlebot/2.1"})
     client.get("/?token=abc&email_verified=true")
-    client.cookies.set("omnitrackr_session", "x")
+    client.cookies.set("omnitrackr_session", member_session_cookie(db_session))
     client.get("/")
     assert counted(recorder, "landing_viewed") == 0
