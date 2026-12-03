@@ -337,10 +337,11 @@ def _start_card(template_name: str) -> str:
             '<p class="reader-start__fine">Free, no card. Export any time.</p></aside>')
 
 
-def _meta_line(body: str, header: str, updated: date | None, byline: bool) -> str:
+def _meta_line(body: str, header: str, updated: date | None, byline: bool, changelog: bool = False) -> str:
     parts = ['By <a href="/about">OmniTrackr</a>'] if byline else []
     words = len(_text(body).split())
-    if words >= MIN_WORDS_FOR_TIME:
+    # A release log is skimmed, not read through, so a reading time there only puts people off.
+    if words >= MIN_WORDS_FOR_TIME and not changelog:
         parts.append(f"{max(1, round(words / WORDS_PER_MINUTE))} min read")
     if updated and "Last Updated" not in header:
         parts.append(f'Updated <time datetime="{updated.isoformat()}">'
@@ -440,7 +441,8 @@ def enhance(html: str, template_name: str, page: ReaderPage | None = None) -> st
     header_match = _HEADER_END.search(body)
     if header_match:
         header = header_match.group(1)
-        meta = _meta_line(body[header_match.end():], header, updated, byline=page.section == "guides")
+        meta = _meta_line(body[header_match.end():], header, updated, byline=page.section == "guides",
+                          changelog=template_name == "changelog.html")
         inner_close = header.rfind("</")
         new_header = header[:inner_close].rstrip() + (f"\n        {meta}\n      " if meta else "\n      ") + header[inner_close:]
         eyebrow = "" if re.search(r'class="[^"]*\b(?:reader-kicker|eyebrow)\b', header) else _eyebrow(template_name, page)
