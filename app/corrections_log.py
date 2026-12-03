@@ -534,9 +534,31 @@ def _dated_lines_nov28() -> Change:
     )
 
 
+def _dated_lines_dec3() -> Change:
+    pages = (
+        ("/in-order/marvel-cinematic-universe",
+         "From December 18 the introduction, the essentials note and the Doomsday answer say the film is out instead "
+         "of scheduled."),
+        ("/in-order/x-men",
+         "From December 18 the answer about the Fox cast says Avengers: Doomsday has come out."),
+        ("/in-order/cosmere",
+         "From December 8 the note on The Fires of December says the hardcover is out."),
+        ("/new-releases/winter-2026-27",
+         "The plan for the winter has a version for after December 18 and another for after Christmas."),
+    )
+    return Change(
+        "2026-12-03", "edited", "Marvel, X-Men, Cosmere and winter guides", "/guides",
+        "A December 3 check for lines that would read as upcoming after their date found six more: four about "
+        "Avengers: Doomsday on December 18 in the Marvel and X-Men guides, Tor's hardcover of The Fires of December "
+        "on December 8, and the winter plan. Each now switches to a past-tense version on the day. No dates or picks changed; "
+        "Doomsday and the hardcover were both still on schedule that day.",
+        pages,
+    )
+
+
 def guide_changes() -> tuple[Change, ...]:
     """Every logged change to a guide or hub, newest first."""
-    changes = [_binge_nov29(), _dated_lines_nov28(), _binge_nov27(), _percy_jackson_season_three(), _dune_part_three(), _winter_recheck(), _dated_lines(), _binge_nov25(), _seasonal_formats(), _best_of_still_to_come(), *_awards_depth(), _binge_fourth_sections(), _switch_fixes(), _switch_sections(), _in_order_dates(),
+    changes = [_dated_lines_dec3(), _binge_nov29(), _dated_lines_nov28(), _binge_nov27(), _percy_jackson_season_three(), _dune_part_three(), _winter_recheck(), _dated_lines(), _binge_nov25(), _seasonal_formats(), _best_of_still_to_come(), *_awards_depth(), _binge_fourth_sections(), _switch_fixes(), _switch_sections(), _in_order_dates(),
                _binge_sections(), _if_you_liked_decks(), _best_of_decks(), _hubs(), *_grammys(),
                _if_you_liked_questions(), _edition_notes(), _spring_tv_dates()]
     return tuple(sorted(changes, key=lambda change: change.date, reverse=True))
