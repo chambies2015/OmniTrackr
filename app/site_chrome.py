@@ -62,6 +62,7 @@ NAV_MENUS = (
         ("together", "Watch together", "/together", "A show or book with friends at the same weekly pace"),
         ("swap", "Pick swap", "/swap", "Secret Santa where everyone gives a recommendation"),
         ("yearbook", "Yearbook", "/yearbook", "Friends sign your year with a note and a vote"),
+        ("time-capsule", "Time capsule", "/time-capsule", "A letter to your future self, sealed until the day you pick"),
         ("supporters", "Supporters", "/supporters", "The people who keep the site running"),
     )),
 )
@@ -125,6 +126,7 @@ FOOTER_GROUPS = (
         ("Watch together", "/together"),
         ("Pick swap", "/swap"),
         ("Yearbook", "/yearbook"),
+        ("Time capsule", "/time-capsule"),
         ("Supporters", "/supporters"),
         ("Interactive demo", "/demo"),
         ("Sample library", "/sample-library"),

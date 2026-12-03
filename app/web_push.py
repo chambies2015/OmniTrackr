@@ -120,6 +120,8 @@ TITLES = {
     "yearbook_waiting": "A note is waiting in your yearbook",
     "yearbook_friend": "Sign a friend's yearbook?",
     "yearbook_closed": "Your yearbook is closed",
+    "capsule_open": "Your time capsule is open",
+    "capsule_note": "A note went into your time capsule",
 }
 
 # What members can switch on or off for their devices: (key, label, hint, on by default, types).
@@ -145,6 +147,9 @@ TOPICS = (
     ("yearbook", "Yearbook", "When someone signs your yearbook or leaves a note for you to let in, when a friend opens "
      "theirs, and when signing closes.", True,
      ("yearbook_signed", "yearbook_waiting", "yearbook_friend", "yearbook_closed")),
+    ("time_capsule", "Time capsule", "The morning one of your time capsules opens, and when someone tucks a note into "
+     "one.", True,
+     ("capsule_open", "capsule_note")),
     ("bingo", "December bingo", "When a friend who plays December bingo gets their first line or fills their "
      "whole card.", True,
      ("bingo_line", "bingo_full")),

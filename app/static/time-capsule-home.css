@@ -1,0 +1,49 @@
+/* Time capsule card on the member home (time-capsule-home.js). Uses the home card building blocks in
+   member-look.css for the eyebrow, line and buttons; this adds the wax seal and the wait meter. */
+.capsule-home__body { align-items: center; display: flex; gap: 16px; justify-content: space-between; }
+.capsule-home__copy { min-width: 0; }
+.capsule-home__seal {
+  background: radial-gradient(circle at 38% 32%, #d6624e, #b2342a 52%, #80201a);
+  border-radius: 47% 53% 50% 50% / 52% 48% 52% 48%;
+  box-shadow: 0 4px 10px rgba(80, 18, 10, .4), inset 0 -3px 6px rgba(0, 0, 0, .25);
+  flex: 0 0 auto;
+  height: 58px;
+  position: relative;
+  transform: rotate(-8deg);
+  width: 58px;
+}
+.capsule-home__seal::before {
+  border: 3px solid rgba(80, 18, 10, .55);
+  border-radius: 50%;
+  content: "";
+  inset: 16%;
+  position: absolute;
+}
+.capsule-home__seal::after {
+  background: rgba(80, 18, 10, .7);
+  clip-path: polygon(22% 18%, 78% 18%, 50% 50%, 78% 82%, 22% 82%, 50% 50%);
+  content: "";
+  inset: 30%;
+  position: absolute;
+}
+#timeCapsuleHome[data-stage="open"] .capsule-home__seal { transform: rotate(14deg) scale(.92); filter: saturate(1.2); }
+.capsule-home__meter {
+  background: var(--surface-hover, rgba(127, 127, 127, .18));
+  border-radius: 999px;
+  height: 6px;
+  margin-top: 10px;
+  max-width: 320px;
+  overflow: hidden;
+}
+.capsule-home__meter[hidden] { display: none; }
+.capsule-home__meter span {
+  background: linear-gradient(90deg, #e9b872, #b2342a);
+  border-radius: inherit;
+  display: block;
+  height: 100%;
+  transform: scaleX(var(--capsule-progress, 0));
+  transform-origin: left;
+}
+@media (max-width: 480px) {
+  .capsule-home__seal { height: 44px; width: 44px; }
+}

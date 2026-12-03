@@ -109,6 +109,7 @@
   <link rel="stylesheet" href="/static/pick-swap-home.css?v=20261123-swap-1">
   <link rel="stylesheet" href="/static/yearbook-home.css?v=20261125-yearbook-1">
   <link rel="stylesheet" href="/static/bingo-home.css?v=20261128-bingo-1">
+  <link rel="stylesheet" href="/static/time-capsule-home.css?v=20261203-capsule-1">
   <link rel="stylesheet" href="/static/weekly-preview.css?v=20261118-peek-1">
   <link rel="stylesheet" href="/static/picked-for-you.css?v=20261103-picks-1">
   <link rel="stylesheet" href="/static/review-inbox.css?v=20261104-review-inbox-1">
@@ -1071,6 +1072,20 @@
           </div>
           <ul id="onThisDayList" class="on-this-day__list"></ul>
           <p id="onThisDayStatus" class="on-this-day__status" role="status" aria-live="polite"></p>
+        </section>
+        <!-- Time capsule: an opened capsule waiting to be read, the next one's countdown, or an offer to seal one
+             (time-capsule-home.js, app/time_capsule.py). -->
+        <section id="timeCapsuleHome" class="capsule-home" aria-labelledby="timeCapsuleHomeTitle" hidden>
+          <div class="capsule-home__body">
+            <div class="capsule-home__copy">
+              <p class="home-card__eyebrow">Time capsule</p>
+              <h2 id="timeCapsuleHomeTitle">Your time capsule</h2>
+              <p id="timeCapsuleHomeLine" class="home-card__summary"></p>
+              <div id="timeCapsuleHomeMeter" class="capsule-home__meter" hidden><span></span></div>
+              <div id="timeCapsuleHomeActions" class="home-card__actions"></div>
+            </div>
+            <span class="capsule-home__seal" aria-hidden="true"></span>
+          </div>
         </section>
         <section id="badgeCase" class="badge-case" aria-labelledby="badgeCaseTitle" hidden>
           <div class="badge-case__header">
@@ -2838,7 +2853,7 @@
   <!-- Starts the home cards' requests before the scripts below run (static/home-prefetch.js). -->
   <script src="/static/home-prefetch.js?v=20261123-prefetch-sweep-1"></script>
   <script src="./credentials.js"></script>
-  <script src="./auth.js?v=20261130-account-sweep-1"></script>
+  <script src="./auth.js?v=20261203-capsule-1"></script>
   <script src="/static/import-studio.js?v=20261031-sources-1"></script>
   <script src="/static/progress.js?v=20261030-audiobooks-1"></script>
   <script src="/static/episodes.js?v=20261116-stay-1"></script>
@@ -2850,7 +2865,7 @@
   <script src="/static/picked-for-you.js?v=20261103-picks-1"></script>
   <script src="/static/home-hero.js?v=20261122-member-look-1"></script>
   <script src="/static/home-today.js?v=20261123-friends-1"></script>
-  <script src="/static/home-layout.js?v=20261128-bingo-1"></script>
+  <script src="/static/home-layout.js?v=20261203-capsule-1"></script>
   <script src="/static/for-you.js?v=20261120-streamline-1"></script>
   <script src="/static/review-inbox.js?v=20261106-sweep-1"></script>
   <script src="/static/title-links.js?v=20261122-streaming-1"></script>
@@ -2887,6 +2902,7 @@
   <script src="/static/pick-swap-home.js?v=20261123-swap-1" defer></script>
   <script src="/static/yearbook-home.js?v=20261125-yearbook-1" defer></script>
   <script src="/static/bingo-home.js?v=20261128-bingo-1" defer></script>
+  <script src="/static/time-capsule-home.js?v=20261203-capsule-1" defer></script>
   <script src="/static/year-in-review-entry.js?v=20261126-fill-1" defer></script>
   <script src="/static/guest-list.js?v=20261128-bar-clear-1"></script>
   <script src="/static/taste-quiz.js?v=20261030-audiobooks-1" defer></script>
