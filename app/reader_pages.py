@@ -146,6 +146,55 @@ OTHER_PAGES = {
 }
 KINDS = {"guides": "Guide", "about": "About OmniTrackr", "tools": "Try it"}
 
+# The small label above each page title, in the same spot as the eyebrow on the other public
+# pages. Pages not listed get their section's label.
+EYEBROWS = {
+    "guides.html": "The OmniTrackr guides",
+    "media_tracking.html": "Guides · Tracking hub",
+    "use_cases.html": "Guides · How people use it",
+    "compare.html": "Guides · Choosing a tracker",
+    "export_import_guide.html": "Guides · Your data",
+    "switch.html": "Guides · Moving over",
+    "media_tracker_checklist.html": "Guides · Getting started",
+    "tracking_templates.html": "Guides · Getting started",
+    "media_statistics.html": "Guides · Your numbers",
+    "review_guidelines.html": "Guides · Writing reviews",
+    "faq.html": "Help · Questions",
+    "content_quality.html": "About · How guides are made",
+    "corrections.html": "About · Corrections log",
+    "advertising.html": "About · Ads and affiliates",
+    "roadmap.html": "About · What's next",
+    "changelog.html": "About · Release notes",
+    "contact.html": "About · Get in touch",
+    "site_map.html": "About · Every page",
+    "privacy.html": "Policy · Privacy",
+    "terms.html": "Policy · Terms",
+}
+SECTION_EYEBROWS = {"guides": "Guide", "about": "About OmniTrackr"}
+
+# The nine tracker guides open with a card that says what a list of that kind keeps and
+# how to start one. The points come from each page's own feature list.
+TRACKERS = {
+    "movie_tracker.html": ("movie", "Movies", "movie list", (
+        "Watched and want-to-watch lists", "Ratings, reviews and rewatches", "Posters and private notes")),
+    "tv_show_tracker.html": ("tv", "TV shows", "TV list", (
+        "Season and episode progress", "The episode you stopped on", "Ratings and reviews per show")),
+    "anime_tracker.html": ("anime", "Anime", "anime list", (
+        "Seasonal shows and long runs", "Episode progress and stalled series", "Ratings, reviews and posters")),
+    "game_tracker.html": ("game", "Games", "game backlog", (
+        "Playing, finished and backlog", "Genres, ratings and reviews", "Cover art and play stats")),
+    "book_tracker.html": ("book", "Books", "reading list", (
+        "To read, reading and finished", "Authors, genres and covers", "Ratings and reviews")),
+    "music_tracker.html": ("album", "Albums", "album list", (
+        "Albums and artists", "Listened status and genres", "Ratings, reviews and cover art")),
+    "manga_tracker.html": ("manga", "Manga", "manga list", (
+        "Volumes and chapters", "The exact chapter you stopped on", "Manhwa and manhua too")),
+    "podcast_tracker.html": ("podcast", "Podcasts", "podcast list", (
+        "Shows you follow", "The episode you stopped on", "Ratings for the ones worth sharing")),
+    "audiobook_tracker.html": ("audiobook", "Audiobooks", "audiobook list", (
+        "Narrator and runtime", "The chapter you reached", "Your listening hours")),
+}
+
 # Pages shorter than this get no reading time; pages with fewer sections, no contents box.
 MIN_WORDS_FOR_TIME = 300
 MIN_SECTIONS_FOR_CONTENTS = 4
@@ -268,8 +317,28 @@ def _theme_boot() -> str:
     return f"  <script>{THEME_SCRIPT}</script>\n"
 
 
+def _eyebrow(template_name: str, page: ReaderPage) -> str:
+    label = EYEBROWS.get(template_name)
+    if label is None and template_name in TRACKERS:
+        label = f"Free tracker · {TRACKERS[template_name][1]}"
+    label = label or SECTION_EYEBROWS.get(page.section, "")
+    return f'<p class="site-eyebrow reader-eyebrow">{escape(label)}</p>' if label else ""
+
+
+def _start_card(template_name: str) -> str:
+    """The "start a list" card beside a tracker guide's title."""
+    kind, label, noun, points = TRACKERS[template_name]
+    items = "".join(f"<li>{escape(point)}</li>" for point in points)
+    return (f'\n      <aside class="reader-start" data-kind="{kind}" aria-label="Start a {escape(noun)}">'
+            f'<p class="reader-start__kicker"><span class="reader-start__mark" aria-hidden="true"></span>{escape(label)} on OmniTrackr</p>'
+            f'<ul class="reader-start__points">{items}</ul>'
+            f'<a class="reader-start__go" href="/#signup">Start your {escape(noun)}</a>'
+            '<a class="reader-start__demo" href="/demo">Try the demo first</a>'
+            '<p class="reader-start__fine">Free, no card. Export any time.</p></aside>')
+
+
 def _meta_line(body: str, header: str, updated: date | None, byline: bool) -> str:
-    parts = ["By OmniTrackr"] if byline else []
+    parts = ['By <a href="/about">OmniTrackr</a>'] if byline else []
     words = len(_text(body).split())
     if words >= MIN_WORDS_FOR_TIME:
         parts.append(f"{max(1, round(words / WORDS_PER_MINUTE))} min read")
@@ -278,7 +347,8 @@ def _meta_line(body: str, header: str, updated: date | None, byline: bool) -> st
                      f'{updated.strftime("%B")} {updated.day}, {updated.year}</time>')
     if not parts:
         return ""
-    return '<p class="reader-meta">' + " · ".join(parts) + "</p>"
+    css = "reader-meta reader-meta--byline" if byline else "reader-meta"
+    return f'<p class="{css}">' + " · ".join(parts) + "</p>"
 
 
 def _contents(sections: list[tuple[str, str]], changelog: bool) -> str:
@@ -373,9 +443,17 @@ def enhance(html: str, template_name: str, page: ReaderPage | None = None) -> st
         meta = _meta_line(body[header_match.end():], header, updated, byline=page.section == "guides")
         inner_close = header.rfind("</")
         new_header = header[:inner_close].rstrip() + (f"\n        {meta}\n      " if meta else "\n      ") + header[inner_close:]
+        eyebrow = "" if re.search(r'class="[^"]*\b(?:reader-kicker|eyebrow)\b', header) else _eyebrow(template_name, page)
+        if eyebrow:
+            opened = new_header.index(">") + 1
+            new_header = new_header[:opened] + f"\n        {eyebrow}" + new_header[opened:]
         has_contents = "reader-contents" in body or "reader-jump" in body or "guide-jump" in body
         contents = "" if has_contents else _contents(sections, template_name == "changelog.html")
-        body = body[:header_match.start()] + new_header + contents + body[header_match.end():]
+        start = _start_card(template_name) if template_name in TRACKERS else ""
+        body = body[:header_match.start()] + new_header + start + contents + body[header_match.end():]
+        if start:
+            opening = opening[:-1] + f' data-kind="{TRACKERS[template_name][0]}">'
+
 
     if _BACK_LINK.search(body):
         body = _BACK_LINK.sub(lambda _: "      " + _crumb_nav(page), body, count=1)
