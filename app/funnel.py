@@ -20,6 +20,7 @@ import asyncio
 from datetime import datetime, timedelta, timezone
 
 from . import app_browsers, search_journey
+from .head_requests import is_head
 from .site_traffic import BOT_PATTERN, RECORDER
 
 # Ordered as the Site stats page shows them: (step, label). "signup_sent" and
@@ -413,6 +414,8 @@ def record(event: str, request=None) -> bool:
             return False
         if request is not None and BOT_PATTERN.search(request.headers.get("user-agent", "") or "x"):
             return False
+        if request is not None and is_head(request):
+            return False  # A HEAD for a page is a link check, not a visit.
         day = datetime.now(timezone.utc).date()
         journey = search_journey.step_key(event, request)
         phone = request is not None and app_browsers.is_phone(request.headers.get("user-agent", ""))
