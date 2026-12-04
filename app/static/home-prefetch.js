@@ -86,7 +86,15 @@
     ['library-tags', '/library/tags?category=movies'],
     ['library-views', '/library/views/movies'],
     ['library-recommenders', '/library/recommenders?category=movies'],
+    ['time-capsule', '/api/time-capsule/home'],
+    ['know-me', '/api/know-me/home'],
+    ['yearbook', '/api/yearbook/home'],
+    ['next-up-suggestions', '/next-up/suggestions'],
   ];
+  // December and January only: the bingo card and the year-end recap banner ask nothing the rest of the year.
+  if (now.getMonth() === 11 || now.getMonth() === 0) {
+    ADDRESSES.push(['bingo', '/api/bingo'], ['recap-season', '/api/year-in-review-season']);
+  }
 
   function readSkips() {
     try {

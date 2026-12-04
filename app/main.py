@@ -831,7 +831,8 @@ app.include_router(browse_router.router)
 for route in export_import.router.routes:
     if getattr(route, "path", None) in ("/import/", "/import/file/"):
         bind_rate_limited_endpoint(route, limiter.limit("10/hour")(route.endpoint))
-    elif getattr(route, "path", None) == "/export/{fmt}/":
+    elif getattr(route, "path", None) in ("/export/{fmt}/", "/export/"):
+        # Each export reads the member's whole library.
         bind_rate_limited_endpoint(route, limiter.limit("60/hour")(route.endpoint))
 app.include_router(export_import.router)
 for route in custom_tabs.router.routes:
@@ -887,6 +888,9 @@ for route in reviews.router.routes:
         and "POST" in route.methods
     ):
         bind_rate_limited_endpoint(route, rate_limited_review_report)
+    elif getattr(route, "path", None) == "/api/public/review-feed":
+        # Open to everyone and searches every public review: the same allowance as the other public pages.
+        bind_rate_limited_endpoint(route, limiter.limit("60/minute")(route.endpoint))
 app.include_router(reviews.router)
 rate_limited_funnel_event = limiter.limit("30/minute")(site_stats.record_funnel_event)
 rate_limited_page_visit = limiter.limit("60/minute")(site_stats.record_page_visit)
@@ -1335,6 +1339,9 @@ for route in supporters.router.routes:
     # Saving supporter settings (accent, banner, frame, app theme) is a click at a time.
     elif getattr(route, "path", None) == "/api/supporter" and "PUT" in getattr(route, "methods", set()):
         bind_rate_limited_endpoint(route, limiter.limit("30/minute")(route.endpoint))
+    # The emailed "link this Ko-fi payment" page and its button need no sign-in.
+    elif getattr(route, "path", None) == "/supporter/claim":
+        bind_rate_limited_endpoint(route, limiter.limit("20/minute")(route.endpoint))
 app.include_router(supporters.router)
 
 rate_limited_recap_card = limiter.limit("30/minute")(year_in_review.shared_card)
