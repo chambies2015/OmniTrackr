@@ -242,7 +242,7 @@
     '#goals': 'yearGoals', '#on-this-day': 'onThisDay', '#release-calendar': 'comingUp', '#week-one': 'weekOne',
     '#homeNews': 'homeNews', '#advent': 'adventCard', '#on-your-services': 'onYourServices', '#together': 'togetherHome',
     '#swap': 'swapHome', '#break': 'breakHome', '#yearbook': 'yearbookHome', '#bingo': 'bingoHome',
-    '#time-capsule': 'timeCapsuleHome',
+    '#time-capsule': 'timeCapsuleHome', '#know-me': 'knowMeHome',
   };
   // Shown now and then under their own rules (first week only, a few times a year): never tucked.
   const ALWAYS = new Set(['weekOne', 'stayPosted', 'supportAsk']);
@@ -327,6 +327,8 @@
     if (id === 'yearbookHome') return unit.dataset.status === 'new';
     // Time capsule: one opened today (or since the last visit) and hasn't been read yet.
     if (id === 'timeCapsuleHome') return unit.dataset.status === 'new';
+    // Taste quiz: someone put a score on the member's board since they last looked.
+    if (id === 'knowMeHome') return unit.dataset.status === 'new';
     // December bingo: a card the member started stays in view through December (the offer to start one waits its turn).
     if (id === 'bingoHome') return ['playing', 'new', 'line', 'full'].includes(unit.dataset.status);
     // Something on the member's list just arrived on one of their streaming services.

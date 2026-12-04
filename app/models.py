@@ -3075,3 +3075,52 @@ class TimeCapsuleNote(Base):
     capsule = relationship("TimeCapsule", back_populates="notes")
 
     __table_args__ = (UniqueConstraint("capsule_id", "writer_id", name="uq_time_capsule_writer"),)
+
+
+class KnowMeQuiz(Base):
+    """A member's "How well do you know my taste?" quiz (Dec 2026, app/know_me.py). One per member.
+
+    New table only. ``questions`` is JSON of the questions as they were built from the member's library, answers
+    included, so the quiz stays the same while people play; the member's name inside them is a marker
+    (know_me.NAME_MARK) filled in from ``name`` when shown. ``version`` goes up when the member asks for a new set
+    (their board is cleared then). ``token`` is None while the link is off. ``plays_seen`` is how many plays the
+    owner had seen on their board, for the home card's "new scores" line. ``opened`` counts link opens by others.
+    """
+    __tablename__ = "know_me_quizzes"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, unique=True, index=True)
+    token = Column(String(32), nullable=True, unique=True, index=True)
+    name = Column(String(40), nullable=False, default="")
+    questions = Column(Text, nullable=False, default="[]")
+    seed = Column(Integer, nullable=False, default=0)
+    version = Column(Integer, nullable=False, default=1)
+    plays_seen = Column(Integer, nullable=False, default=0)
+    opened = Column(Integer, nullable=False, default=0)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    updated_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+
+    plays = relationship("KnowMePlay", cascade="all, delete-orphan", back_populates="quiz")
+
+
+class KnowMePlay(Base):
+    """One finished play of a taste quiz, on its board. Members play once per quiz (``player_id``); someone without
+    an account types a name. ``guest_mark`` is a keyed hash of the guest's address and the quiz, only used to cap
+    how many scores one address puts on a board. ``hidden`` is the owner taking a score off the public board.
+    """
+    __tablename__ = "know_me_plays"
+
+    id = Column(Integer, primary_key=True, index=True)
+    quiz_id = Column(Integer, ForeignKey("know_me_quizzes.id", ondelete="CASCADE"), nullable=False, index=True)
+    version = Column(Integer, nullable=False, default=1)
+    player_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=True, index=True)
+    guest_name = Column(String(40), nullable=True)
+    guest_mark = Column(String(32), nullable=True)
+    score = Column(Integer, nullable=False, default=0)
+    total = Column(Integer, nullable=False, default=0)
+    hidden = Column(Boolean, nullable=False, default=False)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+
+    quiz = relationship("KnowMeQuiz", back_populates="plays")
+
+    __table_args__ = (UniqueConstraint("quiz_id", "player_id", name="uq_know_me_player"),)

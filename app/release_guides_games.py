@@ -6,6 +6,8 @@ all game picks, grouped by kind of game, and it is never the "current" guide on 
 Radar. Games already written up in the broader winter guide (winter-2026-27) stay there and
 are only mentioned in ``also`` here.
 """
+from .dated_text import Dated
+
 
 GUIDES = {
     "winter-2027-games": {
@@ -26,11 +28,18 @@ GUIDES = {
             "Theft Auto VI came out on November 19, and Microsoft said openly that it moved Fable to February to give "
             "it a window of its own. Between January 14 and February 12 there are fifteen games on our list, and "
             "three of them come out on the same day, February 4.",
-            "This guide is the short version. We went through the publishers' announcements as they stood on "
+            Dated("This guide is the short version. We went through the publishers' announcements as they stood on "
             "November 20 and picked fourteen games: six big releases, four remakes and remasters, and four smaller "
             "games that are easy to miss in a season this busy. For each one we say when it comes out and on what, "
             "what it is, what to play first if anything, and the thing most likely to put you off. None of them are "
             "out yet, so read these as bets, not reviews. We say where we are guessing.",
+                  ("2027-01-01",
+                   "This guide is the short version. We went through the publishers' announcements as they stood on "
+                   "November 20 and picked fourteen games: six big releases, four remakes and remasters, and four "
+                   "smaller games that are easy to miss in a season this busy. For each one we say when it comes out and"
+                   " on what, what it is, what to play first if anything, and the thing most likely to put you off. We "
+                   "wrote it before any of them were out, so read these as the bets we made then, not reviews. We say "
+                   "where we are guessing.")),
             "A few housekeeping notes. Dates are for the US, and the platforms are the ones announced so far. Three "
             "of the season's biggest games, Metroid Ravenous, Persona 4 Revival and Fable, are written up in our "
             "broader winter releases guide, so they are only listed at the bottom of this one. God of War Laufey, "
