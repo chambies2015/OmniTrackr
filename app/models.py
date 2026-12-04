@@ -3138,3 +3138,57 @@ class KnowMePlay(Base):
     quiz = relationship("KnowMeQuiz", back_populates="plays")
 
     __table_args__ = (UniqueConstraint("quiz_id", "player_id", name="uq_know_me_player"),)
+
+
+class GroupYear(Base):
+    """A group's year board at /our-year (Dec 2026). New table only.
+
+    Someone picks a few prompts ("Best film I saw", "The letdown"), sends the link to a group
+    chat, and everyone who opens it answers the same prompts with one title each, with or
+    without an account. Boards made without an account have no owner: the browser that made
+    one holds an edit key, the board stops working at ``expires_at`` (its answers go with it),
+    and signing up claims it. ``prompts`` is a JSON list of prompt ids from app/our_year.py.
+    """
+    __tablename__ = "group_years"
+
+    id = Column(Integer, primary_key=True, index=True)
+    token = Column(String(32), nullable=False, unique=True, index=True)
+    owner_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=True, index=True)
+    # Keyed hash of the maker's browser cookie, only for capping boards made without an account.
+    visitor = Column(String(64), nullable=True, index=True)
+    key_hash = Column(String(64), nullable=False)
+    year = Column(Integer, nullable=False)
+    name = Column(String(60), nullable=False)
+    prompts = Column(Text, nullable=False)
+    views = Column(Integer, nullable=False, default=0)
+    # Answering stops when the maker closes the board; what's there stays readable.
+    closed = Column(Boolean, nullable=False, default=False)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    updated_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    expires_at = Column(DateTime, nullable=True, index=True)
+
+    answers = relationship("GroupYearAnswer", cascade="all, delete-orphan", back_populates="board")
+
+
+class GroupYearAnswer(Base):
+    """One person's answers on a group year board: a name they typed and one title per prompt.
+
+    ``picks`` is a JSON object of prompt id -> title (title, kind, year, creator, an
+    allowlisted poster URL), so an answer never reads or changes anyone's library. A member's
+    answer carries ``user_id``; anyone else's is changed with the edit key their browser holds.
+    ``visitor`` (keyed hash of the browser cookie) only caps how many answers one browser adds.
+    """
+    __tablename__ = "group_year_answers"
+
+    id = Column(Integer, primary_key=True, index=True)
+    board_id = Column(Integer, ForeignKey("group_years.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=True, index=True)
+    visitor = Column(String(64), nullable=True)
+    key_hash = Column(String(64), nullable=False)
+    name = Column(String(30), nullable=False)
+    picks = Column(Text, nullable=False)
+    pick_count = Column(Integer, nullable=False, default=0)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    updated_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+
+    board = relationship("GroupYear", back_populates="answers")
