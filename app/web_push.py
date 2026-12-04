@@ -123,6 +123,7 @@ TITLES = {
     "capsule_open": "Your time capsule is open",
     "capsule_note": "A note went into your time capsule",
     "know_me_played": "Someone played your taste quiz",
+    "our_year_answered": "Someone answered your group board",
 }
 
 # What members can switch on or off for their devices: (key, label, hint, on by default, types).
@@ -153,6 +154,8 @@ TOPICS = (
      ("capsule_open", "capsule_note")),
     ("know_me", "Taste quiz", "When someone puts a score on your \"How well do you know me?\" board.", True,
      ("know_me_played",)),
+    ("our_year", "Group year boards", "When someone answers a board you started for your group.", True,
+     ("our_year_answered",)),
     ("bingo", "December bingo", "When a friend who plays December bingo gets their first line or fills their "
      "whole card.", True,
      ("bingo_line", "bingo_full")),

@@ -636,7 +636,7 @@ def _top_nine_box(year: int) -> str:
             'for Instagram, a story version and a link where friends tap the ones they\'ve seen too. Your finishes '
             'from this year are at the top of the list to pick from.</p>'
             '<p class="recap-support__actions"><a class="site-btn site-btn--primary" href="/top-nine">Make my top nine'
-            '</a></p></section>')
+            '</a> <a class="site-btn" href="/our-year">Start a board for your group chat</a></p></section>')
 
 
 def _big_finished(db: Session, user: models.User, year: int) -> Optional[int]:

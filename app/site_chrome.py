@@ -64,6 +64,7 @@ NAV_MENUS = (
         ("yearbook", "Yearbook", "/yearbook", "Friends sign your year with a note and a vote"),
         ("time-capsule", "Time capsule", "/time-capsule", "A letter to your future self, sealed until the day you pick"),
         ("know-me", "How well do they know you?", "/know-me", "A quiz written from your library for family and friends"),
+        ("our-year", "Our year", "/our-year", "The group chat answers the same questions about the year"),
         ("supporters", "Supporters", "/supporters", "The people who keep the site running"),
     )),
 )
@@ -129,6 +130,7 @@ FOOTER_GROUPS = (
         ("Yearbook", "/yearbook"),
         ("Time capsule", "/time-capsule"),
         ("Taste quiz for friends", "/know-me"),
+        ("Our year, for groups", "/our-year"),
         ("Supporters", "/supporters"),
         ("Interactive demo", "/demo"),
         ("Sample library", "/sample-library"),

@@ -84,6 +84,8 @@ function validateDiscoverAuthReturn(value) {
     if (capsule && capsule[0] === value && (capsule[1] === undefined || Number(capsule[1]) <= 2147483647)) return value;
     // Taste quiz: the guide (where a member makes theirs) or someone's quiz link (where people play).
     if (/^\/know-me(?:\/q\/[A-Za-z0-9_-]{16,40})?$/.test(value)) return value;
+    // Our year: the board maker, or a group's board (where answers made before signing up are kept).
+    if (/^\/our-year(?:\/[A-Za-z0-9_-]{16,32})?$/.test(value)) return value;
     // A supporter gift someone sent (opened once signed in), or the page for buying one.
     const gift = value.match(/^\/(?:gift\/[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}|supporters\/gift)$/);
     if (gift && gift[0] === value) return value;

@@ -1767,6 +1767,31 @@ for route in top_nine_router.router.routes:
             break
 app.include_router(top_nine_router.router)
 
+from .routers import our_year as our_year_router
+# Our year (Dec 2026): anyone with a board's link can answer without an account, so starting a board has a
+# daily cap and answering is limited per address.
+OUR_YEAR_LIMITS = {
+    "/api/our-year": {"POST": "10/minute;30/day"},
+    "/api/our-year/mine": {"GET": "30/minute"},
+    "/api/our-year/claim": {"POST": "10/minute"},
+    "/api/our-year/{token}": {"GET": "60/minute", "PATCH": "30/minute", "DELETE": "10/minute"},
+    "/api/our-year/{token}/me": {"POST": "30/minute"},
+    "/api/our-year/{token}/answers": {"POST": "10/minute;60/day"},
+    "/api/our-year/{token}/answers/{answer_id}": {"DELETE": "30/minute"},
+    "/api/our-year/{token}/keep": {"POST": "10/minute"},
+    "/our-year": {"GET": "60/minute"},
+    "/our-year/{token}": {"GET": "60/minute"},
+    "/our-year/{token}/post.jpg": {"GET": "30/minute"},
+    "/our-year/{token}/card.png": {"GET": "30/minute"},
+}
+for route in our_year_router.router.routes:
+    rate = OUR_YEAR_LIMITS.get(getattr(route, "path", None), {})
+    for method in getattr(route, "methods", set()) or set():
+        if method in rate:
+            bind_rate_limited_endpoint(route, limiter.limit(rate[method])(route.endpoint))
+            break
+app.include_router(our_year_router.router)
+
 from .routers import daily as daily_router
 rate_limited_daily_guess = limiter.limit("120/minute")(daily_router.daily_guess)
 rate_limited_daily_add = limiter.limit("30/minute")(daily_router.daily_add)
