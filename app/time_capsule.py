@@ -659,14 +659,23 @@ def inside_words(capsule) -> str:
     return parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " and " + parts[-1]
 
 
-def summary(db: Session, capsule, now: Optional[datetime] = None) -> dict:
+def note_counts(db: Session, capsule_ids) -> dict:
+    """{capsule id: notes} for many capsules in one query (the owner's list holds up to KEPT_MAX)."""
+    ids = list(capsule_ids)
+    if not ids:
+        return {}
+    return dict(db.query(models.TimeCapsuleNote.capsule_id, func.count(models.TimeCapsuleNote.id))
+                .filter(models.TimeCapsuleNote.capsule_id.in_(ids)).group_by(models.TimeCapsuleNote.capsule_id).all())
+
+
+def summary(db: Session, capsule, now: Optional[datetime] = None, notes: Optional[int] = None) -> dict:
     """One capsule on the owner's list. Sealed ones carry no content at all."""
     now = now or _now()
     opened = is_open(capsule, now)
     out = {"id": capsule.id, "name": capsule.name, "open": opened, "sealed_on": day_label(sealed_on(capsule)),
            "opens_on": day_label(capsule.opens_on), "wait": wait_words(capsule, now),
            "days_left": 0 if opened else days_left(capsule, now), "inside": inside_words(capsule),
-           "notes": note_count(db, capsule), "notes_open": bool(capsule.notes_open),
+           "notes": note_count(db, capsule) if notes is None else notes, "notes_open": bool(capsule.notes_open),
            "show_inside": bool(capsule.show_inside), "url": url_for(capsule), "path": path_for(capsule),
            "opened": int(capsule.opened or 0), "unread": opened and capsule.read_at is None,
            "length": LENGTH_LABEL.get(capsule.length, "")}
@@ -680,8 +689,9 @@ def mine(db: Session, user, now: Optional[datetime] = None) -> dict:
     now = now or _now()
     rows = (db.query(models.TimeCapsule).filter(models.TimeCapsule.user_id == user.id)
             .order_by(models.TimeCapsule.opens_at).all())
-    sealed = [summary(db, row, now) for row in rows if not is_open(row, now)]
-    opened = [summary(db, row, now) for row in reversed(rows) if is_open(row, now)]
+    counts = note_counts(db, (row.id for row in rows))
+    sealed = [summary(db, row, now, counts.get(row.id, 0)) for row in rows if not is_open(row, now)]
+    opened = [summary(db, row, now, counts.get(row.id, 0)) for row in reversed(rows) if is_open(row, now)]
     return {"sealed": sealed, "opened": opened, "can_seal": len(sealed) < WAITING_MAX,
             "waiting_max": WAITING_MAX}
 

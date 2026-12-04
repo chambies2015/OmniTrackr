@@ -527,7 +527,7 @@ EXPIRED = ("This link has expired", "Links work for 3 days. Ask for a new one fr
 
 
 @router.get("/supporter/claim", include_in_schema=False)
-def claim_confirm_page(token: str = Query("", max_length=400), db: Session = Depends(get_db)):
+def claim_confirm_page(request: Request, token: str = Query("", max_length=400), db: Session = Depends(get_db)):
     data = supporters.read_claim_token(token)
     member = db.get(models.User, data["u"]) if data else None
     if member is None or not member.is_active:
@@ -538,7 +538,7 @@ def claim_confirm_page(token: str = Query("", max_length=400), db: Session = Dep
 
 
 @router.post("/supporter/claim", include_in_schema=False)
-def claim_confirm(token: str = Query("", max_length=400), db: Session = Depends(get_db)):
+def claim_confirm(request: Request, token: str = Query("", max_length=400), db: Session = Depends(get_db)):
     result = supporters.confirm_claim(db, token)
     if result is None:
         return _claim_page(*EXPIRED)

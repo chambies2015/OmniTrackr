@@ -1015,6 +1015,7 @@ def get_public_reviews(
 
 @router.get("/api/public/review-feed", response_model=dict, tags=["public"])
 def get_public_review_feed(
+    request: Request,
     db: Session = Depends(get_db),
     category: Optional[str] = Query(None, description="Filter by category"),
     q: str = Query("", max_length=100),

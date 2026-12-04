@@ -491,6 +491,7 @@ def _import_views(db: Session, user_id: int, payloads: list[dict]) -> tuple[int,
 
 @router.get("/export/", response_model=schemas.ExportData)
 def export_data(
+    request: Request,
     current_user: models.User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
