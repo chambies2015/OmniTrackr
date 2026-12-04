@@ -44,6 +44,15 @@ ANILIST_FINISHED = {"COMPLETED", "REPEATING"}
 ANILIST_BOOK_FORMATS = {"NOVEL"}
 
 Row = dict[str, str]
+# Goodreads writes the series into the title: "The Name of the Wind (The Kingkiller Chronicle, #1)".
+# Only a trailing bracket holding "#" and a number counts, so "(500) Days of Summer" is left alone.
+SERIES_SUFFIX = re.compile(r"\s+\((?=[^()]*#\s*\d)[^()]*\)\s*$")
+
+
+def plain_book_title(title: str) -> str:
+    """The title without a Goodreads-style series note, or the title as given if that's all it is."""
+    plain = SERIES_SUFFIX.sub("", title).strip()
+    return plain or title
 
 
 def is_structured(content: bytes, filename: str) -> bool:
@@ -75,12 +84,16 @@ def _score(value: Any, scale: float = 1.0) -> str:
 
 
 def _row(category: str, title: str, *, year: Any = "", creator: str = "", rating: str = "",
-         completed: bool = False, review: str = "", episodes: Any = "", chapters: Any = "", volumes: Any = "") -> Row:
+         completed: bool = False, review: str = "", episodes: Any = "", chapters: Any = "", volumes: Any = "",
+         progress: Any = "") -> Row:
     row = {
         "category": category, "title": title.strip(), "year": _text(year), "creator": creator,
         "rating": rating, "completed": "yes" if completed else "no", "review": review.strip(),
         "episodes": _text(episodes) if _number(episodes) else "",
     }
+    # Where the member is in something unfinished: episodes watched or chapters read.
+    if not completed and (_number(progress) or 0) >= 1:
+        row["progress"] = str(int(_number(progress)))
     if category == "manga":
         row["chapters"] = _text(chapters) if _number(chapters) else ""
         row["volumes"] = _text(volumes) if _number(volumes) else ""
@@ -357,14 +370,16 @@ def _anilist_rows(document: dict[str, Any]) -> list[Row]:
                 year = ((media.get("startDate") or {}).get("year")) or media.get("seasonYear") or ""
                 review = _text(entry.get("notes"))
                 rating = _score(entry.get("score"))
+                progress = entry.get("progress")
                 if _text(media.get("format")).upper() in ANILIST_BOOK_FORMATS:
-                    rows.append(_row("books", title, year=year, rating=rating, completed=finished, review=review))
+                    rows.append(_row("books", title, year=year, rating=rating, completed=finished, review=review,
+                                     progress=progress))
                 elif key == "manga":
                     rows.append(_row("manga", title, year=year, rating=rating, completed=finished, review=review,
-                                     chapters=media.get("chapters"), volumes=media.get("volumes")))
+                                     chapters=media.get("chapters"), volumes=media.get("volumes"), progress=progress))
                 else:
                     rows.append(_row("anime", title, year=year, rating=rating, completed=finished,
-                                     review=review, episodes=media.get("episodes")))
+                                     review=review, episodes=media.get("episodes"), progress=progress))
     return rows
 
 
@@ -523,12 +538,14 @@ def _mal_rows(root: ElementTree.Element) -> list[Row]:
             title = value(node, "series_title")
             if title:
                 rows.append(_row("anime", title, rating=rating, completed=status in MAL_FINISHED,
-                                 review=review, episodes=value(node, "series_episodes")))
+                                 review=review, episodes=value(node, "series_episodes"),
+                                 progress=value(node, "my_watched_episodes")))
         elif node.tag == "manga":
             title = value(node, "manga_title")
             if title:
                 rows.append(_row("manga", title, rating=rating, completed=status in MAL_FINISHED, review=review,
-                                 chapters=value(node, "manga_chapters"), volumes=value(node, "manga_volumes")))
+                                 chapters=value(node, "manga_chapters"), volumes=value(node, "manga_volumes"),
+                                 progress=value(node, "my_read_chapters")))
     return rows
 
 

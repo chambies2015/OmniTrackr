@@ -1,6 +1,7 @@
 """Safe, preview-first CSV migration helpers for the Import Studio."""
 from __future__ import annotations
 
+import copy
 import csv
 import hashlib
 import html
@@ -13,8 +14,9 @@ from typing import Any, Iterable
 from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
-from . import game_playtime, import_formats, models, schemas, steam, text_limits
+from . import game_playtime, import_formats, models, progress, schemas, steam, text_limits
 from .import_formats import MAX_IMPORT_ROWS
+from .import_formats import plain_book_title as _plain_book_title
 
 
 MAX_IMPORT_BYTES = 5 * 1024 * 1024
@@ -43,6 +45,10 @@ IMDB_SKIPPED_TYPES = {
     "musicvideo": "IMDb music videos aren't a supported category.",
 }
 STORYGRAPH_FINISHED = {"read"}
+# The place an anime or manga export records for an unfinished title becomes a private checkpoint.
+PROGRESS_UNITS = {"anime": "episode", "manga": "chapter", "books": "chapter"}
+# A Goodreads Binding or StoryGraph Format containing one of these is an audiobook.
+AUDIO_FORMAT_WORDS = ("audio", "mp3")
 # Sources whose export is never a spreadsheet, with what to choose instead.
 FILE_ONLY_SOURCES = {
     "spotify": "Spotify's library comes as YourLibrary.json or the ZIP it arrives in. Choose that file instead.",
@@ -211,6 +217,23 @@ def _date(value: str) -> datetime | None:
 
 def _completed_status(value: str) -> bool:
     return _clean(value).lower() in {"read", "watched", "completed", "complete", "finished"}
+
+
+def _is_audio_format(value: str) -> bool:
+    lowered = _clean(value).lower()
+    return any(word in lowered for word in AUDIO_FORMAT_WORDS)
+
+
+def _book_or_audiobook(audio: bool, data: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+    """Books logged as listened-to go on the Audiobooks shelf with the same title, author and rating."""
+    if not audio:
+        return "books", data
+    audiobook = {key: value for key, value in data.items() if key != "read"}
+    audiobook["listened"] = data["read"]
+    audiobook["year"] = data.get("year") or None
+    if audiobook.get("author") in UNKNOWN_CREATORS or audiobook.get("author") == "Unknown author":
+        audiobook["author"] = None
+    return "audiobooks", audiobook
 
 
 def _detect_source(headers: set[str]) -> str:
@@ -462,14 +485,16 @@ def _source_row(source: str, row: dict[str, str], category_override: str | None,
             raise ValueError("Title is required.")
         completed = (_truthy(field("status")) if "status" in mapping else
                      _completed_status(_first(row, "exclusive shelf")) or bool(_first(row, "date read")))
-        return "books", {
+        if "title" not in mapping:
+            title = _plain_book_title(title)
+        return _book_or_audiobook(_is_audio_format(_first(row, "binding")), {
             "title": title, "author": field("creator", "author", "author l-f") or "Unknown author",
-            "year": _integer(field("year", "year published", "original publication year")),
+            "year": _integer(field("year", "original publication year", "year published")),
             "genre": field("genre", "genre", "genres") or None,
             "rating": _rating(field("rating", "my rating"), five_point=True, zero_is_unrated=True),
             "read": completed,
             "review": field("review", "my review") or None, "review_public": False,
-        }
+        })
     if source == "imdb":
         return _imdb_row(row, mapping)
     if source == "storygraph":
@@ -478,14 +503,14 @@ def _source_row(source: str, row: dict[str, str], category_override: str | None,
             raise ValueError("Title is required.")
         completed = (_truthy(field("status")) if "status" in mapping else
                      _clean(_first(row, "read status")).lower() in STORYGRAPH_FINISHED)
-        return "books", {
+        return _book_or_audiobook(_is_audio_format(_first(row, "format")), {
             "title": title, "author": field("creator", "authors", "author") or "Unknown author",
             "year": _integer(field("year", "year", "year published")),
             "genre": field("genre", "genre", "genres") or None,
             "rating": _rating(field("rating", "star rating"), five_point=True, zero_is_unrated=True),
             "read": completed,
             "review": field("review", "review") or None, "review_public": False,
-        }
+        })
     title = field("title", "series title")
     if not title:
         raise ValueError("Series title is required.")
@@ -550,6 +575,51 @@ def parse_csv(
     return detected, parsed
 
 
+# Where each book export keeps the day a book was finished.
+BOOK_DIARY_DATE_COLUMNS = {"goodreads": "date read", "storygraph": "last date read"}
+
+
+def _book_date(value: str):
+    cleaned = _clean(value)[:10]
+    for pattern in ("%Y/%m/%d", "%Y-%m-%d"):
+        try:
+            return datetime.strptime(cleaned, pattern).date()
+        except ValueError:
+            continue
+    return None
+
+
+def book_diary(content: bytes, detected: str, filename: str = "") -> list[dict[str, Any]]:
+    """Dated finishes in a Goodreads or StoryGraph CSV: {"category", "title", "year", "date", "rewatch", "rating"}.
+
+    Only books the file marks read count, on the day it gives. Rows the preview can't
+    read, and every other source, give nothing.
+    """
+    column = BOOK_DIARY_DATE_COLUMNS.get(detected)
+    if not column or import_formats.is_structured(content, filename):
+        return []
+    try:
+        rows, _ = _read_csv(content)
+    except (ValueError, csv.Error):
+        return []
+    finishes = []
+    for row in rows:
+        finished = _book_date(_first(row, column))
+        if finished is None:
+            continue
+        try:
+            category, data = _source_row(detected, row, None, {})
+        except ValueError:
+            continue
+        if not (data.get("read") or data.get("listened")):
+            continue
+        finishes.append({"category": category, "title": text_limits.shorten(data["title"], text_limits.TITLE_MAX),
+                         "year": data.get("year") or None, "date": finished, "rewatch": False,
+                         "rating": data.get("rating")})
+    finishes.sort(key=lambda finish: finish["date"])
+    return finishes
+
+
 def _parse_structured(content: bytes, filename: str, source: str) -> tuple[str, list[ParsedRow]]:
     """Read a ZIP, XML or JSON export; its layout decides the source and categories."""
     if len(content) > MAX_IMPORT_BYTES:
@@ -577,6 +647,9 @@ def _parse_structured(content: bytes, filename: str, source: str) -> tuple[str, 
                 data["cover_art_url"] = steam.cover_url(appid)
                 extra = {"source": "steam", "external_id": str(appid), "minutes": int(row.get("steam_minutes") or 0),
                          "store_url": steam.store_url(appid)}
+            position = _integer(_clean(row.get("progress")))
+            if position and category in PROGRESS_UNITS and not extra:
+                extra = {"progress": {"unit": PROGRESS_UNITS[category], "position": min(position, 1_000_000)}}
             note = text_limits.describe(text_limits.clip_fields(data))
             validated = SCHEMA_BY_CATEGORY[category](**data)
             parsed.append(ParsedRow(number, category, validated.title, validated.model_dump(), extra=extra, note=note))
@@ -596,6 +669,9 @@ def _identity(category: str, data: dict[str, Any]) -> tuple[Any, ...]:
     # Compared at the shortened length too, so a title saved before the length limit
     # still matches the shortened copy of it in a file.
     title = re.sub(r"\s+", " ", _title_key(data["title"]).casefold())
+    if category in {"books", "audiobooks"}:
+        # A book imported from Goodreads before series notes were dropped still matches its plain title.
+        title = _plain_book_title(title)
     if category == "movies":
         return title, int(data.get("year") or 0)
     if category in {"tv-shows", "anime"}:
@@ -658,6 +734,7 @@ def classify_rows(db: Session, user_id: int, rows: Iterable[ParsedRow]) -> list[
     # Before the manga shelf, AniList and MyAnimeList manga were filed under Books.
     # Re-importing those lists must not list the same series twice.
     shelved_books = identities["books"].by_title
+    earlier_books = copy.deepcopy(identities["books"])
     classified: list[dict[str, Any]] = []
     for row in rows:
         if row.error or not row.category or not row.data:
@@ -665,6 +742,10 @@ def classify_rows(db: Session, user_id: int, rows: Iterable[ParsedRow]) -> list[
             continue
         identity = _identity(row.category, row.data)
         if row.category == "manga" and identity[0] in shelved_books:
+            classified.append({"row": row.row, "category": row.category, "title": row.title, "status": "duplicate", "reason": "Already on your Books shelf from an earlier import.", "data": row.data})
+            continue
+        # Before audiobooks were told apart, Goodreads and StoryGraph put them on Books.
+        if row.category == "audiobooks" and identity in earlier_books:
             classified.append({"row": row.row, "category": row.category, "title": row.title, "status": "duplicate", "reason": "Already on your Books shelf from an earlier import.", "data": row.data})
             continue
         if identity in identities[row.category]:
@@ -682,6 +763,7 @@ def _preview_values(data: dict[str, Any] | None, extra: dict[str, Any] | None = 
     release = data.get("release_date")
     return {
         "playtime_minutes": (extra or {}).get("minutes"),
+        "progress": (extra or {}).get("progress"),
         "store_url": (extra or {}).get("store_url"),
         "creator": data.get("director") or data.get("artist") or data.get("author"),
         "year": data.get("year") if "year" in data else release.year if release else None,
@@ -735,6 +817,12 @@ def apply_classified(db: Session, user_id: int, classified: list[dict[str, Any]]
             db.add(record)
             added.append((item, record))
             created[item["category"]] += 1
+        db.flush()
+        progress_count = 0
+        for item, record in added:
+            checkpoint = (item.get("extra") or {}).get("progress")
+            if checkpoint and progress.stage_import_checkpoint(db, user_id, item["category"], record.id, checkpoint):
+                progress_count += 1
         playtime_count = game_playtime.save_from_import(
             db, user_id, added, [item for item in classified if item["status"] == "duplicate"])
         db.commit()
@@ -744,5 +832,5 @@ def apply_classified(db: Session, user_id: int, classified: list[dict[str, Any]]
     return {
         "created_count": len(ready), "duplicate_count": sum(item["status"] == "duplicate" for item in classified),
         "invalid_count": sum(item["status"] == "invalid" for item in classified), "by_category": created,
-        "playtime_count": playtime_count,
+        "playtime_count": playtime_count, "progress_count": progress_count,
     }

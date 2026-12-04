@@ -16,6 +16,7 @@ from typing import Iterable, Optional
 from sqlalchemy.orm import Session
 
 from . import models, title_pages
+from .import_formats import plain_book_title
 
 DIARY_ACTIONS = ("completed", "revisited")
 # Library category -> (title page kind, label, first-visit verb, repeat noun)
@@ -34,6 +35,7 @@ PUBLIC_DIARY_LIMIT = 24
 # Letterboxd diary dates have no time of day. Noon UTC keeps the same calendar day
 # for members anywhere from UTC-11 to UTC+11.
 IMPORTED_DATE_HOUR = 12
+BOOK_CATEGORIES = {"books", "audiobooks"}
 MAX_DIARY_IMPORT = 5000
 
 
@@ -246,46 +248,71 @@ def plan_letterboxd_import(db: Session, user_id: int, rows: list[dict]) -> list[
     Each row is {"title", "year", "date", "rewatch", "rating"} from import_formats.
     A first watch becomes a "Finished" entry and a rewatch a "Revisited" one.
     """
+    return plan_dated_import(db, user_id, [{**row, "category": "movies"} for row in rows])
+
+
+def plan_dated_import(db: Session, user_id: int, rows: list[dict]) -> list[dict]:
+    """Dated finishes from an export that are not already in the journal, ready to save.
+
+    Each row is {"category", "title", "year", "date", "rewatch", "rating"}; the
+    category is a library category from CATEGORIES.
+    """
+    rows = [row for row in rows if row.get("category") in CATEGORIES]
     if not rows:
         return []
     existing = {
-        (_key("movies", title)[1], action, occurred_at)
-        for title, action, occurred_at in db.query(
-            models.ActivityEntry.title, models.ActivityEntry.action, models.ActivityEntry.occurred_at,
-        ).filter(models.ActivityEntry.user_id == user_id, models.ActivityEntry.category == "movies",
+        (_key(category, title), action, occurred_at.date())
+        for category, title, action, occurred_at in db.query(
+            models.ActivityEntry.category, models.ActivityEntry.title, models.ActivityEntry.action,
+            models.ActivityEntry.occurred_at,
+        ).filter(models.ActivityEntry.user_id == user_id,
+                 models.ActivityEntry.category.in_({row["category"] for row in rows}),
                  models.ActivityEntry.action.in_(DIARY_ACTIONS))
     }
     today = datetime.utcnow().date()
     planned = []
     for row in rows[:MAX_DIARY_IMPORT]:
         title = (row.get("title") or "").strip()[:500]
-        watched = row.get("date")
-        if not title or watched is None or watched > today:
+        finished = row.get("date")
+        if not title or finished is None or finished > today:
             continue
-        occurred_at = datetime(watched.year, watched.month, watched.day, IMPORTED_DATE_HOUR)
+        occurred_at = datetime(finished.year, finished.month, finished.day, IMPORTED_DATE_HOUR)
         action = "revisited" if row.get("rewatch") else "completed"
-        identity = (_key("movies", title)[1], action, occurred_at)
+        # Same title, same kind of visit, same day: already in the journal, whatever the hour.
+        identity = (_key(row["category"], title), action, finished)
         if identity in existing:
             continue
         existing.add(identity)
-        planned.append({"title": title, "year": row.get("year"), "action": action,
+        planned.append({"category": row["category"], "title": title, "year": row.get("year"), "action": action,
                         "occurred_at": occurred_at, "rating": row.get("rating")})
     return planned
 
 
 def save_letterboxd_import(db: Session, user_id: int, planned: list[dict]) -> int:
     """Add the planned diary entries, linked to the library's film when exactly one matches."""
+    return save_dated_import(db, user_id, [{"category": "movies", **row} for row in planned])
+
+
+def save_dated_import(db: Session, user_id: int, planned: list[dict]) -> int:
+    """Add planned journal entries, each linked to its library item when exactly one matches."""
     if not planned:
         return 0
-    films: dict[str, list] = {}
-    for movie in db.query(models.Movie).filter(models.Movie.user_id == user_id):
-        films.setdefault(_key("movies", movie.title)[1], []).append(movie)
+    items: dict[tuple[str, str], list] = {}
+    for category in {row["category"] for row in planned}:
+        model = _model(category)
+        for item in db.query(model).filter(model.user_id == user_id):
+            items.setdefault(_key(category, item.title), []).append(item)
+            if category in BOOK_CATEGORIES:
+                # Books imported from Goodreads before Dec 4 2026 kept "(Series, #1)" in the title.
+                plain = plain_book_title(item.title or "")
+                if plain != item.title:
+                    items.setdefault(_key(category, plain), []).append(item)
     for row in planned:
-        matches = films.get(_key("movies", row["title"])[1], [])
+        matches = items.get(_key(row["category"], row["title"]), [])
         if row.get("year") and len(matches) > 1:
-            matches = [movie for movie in matches if movie.year == row["year"]] or matches
+            matches = [item for item in matches if getattr(item, "year", None) == row["year"]] or matches
         db.add(models.ActivityEntry(
-            user_id=user_id, category="movies", item_id=matches[0].id if len(matches) == 1 else None,
+            user_id=user_id, category=row["category"], item_id=matches[0].id if len(matches) == 1 else None,
             title=row["title"], action=row["action"], rating=row.get("rating"),
             source="import", occurred_at=row["occurred_at"],
         ))

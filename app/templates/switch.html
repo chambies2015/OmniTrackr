@@ -186,7 +186,7 @@
           <li>Choose to export your library. Goodreads builds the file and then offers a download link on the same page.</li>
           <li>Preview <code>goodreads_library_export.csv</code> in the Import Studio.</li>
         </ol>
-        <p>Title, author, publication year, your star rating, and your review come across, with stars doubled so 4 stars becomes 8/10. A book on your <code>read</code> shelf, or with a read date, is marked read. Books on to-read or currently-reading stay unread. Custom shelves and the dates themselves are not imported.</p>
+        <p>Title, author, the year the book first came out, your star rating, and your review come across, with stars doubled so 4 stars becomes 8/10. A series note such as "(Mistborn, #1)" is dropped from the title. A book on your <code>read</code> shelf, or with a read date, is marked read, and its read date goes in your Journal so it counts toward that year's goal. Audiobook editions go on the Audiobooks shelf. Books on to-read or currently-reading stay unread. Custom shelves are not imported.</p>
       <p class="switch-more"><a href="/switch/goodreads">The full Goodreads guide</a> has the field-by-field details and common questions.</p>
 </section>
 
@@ -198,7 +198,7 @@
           <li>Generate the export and download the CSV once it is ready.</li>
           <li>Preview it in the Import Studio. It is recognized automatically from its <code>Read Status</code> and <code>Star Rating</code> columns.</li>
         </ol>
-        <p>Only books with a <code>read</code> status are marked read. To-read, currently reading, paused, and did-not-finish books arrive unread, so they stay visible as unfinished. Your written review becomes a private note.</p>
+        <p>Only books with a <code>read</code> status are marked read. To-read, currently reading, paused, and did-not-finish books arrive unread, so they stay visible as unfinished. Your written review becomes a private note. A finished book's last read date goes in your Journal, and books you logged as audio go on the Audiobooks shelf.</p>
         <p>The StoryGraph's file has no publication year, so imported books have no year until you add one. It also means a book you already track with a year is still matched as a duplicate, because books are matched on title and author. Moods, pace, content warnings, and tags are not imported.</p>
       <p class="switch-more"><a href="/switch/storygraph">The full The StoryGraph guide</a> has the field-by-field details and common questions.</p>
 </section>
@@ -210,7 +210,7 @@
           <li>On MyAnimeList, open the list export page from your profile settings and export your anime list, your manga list, or both.</li>
           <li>Choose the downloaded file in the Import Studio and select <strong>Preview import</strong>.</li>
         </ol>
-        <p>Scores already use a ten-point scale and stay as they are. A completed status marks the series watched, or the manga read. Manga arrives on the Manga shelf, with your chapter and volume counts. Your comments become a private note. The episode count describes the whole series; it does not set the episode you are on, so set your place after importing.</p>
+        <p>Scores already use a ten-point scale and stay as they are. A completed status marks the series watched, or the manga read. Manga arrives on the Manga shelf, with your chapter and volume counts. Your comments become a private note. For anything you haven't completed, the episodes or chapters you've got through become where you left off, so a show on Watching opens at your episode.</p>
         <p>The XML file has no release years. A title you already track is still recognized as a duplicate, because a title with no year matches the same title in your library whatever its year. Older CSV conversions of a MyAnimeList list still work too.</p>
       <p class="switch-more"><a href="/switch/myanimelist">The full MyAnimeList and Kitsu guide</a> has the field-by-field details and common questions.</p>
 </section>
@@ -221,7 +221,7 @@
         <ul>
           <li><strong>Your list has to be public.</strong> If AniList says the list is private, make it visible in your AniList settings for a moment, or use a MyAnimeList-format XML export made with a community tool.</li>
           <li><strong>Scores keep their decimals.</strong> They are read on AniList's ten-point decimal scale whichever scoring system you display, so 85/100 becomes 8.5/10.</li>
-          <li><strong>Completed and rewatching mean finished.</strong> Planning, watching, paused, and dropped titles arrive unfinished.</li>
+          <li><strong>Completed and rewatching mean finished.</strong> Planning, watching, paused, and dropped titles arrive unfinished, at the episode or chapter AniList says you reached.</li>
           <li><strong>Manga and one-shots arrive on the Manga shelf and light novels arrive as books,</strong> and your AniList notes become private notes. English titles are used where AniList has one.</li>
         </ul>
       <p class="switch-more"><a href="/switch/anilist">The full AniList guide</a> has the field-by-field details and common questions.</p>

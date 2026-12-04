@@ -556,9 +556,35 @@ def _dated_lines_dec3() -> Change:
     )
 
 
+def _switch_imports_dec4() -> Change:
+    pages = (
+        ("/switch/goodreads",
+         "Updated the column table, the duplicates answer and “Series names, editions and authors”: series notes in "
+         "brackets are now dropped from titles, the year is the original publication year, and audio editions go on "
+         "the Audiobooks shelf. Added that the Date Read now goes in your Journal, with a question about read dates."),
+        ("/switch/storygraph",
+         "Updated the column table and “Did not finish, paused and audiobooks”: rows with the format audio now go on "
+         "the Audiobooks shelf, and the last read date goes in your Journal."),
+        ("/switch/myanimelist",
+         "Updated “Scores, statuses and where you are” and the lists of what comes across: watched episodes and read "
+         "chapters now become where you left off on unfinished titles."),
+        ("/switch/anilist",
+         "Updated “Your scores, whatever system you picked” and the lists of what comes across: AniList's progress "
+         "count now becomes where you left off on unfinished titles."),
+    )
+    return Change(
+        "2026-12-04", "update", "Four switching guides", "/switch",
+        "The Import Studio changed how it reads four exports, and the guides now describe the new behaviour. Goodreads "
+        "titles lose the series note in brackets and get their original publication year, audiobooks from Goodreads "
+        "and The StoryGraph go on the Audiobooks shelf, read dates from both go in the Journal, and MyAnimeList and AniList bring where you left off on "
+        "anything unfinished. Titles imported earlier aren't added again or changed by a second import.",
+        pages,
+    )
+
+
 def guide_changes() -> tuple[Change, ...]:
     """Every logged change to a guide or hub, newest first."""
-    changes = [_dated_lines_dec3(), _binge_nov29(), _dated_lines_nov28(), _binge_nov27(), _percy_jackson_season_three(), _dune_part_three(), _winter_recheck(), _dated_lines(), _binge_nov25(), _seasonal_formats(), _best_of_still_to_come(), *_awards_depth(), _binge_fourth_sections(), _switch_fixes(), _switch_sections(), _in_order_dates(),
+    changes = [_switch_imports_dec4(), _dated_lines_dec3(), _binge_nov29(), _dated_lines_nov28(), _binge_nov27(), _percy_jackson_season_three(), _dune_part_three(), _winter_recheck(), _dated_lines(), _binge_nov25(), _seasonal_formats(), _best_of_still_to_come(), *_awards_depth(), _binge_fourth_sections(), _switch_fixes(), _switch_sections(), _in_order_dates(),
                _binge_sections(), _if_you_liked_decks(), _best_of_decks(), _hubs(), *_grammys(),
                _if_you_liked_questions(), _edition_notes(), _spring_tv_dates()]
     return tuple(sorted(changes, key=lambda change: change.date, reverse=True))

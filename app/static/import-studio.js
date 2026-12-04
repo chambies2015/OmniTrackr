@@ -32,7 +32,7 @@ const importStudioSources = {
 const IMPORT_STUDIO_STRUCTURED = /\.(zip|xml|gz|json|opml)$/i;
 const ANILIST_QUERY = `query ($name: String, $type: MediaType) {
   MediaListCollection(userName: $name, type: $type) {
-    lists { name entries { status score(format: POINT_10_DECIMAL) notes
+    lists { name entries { status progress score(format: POINT_10_DECIMAL) notes
       media { id format episodes chapters volumes seasonYear startDate { year } title { english romaji } } } }
   }
 }`;
@@ -241,7 +241,9 @@ function renderImportStudioValues(item) {
     value.rating == null ? 'Not rated' : `${value.rating}/10`, value.completed ? labels[1] : labels[2],
     value.genre, value.seasons == null ? null : `${value.seasons} seasons`, value.episodes == null ? null : `${value.episodes} episodes`,
     value.playtime_minutes == null ? null : value.playtime_minutes > 0
-      ? `${(value.playtime_minutes / 60).toLocaleString(undefined, {maximumFractionDigits: 1})} h played` : 'Never launched on Steam'].filter(value => value !== null && value !== undefined && value !== '');
+      ? `${(value.playtime_minutes / 60).toLocaleString(undefined, {maximumFractionDigits: 1})} h played` : 'Never launched on Steam',
+    value.progress && Number.isInteger(value.progress.position)
+      ? `Up to ${value.progress.unit} ${value.progress.position.toLocaleString()}` : null].filter(value => value !== null && value !== undefined && value !== '');
   box.appendChild(importStudioElement('p', facts.join(' · ')));
   if (value.store_url && /^https:\/\/store\.steampowered\.com\/app\/\d+\/$/.test(value.store_url)) {
     const link = importStudioElement('a', 'Steam store page');
@@ -270,7 +272,10 @@ function importStudioPlaytimeText(count) {
   return `${count} ${count === 1 ? 'game' : 'games'} already in your library will get ${count === 1 ? 'its' : 'their'} hours from Steam updated. Nothing else about ${count === 1 ? 'it' : 'them'} changes.`;
 }
 
-function importStudioDiaryText(count) {
+function importStudioDiaryText(count, source) {
+  if (source === 'goodreads' || source === 'storygraph') {
+    return `${count} read ${count === 1 ? 'date' : 'dates'} will be added to your Journal as Finished, on the day the file gives. Your diary, reading goal and Year in Review count them.`;
+  }
   return `${count} Letterboxd diary ${count === 1 ? 'date' : 'dates'} will be added to your Journal: first watches as Finished, rewatches as Revisited. Your diary calendar fills in with them.`;
 }
 
@@ -286,7 +291,7 @@ function renderImportStudioPreview(data, focusId) {
   if (importStudioSources[data.detected_source]) {
     results.appendChild(importStudioElement('p', `Read as ${importStudioSources[data.detected_source]}.`, 'info-text import-studio__source'));
   }
-  if (data.diary_count) results.appendChild(importStudioElement('p', importStudioDiaryText(data.diary_count), 'info-text import-studio__diary'));
+  if (data.diary_count) results.appendChild(importStudioElement('p', importStudioDiaryText(data.diary_count, data.detected_source), 'info-text import-studio__diary'));
   if (data.playtime_refresh_count) results.appendChild(importStudioElement('p', importStudioPlaytimeText(data.playtime_refresh_count), 'info-text import-studio__diary'));
   results.append(importStudioElement('p', 'Review the values from your file below. Notes stay private. Filtering this preview does not change which ready rows will be imported.', 'info-text'));
   const controls = importStudioElement('div', undefined, 'import-studio__review-controls');
@@ -418,6 +423,7 @@ function renderImportStudioCompletion(data) {
   summary.append(importStudioMetric(data.created_count, 'Titles added'), importStudioMetric(data.duplicate_count, 'Duplicates kept'), importStudioMetric(data.invalid_count, 'Rows skipped'));
   if (data.diary_created) summary.appendChild(importStudioMetric(data.diary_created, 'Diary dates added'));
   if (data.playtime_count) summary.appendChild(importStudioMetric(data.playtime_count, 'Games with Steam hours saved'));
+  if (data.progress_count) summary.appendChild(importStudioMetric(data.progress_count, 'Places saved in unfinished series'));
   results.append(heading, summary);
   if (data.invalid_count) results.appendChild(importStudioElement('p', 'Your source file is still selected. Preview again and choose Needs attention to review skipped rows. Fix those rows in your file, then choose the corrected file and preview it.', 'info-text'));
   const actions = importStudioElement('div', undefined, 'import-studio__actions');
