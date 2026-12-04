@@ -28,7 +28,27 @@ def _money(value: float) -> str:
     return f"${value:,.0f}" if float(value).is_integer() else f"${value:,.2f}"
 
 
+def _calendar_html(db: Session) -> str:
+    """Dec 2026 to the end of 2027: the hosting calendar's summary takes the monthly meter's place. Both count the
+    same payments, and "December's hosting 0%" next to a calendar for 2027 would say two things about one coffee."""
+    from .. import hosting_calendar as hc
+    if hc._now() >= hc.COUNT_UNTIL or not hc.day_cost():
+        return ""
+    cal = hc.build(db)
+    from .hosting_calendar import _status_line, _strip_html
+    return ('<section class="support-goal support-goal--calendar" aria-labelledby="goal-heading">'
+            f'<div class="support-goal__head"><h2 id="goal-heading">{hc.YEAR} hosting</h2>'
+            f'<p><strong>{cal.covered}</strong> of {hc.DAYS_IN_YEAR} days covered</p></div>'
+            f'{_strip_html(cal)}'
+            f'<p class="support-goal__start">{_e(_status_line(cal))}</p>'
+            f'<p class="hc-goal-link"><a href="{hc.PATH}">Open the {hc.YEAR} calendar</a> and pick the day '
+            'your coffee covers.</p></section>')
+
+
 def _goal_html(db: Session) -> str:
+    calendar = _calendar_html(db)
+    if calendar:
+        return calendar
     progress = supporters.goal_progress(db)
     if progress is None:
         return ""

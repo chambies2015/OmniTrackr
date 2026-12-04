@@ -75,7 +75,9 @@ PAGE_PLACES = {
 # Ko-fi buttons on other pages that go straight to Ko-fi (Nov 23 2026: the note at the end of each written guide).
 # Nov 23 2026: the Ko-fi buttons on /supporters/gift, the page for buying someone a gift.
 # Nov 29 2026: "Keep this theme" under Settings → Supporter's theme preview.
-KOFI_ELSEWHERE = {"guide": "End of a written guide", "gift": "Gift page", "app_try": "Theme preview in Settings"}
+# Dec 4 2026: the Ko-fi buttons on /supporters/2027, the 2027 hosting calendar.
+KOFI_ELSEWHERE = {"guide": "End of a written guide", "gift": "Gift page", "app_try": "Theme preview in Settings",
+                  "calendar": "2027 hosting calendar"}
 SOURCE_RE = re.compile(r"^[a-z_]{1,16}$")
 
 
@@ -230,6 +232,11 @@ def candidate(db: Session, user: models.User, row: Optional[models.SupportAsk], 
     return None
 
 
+def hosting_year() -> int:
+    from .hosting_calendar import YEAR
+    return YEAR
+
+
 def founding_key() -> str:
     return f"founding:{supporters.FOUNDING_BEFORE.year - 1}"
 
@@ -281,7 +288,8 @@ def copy_for(db: Session, user: models.User, moment: str, key: str, facts: Optio
                  else "Founding supporter closes on December 31")
         return {"eyebrow": "Last day" if days == 1 else f"{days} days left", "title": title,
                 "body": "Anyone whose support starts before 2027 stays a founding supporter for good, with the ★ badge "
-                        f"and the gold color whenever they're supporting. {number_line(db)} {coffee}",
+                        f"and the gold color whenever they're supporting. {number_line(db)} {coffee} "
+                        f"You can also put your name on the day it covers in {hosting_year()}.",
                 "action": "Buy a $3 coffee"}
     if moment == "titles":
         return {"eyebrow": f"{_number(facts['titles'])} titles tracked", "title": f"Your library passed {_number(value)}",
@@ -630,4 +638,6 @@ def stats(db: Session, days: int, now: datetime) -> dict:
         "converted_total": sum(row["count"] for row in converted),
         "looks_saved": get("look_saved"),
         "looks_used": get("look_used"),
+        "calendar_seen": get("calendar_seen"),
+        "calendar_picks": get("calendar_pick"),
     }
