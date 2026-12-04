@@ -30,6 +30,7 @@ from .middleware import SecurityHeadersMiddleware, BotFilterMiddleware, CSRFProt
 from .site_traffic import RECORDER as TRAFFIC_RECORDER, SiteTrafficMiddleware
 from .html_finish import HtmlFinishMiddleware
 from .slash_redirects import PermanentSlashRedirectMiddleware
+from .head_requests import HeadAsGetMiddleware
 from . import digest as digest_emails
 from . import funnel, start_flow
 from .dependencies import get_db, get_current_user, get_optional_current_user
@@ -241,6 +242,8 @@ app.add_middleware(CompressionMiddleware)
 app.add_middleware(SecurityHeadersMiddleware)
 app.add_middleware(BotFilterMiddleware)
 app.add_middleware(RateLimitMiddleware)
+# Between rate limits and traffic counting: HEAD runs as GET inside, and traffic never counts HEAD.
+app.add_middleware(HeadAsGetMiddleware)
 app.add_middleware(SiteTrafficMiddleware)
 
 ENVIRONMENT = os.getenv("ENVIRONMENT", "development").lower()

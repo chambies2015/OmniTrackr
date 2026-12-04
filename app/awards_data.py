@@ -718,10 +718,15 @@ SHOWS = {
                 "2026.",
             )),
             ("oscars", "What the Globes say about the Oscars", (
-                "The Globes come early. Nominations are out on December 7, five weeks before Oscar nominations voting "
-                "opens, and the ceremony is over the day before that voting starts. That makes them the first big "
-                "list of the film season, but the voters are journalists rather than people who make films, and the "
-                "split categories hand two films a best picture prize every year.",
+                Dated("The Globes come early. Nominations are out on December 7, five weeks before Oscar nominations "
+                      "voting opens, and the ceremony is over the day before that voting starts. That makes them the "
+                      "first big list of the film season, but the voters are journalists rather than people who make "
+                      "films, and the split categories hand two films a best picture prize every year.",
+                      ("2026-12-07",
+                       "The Globes come early. Nominations came out on December 7, five weeks before Oscar nominations "
+                       "voting opens, and the ceremony is over the day before that voting starts. That makes them the "
+                       "first big list of the film season, but the voters are journalists rather than people who make "
+                       "films, and the split categories hand two films a best picture prize every year.")),
                 "The last three years show how that plays out. In 2024 Oppenheimer won the drama prize and then Best "
                 "Picture at the Oscars. In 2025 the Globes went to The Brutalist and Emilia Pérez, and the Oscar went "
                 "to Anora, which won neither. Last January Hamnet won drama and One Battle After Another won musical "
