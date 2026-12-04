@@ -165,3 +165,15 @@ def test_parse_day():
     assert hc.parse_day("2027-02-29") is None
     assert hc.parse_day("2028-01-01") is None
     assert hc.parse_day("junk") is None
+
+
+def test_a_pick_the_money_no_longer_covers_does_not_block_the_day(client, db_session):
+    ana, ben = member(db_session, "ana"), member(db_session, "ben")
+    pay(client, "c-1", "ana@example.com", amount="3.00")
+    pay(client, "c-2", "ben@example.com", amount="3.00")
+    hc.pick(db_session, ana, date(2027, 5, 1))
+    db_session.query(models.KofiPayment).filter_by(message_id="c-1").update({"dismissed_at": datetime.utcnow()})
+    db_session.commit()
+    hc.pick(db_session, ben, date(2027, 5, 1))
+    day = hc.build(db_session).days[date(2027, 5, 1)]
+    assert day == {"user_id": ben.id, "picked": True}

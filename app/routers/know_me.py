@@ -341,6 +341,10 @@ def _manager(db: Session, quiz) -> str:
         + ('<p class="km-hint">People have played, so these are fixed now. A new set clears the board.</p>'
            if played else '<p class="km-hint">Take out any you\'d rather not ask. Once someone plays, they\'re '
                           'fixed.</p>')
+        + (f'<p class="km-hint">{km.plural(view["closed"], "question is", "questions are")} about a shelf you\'ve '
+           'hidden or made private since, so players don\'t see '
+           + ("it" if view["closed"] == 1 else "them") + '. A new set leaves that shelf out.</p>'
+           if view["closed"] else "")
         + _question_list(view["questions"], removable=removable)
         + '<p class="km-status" data-km-questions-status role="status" aria-live="polite"></p></section>'
         '<section class="km-card km-settings" id="settings" aria-labelledby="kmSettingsTitle">'
@@ -369,6 +373,12 @@ def play_page(token: str, request: Request, user=Depends(get_optional_current_us
                         "link, or make your own.",
                         (("Make my own", "/know-me"), ("See what OmniTrackr does", "/about")))
     owner = user is not None and user.id == quiz.user_id
+    live = km.live_questions(db, quiz)
+    if not live:
+        return _message("Quiz closed", "This quiz is closed for now",
+                        "Every question was about a shelf its owner has since made private, so there's nothing to "
+                        "play. Ask them for a new set, or make your own.",
+                        (("Make my own", "/know-me"), ("See what OmniTrackr does", "/about")))
     if not owner and _person(request):
         db.query(models.KnowMeQuiz).filter(models.KnowMeQuiz.id == quiz.id).update(
             {models.KnowMeQuiz.opened: models.KnowMeQuiz.opened + 1}, synchronize_session=False)
@@ -376,7 +386,7 @@ def play_page(token: str, request: Request, user=Depends(get_optional_current_us
         if user is None:
             funnel.record("know_me_link_opened", request)
     stats = km.stats(db, quiz)
-    questions = km.public_questions(km.named(km.questions_of(quiz), quiz.name))
+    questions = km.public_questions(km.named(live, quiz.name))
     played = None
     mine = km.play_of(db, quiz, user)
     if mine is not None:
@@ -584,7 +594,7 @@ def check_answer(request: Request, token: str, payload: Checking, response: Resp
     _private(response)
     quiz = _playable(db, token)
     try:
-        return km.check(quiz, payload.index, payload.choice)
+        return km.check(quiz, payload.index, payload.choice, km.live_questions(db, quiz))
     except km.QuizError as error:
         _fail(error)
 
@@ -596,7 +606,7 @@ def finish_play(token: str, payload: Finishing, request: Request, response: Resp
     quiz = _playable(db, token)
     if (payload.website or "").strip():
         # Form bots fill every box. Answer like a real play so they learn nothing, and keep nothing.
-        return {"score": 0, "total": len(km.questions_of(quiz)), "place": 1, "board": []}
+        return {"score": 0, "total": len(km.live_questions(db, quiz)), "place": 1, "board": []}
     from ..visitor_identity import client_address
     try:
         play, place = km.finish(db, quiz, list(payload.choices), user=user, guest_name=payload.name,

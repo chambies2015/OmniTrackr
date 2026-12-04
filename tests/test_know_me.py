@@ -325,3 +325,49 @@ def test_site_wiring():
     assert site_traffic.PRIVATE_LINK.match("/know-me/q/abcdefghijklmnopqrstu")
     privacy = (ROOT / "app" / "templates" / "privacy.html").read_text(encoding="utf-8")
     assert "Taste quiz:" in privacy
+
+
+def test_a_shelf_made_private_later_drops_out_of_the_played_quiz(client, db_session):
+    maya = make_user(db_session, "maya")
+    fill(db_session, maya)
+    made = make_quiz(client, maya)
+    token = token_of(made["path"])
+    stored = km.questions_of(km.mine(db_session, maya.id))
+    about_books = [q for q in stored if q.get("format") == "Books"
+                   or (q["type"] == "most" and any(o["label"] == "Books" for o in q["options"]))]
+    assert about_books, "the seed should write at least one question about the Books shelf"
+    maya.books_private = True
+    db_session.commit()
+    sign_out(client)
+    data = page_data(client.get(made["path"]).text)
+    assert len(data["questions"]) == len(stored) - len(about_books)
+    shown = json.dumps(data["questions"])
+    for title in ("Fourth Wing", "Project Hail Mary", "Intermezzo", "Piranesi"):
+        assert title not in shown
+    # Answers are checked against the same shorter list, and a full answer sheet of that length scores.
+    live = km.live_questions(db_session, km.mine(db_session, maya.id))
+    check = client.post(f"/api/know-me/q/{token}/check", json={"index": 0, "choice": live[0]["answer"]})
+    assert check.status_code == 200 and check.json()["correct"] is True
+    done = client.post(f"/api/know-me/q/{token}/plays",
+                       json={"choices": [q["answer"] for q in live], "name": "Sam"})
+    assert done.status_code == 200 and done.json()["score"] == done.json()["total"] == len(live)
+    # The owner still sees every question, with a note about the left-out ones.
+    sign_in(client, maya)
+    assert "hidden or made private since" in client.get("/know-me").text
+
+
+def test_a_quiz_with_every_shelf_closed_is_not_playable(client, db_session):
+    maya = make_user(db_session, "maya")
+    fill(db_session, maya)
+    made = make_quiz(client, maya)
+    quiz = km.mine(db_session, maya.id)
+    # The library-wide count question names no shelf; keep only shelf questions for this check.
+    quiz.questions = json.dumps([q for q in km.questions_of(quiz) if q["type"] != "count"])
+    maya.books_private = True
+    maya.movies_private = True
+    db_session.commit()
+    sign_out(client)
+    page = client.get(made["path"])
+    assert page.status_code == 404 and "closed for now" in page.text
+    done = client.post(f"/api/know-me/q/{token_of(made['path'])}/plays", json={"choices": [], "name": "Sam"})
+    assert done.status_code == 409
