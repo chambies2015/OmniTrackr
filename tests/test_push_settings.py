@@ -62,7 +62,7 @@ def test_quiet_defaults_push_only_what_is_worth_a_buzz():
     assert chosen == {"releases": True, "episodes": True, "streaming": True, "clubs": True, "recommendations": True, "friends": True,
                       "discussions": True, "shelf_talk": False, "club_talk": False, "milestones": False, "memories": False,
                       "followers": False, "reminders": True, "together": True,
-                      "swaps": True, "yearbook": True, "time_capsule": True, "bingo": True}
+                      "swaps": True, "yearbook": True, "time_capsule": True, "know_me": True, "bingo": True}
     assert web_push.wants(None, "bingo_line") and web_push.wants(None, "bingo_full")
     assert web_push.wants(None, "release_day") and web_push.wants(None, "club_pick")
     assert web_push.wants(None, "together_note") and web_push.wants(None, "together_ahead")
