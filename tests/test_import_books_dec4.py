@@ -103,3 +103,78 @@ def test_paperback_and_audio_copies_in_one_file_both_import(authenticated_client
     )
     preview = authenticated_client.post("/import-studio/preview/", files=upload("sg.csv", content), data={"source": "auto"}).json()
     assert [row["status"] for row in preview["preview"]] == ["ready", "ready"]
+
+
+GOODREADS_DATED = (
+    "Book Id,Title,Author,My Rating,Binding,Year Published,Exclusive Shelf,Date Read\n"
+    '1,"The Way of Kings (The Stormlight Archive, #1)",Brandon Sanderson,5,Audible Audio,2010,read,2026/03/14\n'
+    "2,Piranesi,Susanna Clarke,4,Paperback,2020,read,2025/11/02\n"
+    "3,Dune,Frank Herbert,0,Paperback,1965,to-read,\n"
+    "4,Circe,Madeline Miller,4,Paperback,2018,read,\n"
+    "5,Future Book,Someone,0,Paperback,2030,read,2099/01/01\n"
+)
+
+
+def test_goodreads_read_dates_become_journal_finishes(authenticated_client, db_session):
+    files = upload("goodreads_library_export.csv", GOODREADS_DATED)
+    preview = authenticated_client.post("/import-studio/preview/", files=files, data={"source": "auto"}).json()
+    assert preview["diary_count"] == 2
+    applied = authenticated_client.post(
+        "/import-studio/apply/", files=upload("goodreads_library_export.csv", GOODREADS_DATED),
+        data={"source": "auto", "fingerprint_confirmation": preview["fingerprint"]},
+    ).json()
+    assert applied["diary_created"] == 2
+    entries = {(e.category, e.title, e.action, e.occurred_at.date().isoformat(), e.source)
+               for e in db_session.query(models.ActivityEntry).all()}
+    assert entries == {
+        ("audiobooks", "The Way of Kings", "completed", "2026-03-14", "import"),
+        ("books", "Piranesi", "completed", "2025-11-02", "import"),
+    }
+    kings = db_session.query(models.Audiobook).filter_by(title="The Way of Kings").one()
+    linked = db_session.query(models.ActivityEntry).filter_by(title="The Way of Kings").one()
+    assert linked.item_id == kings.id and linked.rating == 10
+    # The same file again adds nothing to the journal.
+    again = authenticated_client.post("/import-studio/preview/", files=upload("goodreads_library_export.csv", GOODREADS_DATED),
+                                      data={"source": "auto"}).json()
+    assert again["diary_count"] == 0
+
+
+def test_storygraph_last_date_read_is_used(authenticated_client, db_session):
+    content = (
+        "Title,Authors,Format,Read Status,Last Date Read,Star Rating\n"
+        "Project Hail Mary,Andy Weir,audio,read,2026/07/04,4.5\n"
+        "The Overstory,Richard Powers,hardcover,did-not-finish,2026/05/01,\n"
+    )
+    preview = authenticated_client.post("/import-studio/preview/", files=upload("sg.csv", content), data={"source": "auto"}).json()
+    assert preview["diary_count"] == 1
+    authenticated_client.post("/import-studio/apply/", files=upload("sg.csv", content),
+                              data={"source": "auto", "fingerprint_confirmation": preview["fingerprint"]})
+    entry = db_session.query(models.ActivityEntry).one()
+    assert (entry.category, entry.title, entry.occurred_at.date().isoformat()) == ("audiobooks", "Project Hail Mary", "2026-07-04")
+
+
+def test_a_read_date_links_to_a_book_imported_the_old_way(authenticated_client, db_session):
+    user = db_session.query(models.User).filter(models.User.id == 1).first() or db_session.query(models.User).first()
+    old = models.Book(title="Mistborn: The Final Empire (Mistborn, #1)", author="Brandon Sanderson", year=2006, read=True, user_id=user.id)
+    db_session.add(old)
+    db_session.commit()
+    content = ('Title,Author,My Rating,Exclusive Shelf,Date Read\n'
+               '"Mistborn: The Final Empire (Mistborn, #1)",Brandon Sanderson,4,read,2024/02/02\n')
+    preview = authenticated_client.post("/import-studio/preview/", files=upload("gr.csv", content), data={"source": "auto"}).json()
+    assert preview["ready_count"] == 0 and preview["diary_count"] == 1
+    authenticated_client.post("/import-studio/apply/", files=upload("gr.csv", content),
+                              data={"source": "auto", "fingerprint_confirmation": preview["fingerprint"]})
+    entry = db_session.query(models.ActivityEntry).one()
+    assert entry.item_id == old.id
+    assert db_session.query(models.Book).count() == 1
+
+
+def test_a_finish_already_logged_that_day_is_not_added_again(authenticated_client, db_session):
+    from datetime import datetime
+    user = db_session.query(models.User).filter(models.User.id == 1).first() or db_session.query(models.User).first()
+    db_session.add(models.ActivityEntry(user_id=user.id, category="books", title="Piranesi", action="completed",
+                                        occurred_at=datetime(2025, 11, 2, 21, 40)))
+    db_session.commit()
+    content = "Title,Author,My Rating,Exclusive Shelf,Date Read\nPiranesi,Susanna Clarke,4,read,2025/11/02\n"
+    preview = authenticated_client.post("/import-studio/preview/", files=upload("gr.csv", content), data={"source": "auto"}).json()
+    assert preview["diary_count"] == 0

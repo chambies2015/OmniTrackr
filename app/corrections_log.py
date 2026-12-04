@@ -561,10 +561,10 @@ def _switch_imports_dec4() -> Change:
         ("/switch/goodreads",
          "Updated the column table, the duplicates answer and “Series names, editions and authors”: series notes in "
          "brackets are now dropped from titles, the year is the original publication year, and audio editions go on "
-         "the Audiobooks shelf."),
+         "the Audiobooks shelf. Added that the Date Read now goes in your Journal, with a question about read dates."),
         ("/switch/storygraph",
          "Updated the column table and “Did not finish, paused and audiobooks”: rows with the format audio now go on "
-         "the Audiobooks shelf."),
+         "the Audiobooks shelf, and the last read date goes in your Journal."),
         ("/switch/myanimelist",
          "Updated “Scores, statuses and where you are” and the lists of what comes across: watched episodes and read "
          "chapters now become where you left off on unfinished titles."),
@@ -576,7 +576,7 @@ def _switch_imports_dec4() -> Change:
         "2026-12-04", "update", "Four switching guides", "/switch",
         "The Import Studio changed how it reads four exports, and the guides now describe the new behaviour. Goodreads "
         "titles lose the series note in brackets and get their original publication year, audiobooks from Goodreads "
-        "and The StoryGraph go on the Audiobooks shelf, and MyAnimeList and AniList bring where you left off on "
+        "and The StoryGraph go on the Audiobooks shelf, read dates from both go in the Journal, and MyAnimeList and AniList bring where you left off on "
         "anything unfinished. Titles imported earlier aren't added again or changed by a second import.",
         pages,
     )

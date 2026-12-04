@@ -142,17 +142,18 @@ GUIDES: dict[str, dict] = {
             ("Binding says audio (Audible Audio, Audio CD, MP3 CD)", "Goes on the Audiobooks shelf instead of Books"),
             ("My Rating (stars)", "Rating out of 10: 4 stars becomes 8/10. Unrated books stay unrated."),
             ("Exclusive Shelf is read, or a Date Read exists", "Marked read"),
+            ("Date Read", "A Finished entry in your Journal on that day, so the book counts toward that year"),
             ("to-read and currently-reading", "Unread"),
             ("My Review", "A private note"),
         ],
         "stays": [
-            "Custom shelves and the dates themselves.",
+            "Custom shelves, and the dates of earlier rereads. Only the latest Date Read is in the file.",
             "Private notes, page counts and the average rating from other readers.",
             "Your Goodreads friends and groups. Invite the friends you want to keep up with once you're set up.",
         ],
         "after": [
             "Choose one or two to-read books for Next Up.",
-            "Set this year's reading goal. Books you already marked read this year count toward it.",
+            "Set this year's reading goal. Books with a Date Read in this year count toward it, and toward your Year in Review.",
             "Add the narrator and listening hours to the audiobooks that came across. Goodreads doesn't record either.",
         ],
         "faq": [
@@ -162,6 +163,10 @@ GUIDES: dict[str, dict] = {
              "Not when the title and author match. A match is skipped and your entry stays as it is. The series note "
              "Goodreads adds to some titles, such as (Mistborn, #1), is ignored when matching, so Mistborn (Mistborn, #1) "
              "and a Mistborn you added yourself count as the same book."),
+            ("Do my read dates come across?",
+             "The latest one for each book does. Goodreads keeps one Date Read per book, and it becomes a Finished entry in "
+             "your Journal on that day, so your diary, yearly goal and Year in Review all count it. Importing the same file "
+             "again doesn't add the date twice. Books with no Date Read are still marked read, just without a day."),
             ("I also have a StoryGraph account. Can I import both?",
              'Yes. Import one, then the other. Books that appear in both are created once. See the <a href="/switch/storygraph">StoryGraph guide</a>.'),
         ],
@@ -195,11 +200,12 @@ GUIDES: dict[str, dict] = {
             ("to-read, currently-reading, paused, did-not-finish", "Unread"),
             ("Review", "A private note"),
             ("Format is audio", "Goes on the Audiobooks shelf instead of Books"),
+            ("Last Date Read, on a book marked read", "A Finished entry in your Journal on that day"),
         ],
         "stays": [
             "Moods, pace, content warnings and tags.",
             "Publication years, which aren't in the file. Books arrive without a year until you add one.",
-            "Reading dates and read counts.",
+            "Read counts, and every read date except the last.",
         ],
         "after": [
             "Look through did-not-finish books. They arrive unfinished, so they're easy to find and remove if you don't want them.",

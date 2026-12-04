@@ -44,6 +44,15 @@ ANILIST_FINISHED = {"COMPLETED", "REPEATING"}
 ANILIST_BOOK_FORMATS = {"NOVEL"}
 
 Row = dict[str, str]
+# Goodreads writes the series into the title: "The Name of the Wind (The Kingkiller Chronicle, #1)".
+# Only a trailing bracket holding "#" and a number counts, so "(500) Days of Summer" is left alone.
+SERIES_SUFFIX = re.compile(r"\s+\((?=[^()]*#\s*\d)[^()]*\)\s*$")
+
+
+def plain_book_title(title: str) -> str:
+    """The title without a Goodreads-style series note, or the title as given if that's all it is."""
+    plain = SERIES_SUFFIX.sub("", title).strip()
+    return plain or title
 
 
 def is_structured(content: bytes, filename: str) -> bool:

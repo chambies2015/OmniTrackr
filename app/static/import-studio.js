@@ -272,7 +272,10 @@ function importStudioPlaytimeText(count) {
   return `${count} ${count === 1 ? 'game' : 'games'} already in your library will get ${count === 1 ? 'its' : 'their'} hours from Steam updated. Nothing else about ${count === 1 ? 'it' : 'them'} changes.`;
 }
 
-function importStudioDiaryText(count) {
+function importStudioDiaryText(count, source) {
+  if (source === 'goodreads' || source === 'storygraph') {
+    return `${count} read ${count === 1 ? 'date' : 'dates'} will be added to your Journal as Finished, on the day the file gives. Your diary, reading goal and Year in Review count them.`;
+  }
   return `${count} Letterboxd diary ${count === 1 ? 'date' : 'dates'} will be added to your Journal: first watches as Finished, rewatches as Revisited. Your diary calendar fills in with them.`;
 }
 
@@ -288,7 +291,7 @@ function renderImportStudioPreview(data, focusId) {
   if (importStudioSources[data.detected_source]) {
     results.appendChild(importStudioElement('p', `Read as ${importStudioSources[data.detected_source]}.`, 'info-text import-studio__source'));
   }
-  if (data.diary_count) results.appendChild(importStudioElement('p', importStudioDiaryText(data.diary_count), 'info-text import-studio__diary'));
+  if (data.diary_count) results.appendChild(importStudioElement('p', importStudioDiaryText(data.diary_count, data.detected_source), 'info-text import-studio__diary'));
   if (data.playtime_refresh_count) results.appendChild(importStudioElement('p', importStudioPlaytimeText(data.playtime_refresh_count), 'info-text import-studio__diary'));
   results.append(importStudioElement('p', 'Review the values from your file below. Notes stay private. Filtering this preview does not change which ready rows will be imported.', 'info-text'));
   const controls = importStudioElement('div', undefined, 'import-studio__review-controls');

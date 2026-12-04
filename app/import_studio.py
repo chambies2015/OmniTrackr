@@ -16,6 +16,7 @@ from sqlalchemy.orm import Session
 
 from . import game_playtime, import_formats, models, progress, schemas, steam, text_limits
 from .import_formats import MAX_IMPORT_ROWS
+from .import_formats import plain_book_title as _plain_book_title
 
 
 MAX_IMPORT_BYTES = 5 * 1024 * 1024
@@ -46,9 +47,6 @@ IMDB_SKIPPED_TYPES = {
 STORYGRAPH_FINISHED = {"read"}
 # The place an anime or manga export records for an unfinished title becomes a private checkpoint.
 PROGRESS_UNITS = {"anime": "episode", "manga": "chapter", "books": "chapter"}
-# Goodreads writes the series into the title: "The Name of the Wind (The Kingkiller Chronicle, #1)".
-# Only a trailing bracket holding "#" and a number counts, so "(500) Days of Summer" is left alone.
-SERIES_SUFFIX = re.compile(r"\s+\((?=[^()]*#\s*\d)[^()]*\)\s*$")
 # A Goodreads Binding or StoryGraph Format containing one of these is an audiobook.
 AUDIO_FORMAT_WORDS = ("audio", "mp3")
 # Sources whose export is never a spreadsheet, with what to choose instead.
@@ -219,12 +217,6 @@ def _date(value: str) -> datetime | None:
 
 def _completed_status(value: str) -> bool:
     return _clean(value).lower() in {"read", "watched", "completed", "complete", "finished"}
-
-
-def _plain_book_title(title: str) -> str:
-    """The title without a Goodreads-style series note, or the title as given if that's all it is."""
-    plain = SERIES_SUFFIX.sub("", title).strip()
-    return plain or title
 
 
 def _is_audio_format(value: str) -> bool:
@@ -581,6 +573,51 @@ def parse_csv(
             title = _field(row, normalized_mapping, "title", "title", "name", "series title") or f"Row {number}"
             parsed.append(ParsedRow(number, None, text_limits.shorten(title, text_limits.TITLE_MAX), None, _error_message(exc)))
     return detected, parsed
+
+
+# Where each book export keeps the day a book was finished.
+BOOK_DIARY_DATE_COLUMNS = {"goodreads": "date read", "storygraph": "last date read"}
+
+
+def _book_date(value: str):
+    cleaned = _clean(value)[:10]
+    for pattern in ("%Y/%m/%d", "%Y-%m-%d"):
+        try:
+            return datetime.strptime(cleaned, pattern).date()
+        except ValueError:
+            continue
+    return None
+
+
+def book_diary(content: bytes, detected: str, filename: str = "") -> list[dict[str, Any]]:
+    """Dated finishes in a Goodreads or StoryGraph CSV: {"category", "title", "year", "date", "rewatch", "rating"}.
+
+    Only books the file marks read count, on the day it gives. Rows the preview can't
+    read, and every other source, give nothing.
+    """
+    column = BOOK_DIARY_DATE_COLUMNS.get(detected)
+    if not column or import_formats.is_structured(content, filename):
+        return []
+    try:
+        rows, _ = _read_csv(content)
+    except (ValueError, csv.Error):
+        return []
+    finishes = []
+    for row in rows:
+        finished = _book_date(_first(row, column))
+        if finished is None:
+            continue
+        try:
+            category, data = _source_row(detected, row, None, {})
+        except ValueError:
+            continue
+        if not (data.get("read") or data.get("listened")):
+            continue
+        finishes.append({"category": category, "title": text_limits.shorten(data["title"], text_limits.TITLE_MAX),
+                         "year": data.get("year") or None, "date": finished, "rewatch": False,
+                         "rating": data.get("rating")})
+    finishes.sort(key=lambda finish: finish["date"])
+    return finishes
 
 
 def _parse_structured(content: bytes, filename: str, source: str) -> tuple[str, list[ParsedRow]]:
