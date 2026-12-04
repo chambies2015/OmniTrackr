@@ -387,22 +387,75 @@ async function openCollectionPicker(category, itemId, itemTitle) {
   if (!options || !title) return;
   title.textContent = `Choose a collection for ${target.itemTitle}.`;
   options.replaceChildren();
-  if (!collections.length) {
-    const empty = document.createElement('p');
-    empty.textContent = 'Create your first collection in the Collections tab, then come back to add this item.';
-    options.appendChild(empty);
-  } else {
-    collections.forEach((collection) => {
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'collection-picker-modal__option';
-      button.dataset.action = 'add-to-collection';
-      button.dataset.collectionId = collection.id;
-      button.textContent = collection.name;
-      options.appendChild(button);
-    });
-  }
+  collections.forEach((collection) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'collection-picker-modal__option';
+    button.dataset.action = 'add-to-collection';
+    button.dataset.collectionId = collection.id;
+    const name = document.createElement('span');
+    name.className = 'collection-picker-modal__name';
+    name.textContent = collection.name;
+    const count = Array.isArray(collection.items) ? collection.items.length : 0;
+    const meta = document.createElement('span');
+    meta.className = 'collection-picker-modal__meta';
+    meta.textContent = `${count} ${count === 1 ? 'title' : 'titles'}`;
+    button.append(name, meta);
+    options.appendChild(button);
+  });
+  options.appendChild(collectionPickerNewForm(!collections.length));
   document.getElementById('collectionPickerModal').style.display = 'flex';
+  if (!collections.length) document.getElementById('collectionPickerNewName')?.focus();
+}
+
+// Start a collection right here and drop the title in, instead of a trip to the Collections tab.
+function collectionPickerNewForm(first) {
+  const form = document.createElement('form');
+  form.className = 'collection-picker-modal__new';
+  const label = document.createElement('label');
+  label.htmlFor = 'collectionPickerNewName';
+  label.textContent = first ? 'You have no collections yet. Name your first one:' : 'Or start a new collection:';
+  const row = document.createElement('div');
+  row.className = 'collection-picker-modal__new-row';
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.id = 'collectionPickerNewName';
+  input.maxLength = 80;
+  input.required = true;
+  input.autocomplete = 'off';
+  input.placeholder = 'Comfort watches, Best of 2026…';
+  const submit = document.createElement('button');
+  submit.type = 'submit';
+  submit.className = 'action-btn';
+  submit.textContent = 'Create and add';
+  row.append(input, submit);
+  form.append(label, row);
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    createCollectionFromPicker(input, submit);
+  });
+  return form;
+}
+
+async function createCollectionFromPicker(input, submit) {
+  const target = collectionPickerTarget;
+  const name = input.value.trim();
+  if (!target || !name || submit.disabled) return;
+  submit.disabled = true;
+  try {
+    const response = await authenticatedFetch(`${API_BASE}/collections/`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name, ranked: false }),
+    });
+    if (!response.ok) throw new Error('Unable to create collection');
+    const created = await response.json();
+    if (collectionPickerTarget !== target || !created?.id) return;
+    await addToCollection(created.id);
+    if (!collectionPickerTarget) showNotice(`Added to ${name}.`, 'success');
+  } catch (error) {
+    showNotice('Could not create that collection. Please try again.');
+  } finally {
+    submit.disabled = false;
+  }
 }
 
 function closeCollectionPicker() {

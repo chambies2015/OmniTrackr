@@ -45,43 +45,49 @@ function createCustomTabContent(tab) {
   
   const tabContent = document.createElement('div');
   tabContent.id = `custom-${tab.id}-tab`;
-  tabContent.className = 'tab-content';
+  tabContent.className = 'tab-content custom-shelf';
   
   tabContent.innerHTML = `
-    <div class="card">
+    <div class="card custom-shelf__add">
       <div class="collapsible-header" data-toggle-collapsible="customTab${tab.id}Form">
-        <h2 class="custom-tab-header-title">Add ${escapeHtml(tab.name)}</h2>
+        <h2 class="custom-tab-header-title">Add to ${escapeHtml(tab.name)}</h2>
         <span class="collapsible-icon" id="customTab${tab.id}FormIcon">▼</span>
       </div>
       <div class="collapsible-content" id="customTab${tab.id}FormContent" hidden>
-        <form id="addCustomTab${tab.id}Form">
-          <div>
-            <input type="text" id="customTab${tab.id}Title" placeholder="Title" required>
-          </div>
+        <form id="addCustomTab${tab.id}Form" class="custom-shelf__form">
+          <label class="custom-shelf__field custom-shelf__field--wide" for="customTab${tab.id}Title">
+            <span>Title</span>
+            <input type="text" id="customTab${tab.id}Title" maxlength="500" autocomplete="off" required>
+          </label>
           ${generateCustomTabFormFields(tab)}
           ${tab.allow_uploads ? `
-            <div>
-              <label>Poster URL <input type="text" id="customTab${tab.id}PosterUrl" placeholder="Optional poster URL"></label>
-            </div>
-            <div>
-              <label>Or Upload Poster <input type="file" id="customTab${tab.id}PosterFile" accept="image/*"></label>
-            </div>
+            <label class="custom-shelf__field" for="customTab${tab.id}PosterUrl">
+              <span>Cover image link <small>optional</small></span>
+              <input type="text" id="customTab${tab.id}PosterUrl" inputmode="url" autocomplete="off" placeholder="https://…">
+            </label>
+            <label class="custom-shelf__field" for="customTab${tab.id}PosterFile">
+              <span>Or upload a cover</span>
+              <input type="file" id="customTab${tab.id}PosterFile" accept="image/*">
+            </label>
           ` : ''}
-          <button type="submit" class="action-btn">Add ${escapeHtml(tab.name)}</button>
+          <div class="custom-shelf__form-actions">
+            <button type="submit" class="action-btn">Add ${escapeHtml(tab.name)}</button>
+          </div>
         </form>
       </div>
     </div>
-    <div class="card">
+    <div class="card custom-shelf__list">
       <div class="custom-tab-list-header">
         <h2 class="custom-tab-list-title">${escapeHtml(tab.name)}</h2>
         <span id="customTab${tab.id}Count" class="custom-tab-count"></span>
       </div>
       <div class="custom-tab-toolbar">
-        <input type="text" id="customTab${tab.id}Search" placeholder="Search" class="custom-tab-toolbar-input">
-        <button id="loadCustomTab${tab.id}" class="action-btn custom-tab-toolbar-button">Refresh</button>
+        <label class="sr-only" for="customTab${tab.id}Search">Search ${escapeHtml(tab.name)}</label>
+        <input type="search" id="customTab${tab.id}Search" placeholder="Search ${escapeHtml(tab.name)}" autocomplete="off" class="custom-tab-toolbar-input">
+        <button type="button" id="loadCustomTab${tab.id}" class="action-btn secondary custom-tab-toolbar-button">Refresh</button>
       </div>
       <div class="table-container">
-        <table id="customTab${tab.id}Table">
+        <table id="customTab${tab.id}Table" class="custom-shelf__table">
           <thead id="customTab${tab.id}TableHead"></thead>
           <tbody id="customTab${tab.id}TableBody"></tbody>
         </table>
@@ -114,38 +120,35 @@ function createCustomTabContent(tab) {
   loadCustomTabItems(tab);
 }
 
+// Each field gets a visible label (they used to be placeholders only, which vanish as you type).
 function generateCustomTabFormFields(tab) {
   return tab.fields.map(field => {
     const required = field.required ? 'required' : '';
-    let input = '';
-    
+    const id = `customTab${tab.id}Field${field.key}`;
+    const label = escapeHtml(field.label);
+    if (field.field_type === 'boolean' || field.field_type === 'status') {
+      return `<label class="custom-shelf__check" for="${id}"><input type="checkbox" id="${id}"> <span>${label}</span></label>`;
+    }
+    let input;
     switch (field.field_type) {
-      case 'text':
-        input = `<input type="text" id="customTab${tab.id}Field${field.key}" placeholder="${escapeHtml(field.label)}" ${required}>`;
-        break;
       case 'number':
-        input = `<input type="number" id="customTab${tab.id}Field${field.key}" placeholder="${escapeHtml(field.label)}" ${required}>`;
+        input = `<input type="number" id="${id}" ${required}>`;
         break;
       case 'date':
-        input = `<input type="date" id="customTab${tab.id}Field${field.key}" placeholder="${escapeHtml(field.label)}" ${required}>`;
-        break;
-      case 'boolean':
-        input = `<label>${escapeHtml(field.label)} <input type="checkbox" id="customTab${tab.id}Field${field.key}"></label>`;
+        input = `<input type="date" id="${id}" ${required}>`;
         break;
       case 'rating':
-        input = `<input type="number" min="0" max="10" step="0.1" id="customTab${tab.id}Field${field.key}" placeholder="${escapeHtml(field.label)} (0-10.0)" ${required}>`;
+        input = `<input type="number" min="0" max="10" step="0.1" inputmode="decimal" id="${id}" placeholder="0 to 10" ${required}>`;
         break;
       case 'review':
-        input = `<textarea id="customTab${tab.id}Field${field.key}" placeholder="${escapeHtml(field.label)}" rows="1" ${required}></textarea>`;
-        break;
-      case 'status':
-        input = `<label>${escapeHtml(field.label)} <input type="checkbox" id="customTab${tab.id}Field${field.key}"></label>`;
+        input = `<textarea id="${id}" rows="2" ${required}></textarea>`;
         break;
       default:
-        input = `<input type="text" id="customTab${tab.id}Field${field.key}" placeholder="${escapeHtml(field.label)}" ${required}>`;
+        input = `<input type="text" id="${id}" ${required}>`;
     }
-    
-    return `<div>${input}</div>`;
+    const wide = field.field_type === 'review' ? ' custom-shelf__field--wide' : '';
+    const optional = field.required ? '' : ' <small>optional</small>';
+    return `<label class="custom-shelf__field${wide}" for="${id}"><span>${label}${optional}</span>${input}</label>`;
   }).join('');
 }
 
@@ -539,41 +542,47 @@ function renderCustomTabItems(tab, items) {
     return;
   }
   
-  const headers = ['Poster', 'Title'];
+  const headers = ['Cover', 'Title'];
   tab.fields.forEach(field => {
     headers.push(field.label);
   });
   headers.push('Actions');
   
-  tableHead.innerHTML = `<tr>${headers.map(h => `<th>${escapeHtml(h)}</th>`).join('')}</tr>`;
+  tableHead.innerHTML = `<tr>${headers.map((h, index) => `<th${index === 0 ? ' class="custom-shelf__cover-col"' : ''}>${index === 0 || index === headers.length - 1 ? `<span class="sr-only">${escapeHtml(h)}</span>` : escapeHtml(h)}</th>`).join('')}</tr>`;
   
   tableBody.innerHTML = items.map(item => {
+    const initial = escapeHtml((String(item.title || '').trim().charAt(0) || '?').toUpperCase());
     const cells = [
-      `<td id="custom-poster-${item.id}"></td>`,
-      `<td>${escapeHtml(item.title)}</td>`
+      `<td id="custom-poster-${item.id}" class="custom-shelf__cover"><span class="custom-shelf__drawn" aria-hidden="true">${initial}</span></td>`,
+      `<td class="custom-shelf__title" data-label="Title">${escapeHtml(item.title)}</td>`
     ];
     
     tab.fields.forEach(field => {
       const value = item.field_values?.[field.key];
       let displayValue = '';
+      let kind = field.field_type;
       if (value !== undefined && value !== null && value !== '') {
         if (field.field_type === 'boolean' || field.field_type === 'status') {
-          displayValue = value ? '✓' : '✗';
+          displayValue = value
+            ? '<span class="custom-shelf__flag custom-shelf__flag--yes">Yes</span>'
+            : '<span class="custom-shelf__flag">No</span>';
         } else if (field.field_type === 'date' && value) {
           displayValue = escapeHtml(String(value));
         } else if (field.field_type === 'rating' && value !== null) {
-          displayValue = escapeHtml(parseFloat(value).toFixed(1));
+          displayValue = `<span class="custom-shelf__score">${escapeHtml(parseFloat(value).toFixed(1))}</span>`;
         } else {
           displayValue = escapeHtml(String(value));
         }
+      } else {
+        kind += ' custom-shelf__empty';
       }
-      cells.push(`<td>${displayValue}</td>`);
+      cells.push(`<td class="custom-shelf__value custom-shelf__value--${kind}" data-label="${escapeHtml(field.label)}">${displayValue}</td>`);
     });
     
     cells.push(`
-      <td>
-        <button class="action-btn" data-action="edit-custom-tab-item" data-tab-id="${tab.id}" data-item-id="${item.id}" title="Edit item">Edit</button>
-        <button class="action-btn btn-danger" data-action="delete-custom-tab-item" data-tab-id="${tab.id}" data-item-id="${item.id}" title="Delete item">Delete</button>
+      <td class="custom-shelf__actions">
+        <button type="button" class="action-btn secondary" data-action="edit-custom-tab-item" data-tab-id="${tab.id}" data-item-id="${item.id}" aria-label="Edit ${escapeHtml(item.title)}">Edit</button>
+        <button type="button" class="action-btn btn-danger custom-shelf__delete" data-action="delete-custom-tab-item" data-tab-id="${tab.id}" data-item-id="${item.id}" aria-label="Delete ${escapeHtml(item.title)}">Delete</button>
       </td>
     `);
     
@@ -594,17 +603,12 @@ function displayCustomTabPoster(id, posterUrl, title) {
     
     const img = document.createElement('img');
     img.src = posterUrl;
-    img.alt = `${title} poster`;
-    img.style.width = '50px';
-    img.style.height = '75px';
-    img.style.objectFit = 'cover';
-    img.style.cursor = 'pointer';
-    img.style.borderRadius = '4px';
-    img.onclick = () => showImagePopup(posterUrl, `${title} poster`);
-    img.onerror = () => {
-      img.style.display = 'none';
-      cell.innerHTML = '<span class="search-result-meta-small text-secondary">No image</span>';
-    };
+    img.alt = `${title} cover`;
+    img.loading = 'lazy';
+    img.className = 'custom-shelf__poster';
+    img.onclick = () => showImagePopup(posterUrl, `${title} cover`);
+    // A broken link keeps the drawn initial underneath instead of an empty cell.
+    img.onerror = () => img.remove();
     cell.appendChild(img);
   }
 }
@@ -710,7 +714,7 @@ async function editCustomTabItem(tabId, itemId) {
       submit.textContent = `Update ${tab.name}`;
       // The form's submit listener preserves native required/number validation.
       const cancel = document.createElement('button');
-      cancel.type = 'button'; cancel.className = 'action-btn';
+      cancel.type = 'button'; cancel.className = 'action-btn secondary';
       cancel.dataset.customTabCancel = 'true'; cancel.textContent = 'Cancel';
       cancel.onclick = () => { if (!form.dataset.savingItem) resetCustomTabItemForm(tab); };
       submit.parentElement.appendChild(cancel);
@@ -869,7 +873,7 @@ function bindCustomTabForm() {
         return;
       }
       
-      const response = await fetch(`${API_BASE}/custom-tabs${editingTabId ? `/${editingTabId}` : ''}`, {
+      const response = await fetch(`${API_BASE}/custom-tabs/${editingTabId || ''}`, {
         method: editingTabId ? 'PUT' : 'POST',
         ...authFetchOptions({ headers: { 'Content-Type': 'application/json' } }),
         body: JSON.stringify({
@@ -896,7 +900,7 @@ function bindCustomTabForm() {
       const submitBtn = e.target.querySelector('button[type="submit"]');
       if (submitBtn) {
         submitBtn.disabled = false;
-        submitBtn.textContent = e.target.dataset.editingTabId ? 'Update Tab' : 'Create Tab';
+        submitBtn.textContent = e.target.dataset.editingTabId ? 'Save changes' : 'Create tab';
       }
     }
   });

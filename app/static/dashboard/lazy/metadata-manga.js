@@ -49,13 +49,14 @@ function openMangaSearchModal(results) {
   results.forEach((manga) => {
     const item = document.createElement('div');
     item.className = 'search-result-item';
+    makeSearchResultPickable(item);
     item.onclick = () => {
       selectMangaResult(manga);
       closeMangaSearchModal();
     };
     const details = [manga.type, manga.year, manga.volumes ? `${manga.volumes} vol.` : ''].filter(Boolean).join(' · ');
     item.innerHTML = `
-      ${manga.cover_art_url ? `<img src="${escapeHtml(manga.cover_art_url)}" alt="${escapeHtml(manga.title)}" data-hide-on-error="true">` : '<div class="search-result-no-cover">No Cover</div>'}
+      <div class="search-result-cover">${`<div class="search-result-no-cover" aria-hidden="true">${escapeHtml((String(manga.title || '').trim().charAt(0) || '?').toUpperCase())}</div>`}${manga.cover_art_url ? `<img src="${escapeHtml(manga.cover_art_url)}" alt="${escapeHtml(manga.title)}" data-hide-on-error="true">` : ''}</div>
       <h4>${escapeHtml(manga.title || 'Unknown title')}</h4>
       <p>${escapeHtml(manga.author || 'Unknown mangaka')}</p>
       ${details ? `<p class="search-result-meta-small">${escapeHtml(details)}</p>` : ''}

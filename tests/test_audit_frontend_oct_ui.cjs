@@ -183,12 +183,13 @@ test('closing a collection picker during its read does not throw or reopen it', 
 });
 
 test('only the latest collection picker target renders after out-of-order reads', async () => {
-  const nodes = new Map(), get = id => {if (!nodes.has(id)) nodes.set(id, {style: {}, children: [], replaceChildren() {this.children=[];}, appendChild(node) {this.children.push(node);}}); return nodes.get(id);};
+  const nodes = new Map(), get = id => {if (!nodes.has(id)) nodes.set(id, {style: {}, children: [], replaceChildren() {this.children=[];}, appendChild(node) {this.children.push(node);}, focus() {}}); return nodes.get(id);};
   const old = deferred(); let calls = 0;
   const context = vm.createContext({collectionPickerTarget: null, collectionsCache: [], hasStoredAuth: () => true,
     loadCollections: () => ++calls === 1 ? old.promise : Promise.resolve([]),
-    document: {getElementById: get, createElement: () => ({})},
+    document: {getElementById: get, createElement: () => ({dataset: {}, append() {}, addEventListener() {}})},
   });
+  // The picker now ends with a small "start a collection" form (Dec 4 2026), so it is the one child here.
   vm.runInContext(part('async function openCollectionPicker(', 'async function addToCollection('), context);
   const first = context.openCollectionPicker('books', 1, 'Old');
   await context.openCollectionPicker('movies', 2, 'Current'); old.resolve([]); await first;

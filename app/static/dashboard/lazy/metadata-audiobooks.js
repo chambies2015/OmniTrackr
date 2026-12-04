@@ -49,12 +49,13 @@ function openAudiobookSearchModal(results) {
   results.forEach((audiobook) => {
     const item = document.createElement('div');
     item.className = 'search-result-item';
+    makeSearchResultPickable(item);
     item.onclick = () => {
       selectAudiobookResult(audiobook);
       closeAudiobookSearchModal();
     };
     item.innerHTML = `
-      ${audiobook.cover_art_url ? `<img src="${escapeHtml(audiobook.cover_art_url)}" alt="${escapeHtml(audiobook.title)}" data-hide-on-error="true">` : '<div class="search-result-no-cover">No Cover</div>'}
+      <div class="search-result-cover">${`<div class="search-result-no-cover" aria-hidden="true">${escapeHtml((String(audiobook.title || '').trim().charAt(0) || '?').toUpperCase())}</div>`}${audiobook.cover_art_url ? `<img src="${escapeHtml(audiobook.cover_art_url)}" alt="${escapeHtml(audiobook.title)}" data-hide-on-error="true">` : ''}</div>
       <h4>${escapeHtml(audiobook.title || 'Unknown title')}</h4>
       <p>${escapeHtml(audiobook.author || 'Unknown author')}</p>
       ${audiobook.year ? `<p class="search-result-meta-small">${escapeHtml(audiobook.year)}</p>` : ''}

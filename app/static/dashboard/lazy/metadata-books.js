@@ -97,13 +97,14 @@ function openBookSearchModal(results) {
     
     const item = document.createElement('div');
     item.className = 'search-result-item';
+    makeSearchResultPickable(item);
     item.onclick = () => {
       selectBookResult(book);
       closeBookSearchModal();
     };
     
     item.innerHTML = `
-      ${coverArtUrl ? `<img src="${coverArtUrl}" alt="${escapeHtml(bookTitle)}" data-hide-on-error="true">` : '<div class="search-result-no-cover">No Cover</div>'}
+      <div class="search-result-cover">${`<div class="search-result-no-cover" aria-hidden="true">${escapeHtml((String(bookTitle || '').trim().charAt(0) || '?').toUpperCase())}</div>`}${coverArtUrl ? `<img src="${coverArtUrl}" alt="${escapeHtml(bookTitle)}" data-hide-on-error="true">` : ''}</div>
       <h4>${escapeHtml(bookTitle)}</h4>
       <p>${escapeHtml(bookAuthor)}</p>
       ${bookYear ? `<p class="search-result-meta-small">${bookYear}</p>` : ''}

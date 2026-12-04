@@ -1197,6 +1197,7 @@ function handleDelegatedClick(event) {
       'custom-tab-manager': closeCustomTabManager,
       'completion-ritual': closeCompletionRitual,
       'collection-picker': closeCollectionPicker,
+      'friend-request': closeFriendRequestModal,
       'collection-studio': closeCollectionStudio
     };
     closeHandlers[target.dataset.closeOnBackdrop]?.();
@@ -1448,3 +1449,16 @@ function closeTopmostModalOverlay(event) {
   closer.click();
 }
 
+
+// Cover picker cards (book, album, manga, podcast and audiobook lookups) are divs with a click
+// handler; this makes them reachable and usable from the keyboard as well.
+function makeSearchResultPickable(item) {
+  if (!item) return;
+  item.tabIndex = 0;
+  item.setAttribute('role', 'button');
+  item.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    event.preventDefault();
+    item.click();
+  });
+}

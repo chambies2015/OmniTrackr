@@ -1738,3 +1738,425 @@ body.app-shell #collectionStudioModal .collection-studio-modal__actions .action-
   body.app-shell #collectionStudioModal .collection-studio-modal__actions { margin: 12px -16px 0; padding-inline: 16px; }
   body.app-shell #collectionStudioModal .collection-studio-modal__actions > * { flex: 1 1 0; }
 }
+
+/* ---------- Custom tabs, Add a friend, cover pickers, Add to collection, finish reflection (Dec 4 2026) ----------
+   The last dialogs and the one page that still wore the October look. Custom tab
+   pages read like the library: drawn covers, left-aligned rows, and on phones a
+   card per item labelled with the tab's own field names. */
+body.app-shell .custom-shelf { --shelf: var(--fmt-album); }
+
+/* The add form: labelled fields on a two-column grid, long notes across both. */
+body.app-shell .custom-shelf .custom-shelf__form {
+  display: grid;
+  gap: 14px 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 14px;
+}
+body.app-shell .custom-shelf :is(.custom-shelf__field, .custom-shelf__check) { margin: 0; min-width: 0; }
+body.app-shell .custom-shelf .custom-shelf__field { display: grid; gap: 6px; }
+body.app-shell .custom-shelf .custom-shelf__field > span { color: var(--fg); font-size: .84rem; font-weight: 650; }
+body.app-shell .custom-shelf :is(.custom-shelf__field, .custom-tab-builder__row) small { color: var(--fg-secondary); font-size: .76rem; font-weight: 500; margin-left: 4px; }
+body.app-shell .custom-shelf .custom-shelf__field :is(input, textarea) { box-sizing: border-box; margin: 0; max-width: none; width: 100%; }
+body.app-shell .custom-shelf .custom-shelf__field input[type="file"] { padding: 8px; }
+body.app-shell .custom-shelf .custom-shelf__field textarea { min-height: 72px; resize: vertical; }
+body.app-shell .custom-shelf .custom-shelf__field--wide,
+body.app-shell .custom-shelf .custom-shelf__form-actions { grid-column: 1 / -1; }
+body.app-shell .custom-shelf .custom-shelf__check {
+  align-items: center;
+  align-self: end;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  display: flex;
+  font-size: .9rem;
+  font-weight: 600;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 14px;
+}
+body.app-shell .custom-shelf .custom-shelf__check:has(input:checked) { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent-solid) 55%, transparent); }
+body.app-shell :is(.custom-shelf, .custom-tab-builder) input[type="checkbox"] { accent-color: var(--accent-solid); flex: none; height: 18px; margin: 0; width: 18px; }
+body.app-shell .custom-shelf .custom-shelf__form-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+body.app-shell .custom-shelf .custom-shelf__form-actions .action-btn { margin: 0; min-height: 44px; padding: 0 22px; }
+
+/* The list: search and a quiet Refresh on one line, then the table. */
+body.app-shell .custom-shelf .custom-tab-count {
+  background: var(--accent-soft);
+  border-radius: var(--radius-pill);
+  color: var(--fg);
+  font-size: .8rem;
+  font-weight: 650;
+  padding: 4px 12px;
+}
+body.app-shell .custom-shelf .custom-tab-toolbar { align-items: center; background: none; flex-wrap: nowrap; gap: 10px; margin: 0 0 14px; padding: 0; }
+body.app-shell .custom-shelf .custom-tab-toolbar-input { background: var(--field-bg); border: 1px solid var(--border); color: var(--fg); border-radius: var(--radius-pill); flex: 1 1 auto; margin: 0; min-height: 44px; min-width: 0; padding: 0 18px; }
+body.app-shell .custom-shelf .custom-tab-toolbar-button { flex: none; margin: 0; min-height: 44px; min-width: 0; padding: 0 18px; width: auto; }
+body.app-shell .custom-shelf .table-container { background: none; border: 0; box-shadow: none; }
+body.app-shell .custom-shelf .custom-shelf__table { border-collapse: separate; border-spacing: 0; width: 100%; }
+body.app-shell .custom-shelf .custom-shelf__table th {
+  background: none;
+  border-bottom: 1px solid var(--border);
+  color: var(--fg-secondary);
+  font-size: .72rem;
+  font-weight: 700;
+  letter-spacing: .07em;
+  padding: 8px 12px;
+  text-align: left;
+  text-transform: uppercase;
+}
+body.app-shell .custom-shelf .custom-shelf__table td {
+  background: none;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  box-shadow: none;
+  color: var(--fg);
+  font-size: .92rem;
+  padding: 12px;
+  text-align: left;
+  vertical-align: middle;
+}
+body.app-shell .custom-shelf .custom-shelf__table tbody tr:last-child td { border-bottom: 0; }
+body.app-shell .custom-shelf .custom-shelf__table tbody tr:hover td { background: var(--surface-hover); }
+body.app-shell .custom-shelf .custom-shelf__cover-col { width: 52px; }
+body.app-shell .custom-shelf .custom-shelf__cover { padding-block: 10px; position: relative; width: 44px; }
+body.app-shell .custom-shelf :is(.custom-shelf__drawn, .custom-shelf__poster) {
+  aspect-ratio: 2 / 3;
+  border-radius: var(--poster-radius, 10px);
+  display: block;
+  width: 44px;
+}
+body.app-shell .custom-shelf .custom-shelf__drawn {
+  align-items: center;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--shelf) 42%, var(--card-bg)), color-mix(in srgb, var(--shelf) 12%, var(--card-bg)));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--shelf) 35%, transparent);
+  color: var(--fg);
+  display: flex;
+  font-size: 1.05rem;
+  font-weight: 800;
+  justify-content: center;
+}
+body.app-shell .custom-shelf .custom-shelf__poster { cursor: zoom-in; inset: 10px auto auto 12px; height: auto; object-fit: cover; position: absolute; }
+body.app-shell .custom-shelf .custom-shelf__title { font-weight: 700; }
+body.app-shell .custom-shelf .custom-shelf__value--review { color: var(--fg-secondary); max-width: 32ch; }
+body.app-shell .custom-shelf :is(.custom-shelf__flag, .custom-shelf__score) {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  display: inline-block;
+  font-size: .8rem;
+  font-weight: 650;
+  line-height: 1;
+  padding: 5px 10px;
+}
+body.app-shell .custom-shelf .custom-shelf__flag { color: var(--fg-secondary); }
+body.app-shell .custom-shelf .custom-shelf__flag--yes { background: var(--teal-soft); border-color: color-mix(in srgb, var(--teal) 45%, transparent); color: var(--fg); }
+body.app-shell .custom-shelf .custom-shelf__score { background: var(--accent-soft); border-color: transparent; font-variant-numeric: tabular-nums; }
+body.app-shell .custom-shelf .custom-shelf__actions { text-align: right; white-space: nowrap; }
+body.app-shell .custom-shelf .custom-shelf__actions .action-btn { margin: 0 0 0 6px; min-height: 36px; padding: 0 14px; }
+body.app-shell .custom-shelf .action-btn.btn-danger,
+body.app-shell .modal-content.custom-tab-manager .action-btn.btn-danger,
+body.app-shell .modal-content.custom-tab-manager .custom-tab-field-remove {
+  /* styles.css paints .btn-danger red with !important; these are outlined instead. */
+  background: transparent;
+  background-color: transparent !important;
+  border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent);
+  border-radius: var(--radius-pill);
+  box-shadow: none;
+  color: var(--danger);
+  cursor: pointer;
+}
+body.app-shell .custom-shelf .action-btn.btn-danger:hover:not(:disabled),
+body.app-shell .modal-content.custom-tab-manager :is(.action-btn.btn-danger, .custom-tab-field-remove):hover:not(:disabled) { background-color: var(--danger-soft) !important; box-shadow: none; color: var(--danger); }
+body.app-shell .custom-shelf .custom-tab-list-status { color: var(--fg-secondary); padding: 28px 12px; }
+
+/* Phones: one card per item, labelled with the tab's own field names. The old
+   rule labelled every table with the movie columns (Director, Year, Watched). */
+@media (max-width: 600px) {
+  body.app-shell .custom-shelf .custom-shelf__form { grid-template-columns: minmax(0, 1fr); }
+  body.app-shell .custom-shelf .custom-tab-toolbar-button { padding: 0 14px; }
+  body.app-shell .custom-shelf .custom-shelf__table thead { display: none; }
+  body.app-shell .custom-shelf .custom-shelf__table tbody { display: grid; gap: 10px; }
+  body.app-shell .custom-shelf .custom-shelf__table tbody tr {
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    column-gap: 14px;
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    margin: 0;
+    padding: 12px;
+  }
+  body.app-shell .custom-shelf .custom-shelf__table tbody tr:hover td { background: none; }
+  body.app-shell .custom-shelf .custom-shelf__table td { border: 0; grid-column: 2; padding: 3px 0; position: static; }
+  body.app-shell .custom-shelf .custom-shelf__table td::before { content: none; }
+  body.app-shell .custom-shelf .custom-shelf__table td.custom-tab-list-status { grid-column: 1 / -1; padding: 20px 8px; text-align: center; }
+  body.app-shell .custom-shelf .custom-shelf__table td.custom-shelf__cover { grid-column: 1; grid-row: 1 / span 20; padding: 0; position: relative; width: 56px; }
+  body.app-shell .custom-shelf :is(.custom-shelf__drawn, .custom-shelf__poster) { width: 56px; }
+  body.app-shell .custom-shelf .custom-shelf__poster { inset: 0 auto auto 0; }
+  body.app-shell .custom-shelf .custom-shelf__table td.custom-shelf__title { font-size: 1rem; padding-bottom: 6px; }
+  body.app-shell .custom-shelf .custom-shelf__table td.custom-shelf__value { align-items: baseline; display: flex; gap: 10px; justify-content: space-between; max-width: none; }
+  body.app-shell .custom-shelf .custom-shelf__table td.custom-shelf__value::before {
+    color: var(--fg-secondary);
+    content: attr(data-label);
+    flex: none;
+    font-size: .8rem;
+    font-weight: 600;
+    max-width: 45%;
+    overflow: hidden;
+    position: static;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    width: auto;
+  }
+  body.app-shell .custom-shelf .custom-shelf__table td.custom-shelf__value--review { display: block; }
+  body.app-shell .custom-shelf .custom-shelf__table td.custom-shelf__value--review::before { display: block; max-width: none; }
+  body.app-shell .custom-shelf .custom-shelf__table td.custom-shelf__value.custom-shelf__empty { display: none; }
+  body.app-shell .custom-shelf .custom-shelf__table td.custom-shelf__actions { display: flex; gap: 8px; padding-top: 10px; text-align: left; }
+  body.app-shell .custom-shelf .custom-shelf__table td.custom-shelf__actions .action-btn { flex: 1 1 0; margin: 0; min-height: 40px; }
+}
+
+/* Custom tabs dialog and its builder. */
+body.app-shell .custom-tab-manager { max-width: 640px; width: min(640px, calc(100vw - 32px)); }
+body.app-shell .modal-content :is(.custom-tab-manager__eyebrow, .friend-request__eyebrow) {
+  color: var(--teal);
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  margin: 0 0 4px;
+  text-transform: uppercase;
+}
+body.app-shell .custom-tab-manager .custom-tab-manager__intro { color: var(--fg-secondary); font-size: .92rem; line-height: 1.55; margin: 0 0 14px; }
+body.app-shell .custom-tab-manager .custom-tab-manager__new { margin: 0 0 14px; }
+body.app-shell .custom-tab-manager .custom-tab-manager__new .action-btn { margin: 0; min-height: 42px; padding: 0 20px; }
+body.app-shell .custom-tab-manager .custom-tab-list-status { background: var(--surface-muted); border: 1px dashed var(--border-strong); border-radius: 14px; color: var(--fg-secondary); font-size: .9rem; padding: 18px; text-align: center; }
+body.app-shell .custom-tab-manager .custom-tab-list-item {
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  gap: 12px;
+  margin: 0 0 8px;
+  padding: 10px 12px;
+}
+body.app-shell .custom-tab-manager .custom-tab-list-item__mark {
+  align-items: center;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--fmt-album) 42%, var(--card-bg)), color-mix(in srgb, var(--fmt-album) 12%, var(--card-bg)));
+  border-radius: 10px;
+  display: flex;
+  flex: none;
+  font-weight: 800;
+  height: 40px;
+  justify-content: center;
+  width: 40px;
+}
+body.app-shell .custom-tab-manager .custom-tab-list-item__text { flex: 1 1 auto; min-width: 0; }
+body.app-shell .custom-tab-manager .custom-tab-list-item__text strong { display: block; overflow-wrap: anywhere; }
+body.app-shell .custom-tab-manager .custom-tab-list-meta { font-size: .82rem; margin-top: 2px; }
+body.app-shell .custom-tab-manager .custom-tab-list-item__actions { display: flex; flex: none; gap: 6px; }
+body.app-shell .custom-tab-manager .custom-tab-list-item__actions .action-btn { margin: 0; min-height: 36px; padding: 0 14px; }
+body.app-shell .custom-tab-builder {
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  margin-top: 16px;
+  padding: 16px;
+}
+body.app-shell .modal-content .custom-tab-builder__title { font-size: 1rem; font-weight: 700; margin: 0 0 12px; }
+body.app-shell .custom-tab-builder form { display: grid; gap: 14px; }
+body.app-shell .custom-tab-builder :is(.custom-tab-builder__row, .custom-tab-field-cell) { display: grid; font-size: .84rem; font-weight: 650; gap: 6px; margin: 0; min-width: 0; }
+body.app-shell .custom-tab-builder :is(.custom-tab-builder__row, .custom-tab-field-cell) :is(input, select) { box-sizing: border-box; font-size: .95rem; margin: 0; min-height: 42px; width: 100%; }
+body.app-shell .custom-tab-builder .custom-tab-builder__check { align-items: center; cursor: pointer; display: flex; font-size: .9rem; font-weight: 600; gap: 10px; margin: 0; }
+body.app-shell .custom-tab-builder .custom-tab-builder__fields { border: 0; margin: 0; min-width: 0; padding: 0; }
+body.app-shell .custom-tab-builder .custom-tab-builder__fields legend { font-size: .9rem; font-weight: 700; margin: 0 0 2px; padding: 0; }
+body.app-shell .custom-tab-builder .custom-tab-builder__hint { color: var(--fg-secondary); font-size: .84rem; line-height: 1.5; margin: 0 0 10px; }
+body.app-shell .custom-tab-builder .custom-tab-field-row { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; margin: 0 0 8px; padding: 10px 12px; }
+body.app-shell .custom-tab-builder .custom-tab-field-grid {
+  align-items: end;
+  display: grid;
+  gap: 10px 12px;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto auto;
+  margin: 0;
+}
+body.app-shell .custom-tab-builder .custom-tab-field-label { align-items: center; display: flex; font-size: .86rem; font-weight: 600; gap: 8px; margin: 0; min-height: 42px; }
+body.app-shell .custom-tab-builder .custom-tab-field-remove { font-size: .84rem; font-weight: 600; min-height: 36px; padding: 0 14px; align-self: center; }
+body.app-shell .custom-tab-builder .custom-tab-builder__add { margin: 4px 0 0; min-height: 40px; padding: 0 18px; }
+body.app-shell .custom-tab-builder .custom-tab-builder__actions { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 4px; }
+body.app-shell .custom-tab-builder .custom-tab-builder__actions .action-btn { margin: 0; min-height: 44px; padding: 0 22px; }
+@media (max-width: 600px) {
+  body.app-shell .custom-tab-manager .custom-tab-list-item { flex-wrap: wrap; }
+  body.app-shell .custom-tab-manager .custom-tab-list-item__actions { flex: 1 0 100%; }
+  body.app-shell .custom-tab-manager .custom-tab-list-item__actions .action-btn { flex: 1 1 0; }
+  body.app-shell .custom-tab-builder { margin-inline: -4px; padding: 14px 12px; }
+  /* The field row used to squash four controls into one line, leaving slivers. */
+  body.app-shell .custom-tab-builder .custom-tab-field-grid { grid-template-columns: minmax(0, 1fr) auto; }
+  body.app-shell .custom-tab-builder :is(.custom-tab-field-cell--label, .custom-tab-field-cell) { grid-column: 1 / -1; }
+  body.app-shell .custom-tab-builder .custom-tab-builder__actions .action-btn { flex: 1 1 0; }
+}
+
+/* Add a friend: title on the left like every other dialog, username and Send on one line. */
+body.app-shell #friendRequestModal > .friend-request-modal-content {
+  animation: app-dialog-in var(--dur) var(--ease);
+  max-width: 460px;
+  overflow: hidden;
+  padding: 0;
+  width: min(460px, calc(100vw - 32px));
+}
+body.app-shell #friendRequestModal .modal-header h2 { color: var(--fg); font-size: 1.3rem; margin: 0; text-align: left; }
+body.app-shell #friendRequestModal .modal-body { padding: 20px 24px 24px; }
+body.app-shell #friendRequestModal .friend-request__form { display: grid; gap: 8px; }
+body.app-shell #friendRequestModal .friend-request__label { font-size: .86rem; font-weight: 650; }
+body.app-shell #friendRequestModal .friend-request__row { display: flex; gap: 8px; }
+body.app-shell #friendRequestModal .friend-request__row input { border-width: 1px; flex: 1 1 auto; min-height: 44px; min-width: 0; padding: 0 14px; }
+body.app-shell #friendRequestModal .friend-request__row .action-btn { flex: none; margin: 0; min-height: 44px; padding: 0 20px; }
+body.app-shell #friendRequestModal .friend-invite {
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  margin-top: 20px;
+  padding: 16px;
+}
+body.app-shell #friendRequestModal .friend-invite h3 { font-size: 1rem; font-weight: 700; }
+body.app-shell #friendRequestModal .friend-invite p { color: var(--fg-secondary); opacity: 1; }
+body.app-shell #friendRequestModal .friend-invite__share { margin: 0; min-height: 44px; }
+body.app-shell #friendRequestModal .friend-invite__plain { color: var(--primary); opacity: 1; }
+@media (max-width: 420px) {
+  body.app-shell #friendRequestModal .friend-request__row { flex-direction: column; }
+  body.app-shell #friendRequestModal .modal-body { padding: 16px 18px 20px; }
+}
+
+/* Cover pickers (book, album, manga, podcast, audiobook lookups). */
+body.app-shell .search-picker-modal { --shelf: var(--fmt-book); max-width: 760px; }
+body.app-shell .search-picker-modal[data-format="music"] { --shelf: var(--fmt-album); }
+body.app-shell .search-picker-modal[data-format="manga"] { --shelf: var(--fmt-manga); }
+body.app-shell .search-picker-modal[data-format="podcasts"] { --shelf: var(--fmt-podcast); }
+body.app-shell .search-picker-modal[data-format="audiobooks"] { --shelf: var(--fmt-audiobook); }
+body.app-shell .search-picker-modal .search-results-grid { gap: 14px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); padding: 20px 24px 24px; }
+body.app-shell .search-picker-modal .search-result-item {
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 10px 10px 14px;
+  text-align: left;
+  transition: border-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease);
+}
+body.app-shell .search-picker-modal .search-result-item:is(:hover, :focus-visible) {
+  border-color: color-mix(in srgb, var(--shelf) 70%, transparent);
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-2px);
+}
+body.app-shell .search-picker-modal .search-result-item:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+body.app-shell .search-picker-modal .search-result-cover { aspect-ratio: 2 / 3; display: grid; margin: 0 0 10px; }
+body.app-shell .search-picker-modal[data-format="music"] .search-result-cover,
+body.app-shell .search-picker-modal[data-format="podcasts"] .search-result-cover { aspect-ratio: 1; }
+body.app-shell .search-picker-modal .search-result-cover > * { border-radius: var(--poster-radius, 10px); grid-area: 1 / 1; height: 100%; margin: 0; max-width: none; object-fit: cover; width: 100%; }
+body.app-shell .search-picker-modal .search-result-no-cover {
+  background: linear-gradient(150deg, color-mix(in srgb, var(--shelf) 42%, var(--card-bg)), color-mix(in srgb, var(--shelf) 10%, var(--card-bg)));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--shelf) 30%, transparent);
+  color: var(--fg);
+  font-size: 2.2rem;
+  font-weight: 800;
+}
+body.app-shell .search-picker-modal .search-result-item h4 { font-size: .95rem; line-height: 1.3; margin: 0 0 4px; overflow-wrap: anywhere; }
+body.app-shell .search-picker-modal .search-result-item p { font-size: .82rem; line-height: 1.4; margin: 0; }
+body.app-shell .search-picker-modal .search-result-meta-primary { color: var(--fg-secondary); margin-top: 4px; }
+@media (max-width: 640px) {
+  /* A list on phones: a small cover beside the details instead of one giant card per screen. */
+  body.app-shell .search-picker-modal .search-results-grid { display: grid; gap: 8px; grid-template-columns: minmax(0, 1fr); max-height: 70dvh; padding: 14px; }
+  body.app-shell .search-picker-modal .search-result-item { align-content: start; column-gap: 14px; display: grid; grid-template-columns: 56px minmax(0, 1fr); padding: 10px; }
+  body.app-shell .search-picker-modal .search-result-item:is(:hover, :focus-visible) { transform: none; }
+  body.app-shell .search-picker-modal .search-result-cover { grid-column: 1; grid-row: 1 / span 6; margin: 0; width: 56px; }
+  body.app-shell .search-picker-modal .search-result-no-cover { font-size: 1.2rem; }
+  body.app-shell .search-picker-modal .search-result-item > :not(.search-result-cover) { grid-column: 2; }
+}
+
+/* Add to collection: each collection is a row with its size; a new one can be started right here. */
+body.app-shell .collection-picker-modal .collection-picker-modal__options { display: grid; gap: 8px; }
+body.app-shell .modal-content .collection-picker-modal__option {
+  align-items: center;
+  border-radius: 14px;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  min-height: 48px;
+  padding: 10px 14px;
+  text-align: left;
+  width: 100%;
+}
+body.app-shell .collection-picker-modal .collection-picker-modal__name { font-weight: 650; min-width: 0; overflow-wrap: anywhere; }
+body.app-shell .collection-picker-modal .collection-picker-modal__meta { color: var(--fg-secondary); flex: none; font-size: .8rem; }
+body.app-shell .collection-picker-modal .collection-picker-modal__new { border-top: 1px solid var(--border); display: grid; gap: 8px; margin-top: 6px; padding-top: 14px; }
+body.app-shell .collection-picker-modal .collection-picker-modal__new:first-child { border-top: 0; margin: 0; padding: 0; }
+body.app-shell .collection-picker-modal .collection-picker-modal__new label { font-size: .86rem; font-weight: 650; }
+body.app-shell .collection-picker-modal .collection-picker-modal__new-row { display: flex; gap: 8px; }
+body.app-shell .collection-picker-modal .collection-picker-modal__new-row input { flex: 1 1 auto; margin: 0; min-height: 44px; min-width: 0; padding: 0 14px; }
+body.app-shell .collection-picker-modal .collection-picker-modal__new-row .action-btn { flex: none; margin: 0; min-height: 44px; padding: 0 18px; }
+@media (max-width: 420px) { body.app-shell .collection-picker-modal .collection-picker-modal__new-row { flex-direction: column; } }
+
+/* Finish reflection: tick rows as tappable cards, Save and Not now pinned to the bottom. */
+body.app-shell .completion-ritual-modal .modal-body { padding: 20px 24px 0; }
+body.app-shell .completion-ritual-modal .completion-ritual-modal__title { font-size: 1.35rem; font-weight: 750; letter-spacing: -.02em; }
+body.app-shell .completion-ritual-modal input[type="checkbox"] { accent-color: var(--accent-solid); flex: none; height: 18px; margin: 0; width: 18px; }
+body.app-shell .completion-ritual-modal :is(.completion-ritual-modal__favorite, .completion-ritual-modal__review-meta label) {
+  align-items: center;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+  display: flex;
+  font-size: .88rem;
+  font-weight: 600;
+  gap: 10px;
+  line-height: 1.4;
+  margin: 12px 0 18px;
+  min-height: 44px;
+  padding: 8px 14px;
+}
+body.app-shell .completion-ritual-modal :is(.completion-ritual-modal__favorite, .completion-ritual-modal__review-meta label):has(input:checked) {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent-solid) 55%, transparent);
+}
+body.app-shell .completion-ritual-modal .completion-ritual-modal__review-meta { display: grid; gap: 8px; justify-items: stretch; margin-top: 10px; }
+body.app-shell .completion-ritual-modal .completion-ritual-modal__review-meta label { box-sizing: border-box; margin: 0; width: 100%; }
+body.app-shell .completion-ritual-modal #completionReviewCount:empty { display: none; }
+body.app-shell .completion-ritual-modal #completionReviewCount { color: var(--fg-secondary); font-size: .8rem; }
+body.app-shell .completion-ritual-modal .completion-ritual-modal__share {
+  background: var(--surface-muted);
+  border-color: var(--border);
+  border-radius: 14px;
+  margin-bottom: 10px;
+}
+body.app-shell .completion-ritual-modal .completion-ritual-modal__share-btn { border-color: var(--border-strong); min-height: 38px; }
+body.app-shell .completion-ritual-modal .completion-ritual-modal__share-btn:hover { background: var(--surface-hover); }
+body.app-shell .completion-ritual-modal .completion-ritual-modal__actions {
+  background: var(--card-bg);
+  border-top: 1px solid var(--border);
+  bottom: 0;
+  margin: 16px -24px 0;
+  padding: 14px 24px calc(14px + env(safe-area-inset-bottom, 0px));
+  position: sticky;
+  z-index: 1;
+}
+body.app-shell .completion-ritual-modal .completion-ritual-modal__actions .action-btn { margin: 0; min-height: 44px; padding: 0 22px; }
+body.app-shell .modal-content .completion-ritual-modal__actions .completion-ritual-modal__skip {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  font-size: .92rem;
+  font-weight: 600;
+  min-height: 44px;
+  padding: 0 20px;
+}
+body.app-shell .modal-content .completion-ritual-modal__actions .completion-ritual-modal__skip:hover { text-decoration: none; }
+
+/* Phones: the pickers, Add a friend and the reflection open as sheets from the bottom. */
+@media (max-width: 640px) {
+  body.app-shell :is(#friendRequestModal, #completionRitualModal, #collectionPickerModal, #customTabManagerModal, #bookSearchModal, #musicSearchModal, #mangaSearchModal, #podcastSearchModal, #audiobookSearchModal).modal-overlay { align-items: flex-end; padding: 0; }
+  body.app-shell :is(#friendRequestModal, #completionRitualModal, #collectionPickerModal, #customTabManagerModal, #bookSearchModal, #musicSearchModal, #mangaSearchModal, #podcastSearchModal, #audiobookSearchModal) > .modal-content {
+    border-bottom: 0;
+    border-radius: 22px 22px 0 0;
+    max-height: calc(100dvh - 28px);
+    max-width: none;
+    width: 100%;
+  }
+  body.app-shell .completion-ritual-modal .modal-body { padding: 16px 16px 0; }
+  body.app-shell .completion-ritual-modal .completion-ritual-modal__actions { margin-inline: -16px; padding-inline: 16px; }
+  body.app-shell .completion-ritual-modal .completion-ritual-modal__actions > * { flex: 1 1 0; }
+}
