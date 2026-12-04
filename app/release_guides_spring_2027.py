@@ -8,6 +8,8 @@ after the winter one-format guides. There is no spring TV guide yet: in November
 no April to June premieres had a date, so the few that did are in spring-2027's ``also``. A title written up as a pick in one guide is only mentioned in
 ``also`` in the others, so every pick has one home in the Pick for me pool.
 """
+from .dated_text import Dated
+
 
 GUIDES = {
     "spring-2027": {
@@ -517,11 +519,18 @@ GUIDES = {
             "weeks of June bring the live-action How to Train Your Dragon 2, the end of the Spider-Verse trilogy and "
             "the first Shrek film in seventeen years, one after another. That is a lot of cinema tickets for a family "
             "to budget for, and a lot of films competing for the same screens.",
-            "This guide covers April 1 to June 30. We went through the studios' release schedules as they stood on "
+            Dated("This guide covers April 1 to June 30. We went through the studios' release schedules as they stood on "
             "November 21, 2026 and picked twelve films: three big ones, three horror films, three for families and "
             "three for an evening without the children. For each one we say when it opens and who made it, what to "
             "watch first if anything, and the thing most likely to put you off. None of them are out yet, so read "
             "these as bets, not reviews. Where we are guessing, we say so.",
+                  ("2027-04-01",
+                   "This guide covers April 1 to June 30. We went through the studios' release schedules as they stood "
+                   "on November 21, 2026 and picked twelve films: three big ones, three horror films, three for families"
+                   " and three for an evening without the children. For each one we say when it opens and who made it, "
+                   "what to watch first if anything, and the thing most likely to put you off. We wrote it before any of"
+                   " them were out, so read these as the bets we made then, not reviews. Where we are guessing, we say "
+                   "so.")),
             "A few notes before you start. Dates are for the US, and most of these open in cinemas on a Friday, with "
             "previews the night before. Four of the season's biggest films, Panic Carefully, Spaceballs: The New "
             "One, The Legend of Zelda and Star Wars: Starfighter, are written up in our broader spring 2027 guide, so "
@@ -1629,11 +1638,17 @@ GUIDES = {
             "next day, and God of War Laufey on May 20. Those three are written up in our all-format spring guide. "
             "This one is about the games that come out around them, which are easy to miss when a Final Fantasy is "
             "taking up everyone's evenings.",
-            "We went through the publishers' announcements as they stood on November 22, 2026, and kept the games "
+            Dated("We went through the publishers' announcements as they stood on November 22, 2026, and kept the games "
             "with at least a month: eight of them, four from small independent studios, two from Japan and two "
             "strategy games. For each one we say when it comes out and on what, what it is, what to play first if "
             "anything, and the thing most likely to put you off. None of them are out yet, so read these as bets, "
             "not reviews. We say where we are guessing.",
+                  ("2027-04-01",
+                   "We went through the publishers' announcements as they stood on November 22, 2026, and kept the games"
+                   " with at least a month: eight of them, four from small independent studios, two from Japan and two "
+                   "strategy games. For each one we say when it comes out and on what, what it is, what to play first if"
+                   " anything, and the thing most likely to put you off. We wrote it before any of them were out, so "
+                   "read these as the bets we made then, not reviews. We say where we are guessing.")),
             "A lot of spring games still have only a season. Kirby and the World Beyond, Spyro: A Realm Beyond, Mega "
             "Man: Dual Override, Turok: Origins and The Expanse: Osiris Reborn are all due in spring 2027 with no "
             "month, so they are listed at the bottom with what we know. We will move them up into the guide when "

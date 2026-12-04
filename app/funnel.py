@@ -20,6 +20,7 @@ import asyncio
 from datetime import datetime, timedelta, timezone
 
 from . import app_browsers, search_journey
+from .head_requests import is_head
 from .site_traffic import BOT_PATTERN, RECORDER
 
 # Ordered as the Site stats page shows them: (step, label). "signup_sent" and
@@ -275,6 +276,16 @@ GUEST = (
     ("capsule_opened", "Time capsule: an owner read theirs on or after opening day"),
     ("capsule_email_sent", "Time capsule: opening-day email sent"),
     ("capsule_back_from_email", "Time capsule: an opened capsule read from its email"),
+    ("know_me_made", "Taste quiz: a member made one"),
+    ("know_me_new_set", "Taste quiz: a member asked for a new set of questions"),
+    ("know_me_shared", "Taste quiz: a link copied or shared by its owner"),
+    ("know_me_link_opened", "Taste quiz: a link opened by a visitor without an account"),
+    ("know_me_started", "Taste quiz: someone started playing a shared quiz"),
+    ("know_me_played", "Taste quiz: a member put a score on someone's board"),
+    ("know_me_played_guest", "Taste quiz: someone without an account put a score on a board"),
+    ("know_me_sample_started", "Taste quiz: Maya's sample quiz started on the guide"),
+    ("know_me_sample_finished", "Taste quiz: Maya's sample quiz finished on the guide"),
+    ("know_me_signup_clicked", "Taste quiz: sign-up pressed on the guide or a shared quiz"),
     ("top_nine_started", "Top nine: a first square filled in the maker"),
     ("top_nine_made", "Top nine: pictures and a link made"),
     ("top_nine_saved", "Top nine: a picture saved or shared by its maker"),
@@ -414,7 +425,8 @@ CLIENT_EVENTS = {name for name, _ in EMAIL_FORM + EMAIL_SNAGS + EMAIL_RETURN + A
                  "break_title_saved", "break_same_days_clicked", "yearbook_shared", "yearbook_story_saved", "yearbook_signup_clicked",
                  "capsule_shared", "capsule_story_saved", "capsule_signup_clicked",
                  "top_nine_started", "top_nine_saved", "top_nine_shared", "top_nine_start_clicked",
-                 "top_nine_signup_clicked", "bingo_signup_clicked"}
+                 "top_nine_signup_clicked", "bingo_signup_clicked", "know_me_shared", "know_me_started",
+                 "know_me_sample_started", "know_me_sample_finished", "know_me_signup_clicked"}
 
 
 def record(event: str, request=None) -> bool:
@@ -424,6 +436,8 @@ def record(event: str, request=None) -> bool:
             return False
         if request is not None and BOT_PATTERN.search(request.headers.get("user-agent", "") or "x"):
             return False
+        if request is not None and is_head(request):
+            return False  # A HEAD for a page is a link check, not a visit.
         day = datetime.now(timezone.utc).date()
         journey = search_journey.step_key(event, request)
         phone = request is not None and app_browsers.is_phone(request.headers.get("user-agent", ""))

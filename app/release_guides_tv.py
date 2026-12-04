@@ -6,6 +6,8 @@ picks, grouped by kind of show, and it is never the "current" guide on Release R
 Picks already written up in the broader winter guide (winter-2026-27) stay there and are
 only mentioned in ``also`` here.
 """
+from .dated_text import Dated
+
 
 GUIDES = {
     "winter-2027-tv": {
@@ -28,11 +30,18 @@ GUIDES = {
             "This winter is crowded even by those standards. Between New Year's Day and the end of February, dozens of "
             "shows start or come back, and in one stretch of eight days in January six of the series in this guide "
             "arrive one after another.",
-            "This guide is the short version. We went through the network schedules and the streaming services' "
+            Dated("This guide is the short version. We went through the network schedules and the streaming services' "
             "announcements as they stood on November 20 and picked nineteen shows: six returning series, six new "
             "dramas, four new network shows and three comedies. For each one we say when and where it starts, how it "
             "is being released, what you need to have watched first, and the thing most likely to put you off. None of "
             "them are out yet, so read these as bets, not reviews. We say where we're guessing.",
+                  ("2027-01-01",
+                   "This guide is the short version. We went through the network schedules and the streaming services' "
+                   "announcements as they stood on November 20 and picked nineteen shows: six returning series, six new "
+                   "dramas, four new network shows and three comedies. For each one we say when and where it starts, how"
+                   " it is being released, what you need to have watched first, and the thing most likely to put you "
+                   "off. We wrote it before any of them were out, so read these as the bets we made then, not reviews. "
+                   "We say where we're guessing.")),
             "A few housekeeping notes. Dates are for the US. Where a service has only announced a month, as HBO Max has "
             "for The Pitt, we say so and will add the day once it is set. Two of the biggest new shows of the season, "
             "HBO's Harry Potter series, which starts on Christmas Day, and Apple's Neuromancer, are covered in our "

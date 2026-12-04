@@ -6,6 +6,8 @@ sections are all film picks, grouped by kind of film, and it is never the "curre
 Release Radar. Films already written up in the broader winter guide (winter-2026-27) stay
 there and are only mentioned in ``also`` here.
 """
+from .dated_text import Dated
+
 
 GUIDES = {
     "winter-2027-movies": {
@@ -29,11 +31,18 @@ GUIDES = {
             "expect to make a lot of money. The 2027 calendar is a good example. Sonic the Hedgehog 4 and Godzilla x "
             "Kong: Supernova both open in the last two weeks of March, a month that also has new films from Pixar "
             "and Mike Flanagan.",
-            "This guide is the short version. We went through the studios' release schedules as they stood on "
+            Dated("This guide is the short version. We went through the studios' release schedules as they stood on "
             "November 20 and picked twelve films: four big ones, three horror films and thrillers, two for families "
             "and three for an evening without the children. For each one we say when it opens and where, what it "
             "is, what to watch first if anything, and the thing most likely to put you off. None of them are out "
             "yet, so read these as bets, not reviews. We say where we are guessing.",
+                  ("2027-01-01",
+                   "This guide is the short version. We went through the studios' release schedules as they stood on "
+                   "November 20 and picked twelve films: four big ones, three horror films and thrillers, two for "
+                   "families and three for an evening without the children. For each one we say when it opens and where,"
+                   " what it is, what to watch first if anything, and the thing most likely to put you off. We wrote it "
+                   "before any of them were out, so read these as the bets we made then, not reviews. We say where we "
+                   "are guessing.")),
             "A few housekeeping notes. Dates are for the US, and most of these open in cinemas on a Friday, with "
             "previews the night before. One, Ink, goes straight to Netflix after a short run in a few cinemas. Two "
             "of the season's biggest films, Children of Blood and Bone on January 15 and Greta Gerwig's Narnia: The "
