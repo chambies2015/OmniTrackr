@@ -220,7 +220,7 @@ GUIDES: dict[str, dict] = {
     "myanimelist": {
         "name": "MyAnimeList",
         "kinds": "anime and manga",
-        "reviewed": "2026-11-22",
+        "reviewed": "2026-12-04",
         "title": "Switch from MyAnimeList or Kitsu: import your anime and manga lists | OmniTrackr",
         "description": ("Import your MyAnimeList or Kitsu anime and manga lists into OmniTrackr from the XML export, "
                         "compressed or not. Scores, completed status and comments come across."),
@@ -245,14 +245,14 @@ GUIDES: dict[str, dict] = {
             ("My Score", "Rating out of 10, unchanged. A score of 0 means unrated."),
             ("Completed", "Marked watched or read"),
             ("My Comments", "A private note"),
+            ("Watched episodes, read chapters", "Where you left off, on anything you haven't finished"),
         ],
         "stays": [
             "Release years. The XML doesn't include them.",
-            "Your place in each series. The file records how many episodes or chapters you've got through, but the import only reads the series total, so set your place after importing.",
             "Tags, priority and rewatch counts.",
         ],
         "after": [
-            "Set the episode you're on for anything marked Watching on MyAnimeList.",
+            "Open something you were partway through and check the episode it says you're on.",
             "Check the Anime statistics for your genre mix and how many episodes you've put in.",
             "Add the films and live-action shows you watch. They sit next to your anime here.",
         ],
@@ -269,7 +269,7 @@ GUIDES: dict[str, dict] = {
     "anilist": {
         "name": "AniList",
         "kinds": "anime, manga and light novels",
-        "reviewed": "2026-11-22",
+        "reviewed": "2026-12-04",
         "title": "Switch from AniList: import your anime and manga by username | OmniTrackr",
         "description": ("Bring your AniList anime and manga into OmniTrackr with just your username. No file to download; "
                         "scores keep their decimals and you preview everything first."),
@@ -294,10 +294,10 @@ GUIDES: dict[str, dict] = {
             ("Score", "Rating out of 10 with decimals kept: 85/100 becomes 8.5/10"),
             ("Completed or Rewatching", "Marked finished"),
             ("Notes", "A private note"),
+            ("Progress", "Where you left off, on anything you haven't finished"),
         ],
         "stays": [
             "Favorites, custom lists and activity.",
-            "Your progress through each title. Set the episode or chapter you're on after importing.",
             "Private entries, since only public lists can be read.",
         ],
         "after": [
@@ -767,8 +767,10 @@ NOTES: dict[str, list[dict]] = {
                 "Completed is the one status that arrives finished. Watching, On-Hold, Dropped and Plan to Watch all "
                 "arrive unfinished, so dropped shows end up next to the ones you mean to start. Delete the dropped ones "
                 "you won't go back to.",
-                "The export also records how many episodes or chapters you've watched or read. The import doesn't read "
-                "that number yet, only each series' total, so set your place on anything you're partway through.",
+                "The export also records how many episodes or chapters you've watched or read. For anything you "
+                "haven't completed, that number becomes where you left off, so Frieren on Watching with 12 episodes "
+                "seen opens at episode 12. Completed titles don't need one. The count stays private like every "
+                "place you save, and a title you already tracked before the import keeps whatever place you gave it.",
             ],
         },
     ],
@@ -783,6 +785,9 @@ NOTES: dict[str, list[dict]] = {
                 "four stars as 8.",
                 "An entry you never scored has a score of 0 on AniList and arrives unrated. Rewatching and rereading "
                 "count as finished, since you got to the end at least once before you started again.",
+                "AniList's progress count, the episodes or chapters you've got through, becomes where you left off on "
+                "anything you haven't finished. A light novel's progress is a chapter number on the Books shelf. "
+                "Titles you already track keep the place they had.",
             ],
         },
         {

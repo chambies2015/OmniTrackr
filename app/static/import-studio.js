@@ -32,7 +32,7 @@ const importStudioSources = {
 const IMPORT_STUDIO_STRUCTURED = /\.(zip|xml|gz|json|opml)$/i;
 const ANILIST_QUERY = `query ($name: String, $type: MediaType) {
   MediaListCollection(userName: $name, type: $type) {
-    lists { name entries { status score(format: POINT_10_DECIMAL) notes
+    lists { name entries { status progress score(format: POINT_10_DECIMAL) notes
       media { id format episodes chapters volumes seasonYear startDate { year } title { english romaji } } } }
   }
 }`;
@@ -241,7 +241,9 @@ function renderImportStudioValues(item) {
     value.rating == null ? 'Not rated' : `${value.rating}/10`, value.completed ? labels[1] : labels[2],
     value.genre, value.seasons == null ? null : `${value.seasons} seasons`, value.episodes == null ? null : `${value.episodes} episodes`,
     value.playtime_minutes == null ? null : value.playtime_minutes > 0
-      ? `${(value.playtime_minutes / 60).toLocaleString(undefined, {maximumFractionDigits: 1})} h played` : 'Never launched on Steam'].filter(value => value !== null && value !== undefined && value !== '');
+      ? `${(value.playtime_minutes / 60).toLocaleString(undefined, {maximumFractionDigits: 1})} h played` : 'Never launched on Steam',
+    value.progress && Number.isInteger(value.progress.position)
+      ? `Up to ${value.progress.unit} ${value.progress.position.toLocaleString()}` : null].filter(value => value !== null && value !== undefined && value !== '');
   box.appendChild(importStudioElement('p', facts.join(' · ')));
   if (value.store_url && /^https:\/\/store\.steampowered\.com\/app\/\d+\/$/.test(value.store_url)) {
     const link = importStudioElement('a', 'Steam store page');
@@ -418,6 +420,7 @@ function renderImportStudioCompletion(data) {
   summary.append(importStudioMetric(data.created_count, 'Titles added'), importStudioMetric(data.duplicate_count, 'Duplicates kept'), importStudioMetric(data.invalid_count, 'Rows skipped'));
   if (data.diary_created) summary.appendChild(importStudioMetric(data.diary_created, 'Diary dates added'));
   if (data.playtime_count) summary.appendChild(importStudioMetric(data.playtime_count, 'Games with Steam hours saved'));
+  if (data.progress_count) summary.appendChild(importStudioMetric(data.progress_count, 'Places saved in unfinished series'));
   results.append(heading, summary);
   if (data.invalid_count) results.appendChild(importStudioElement('p', 'Your source file is still selected. Preview again and choose Needs attention to review skipped rows. Fix those rows in your file, then choose the corrected file and preview it.', 'info-text'));
   const actions = importStudioElement('div', undefined, 'import-studio__actions');

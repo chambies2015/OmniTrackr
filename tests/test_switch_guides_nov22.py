@@ -63,7 +63,9 @@ def test_corrections_log_lists_the_switching_guides(client):
 def test_mal_guide_no_longer_says_the_file_only_has_series_totals(client):
     html = client.get("/switch/myanimelist").text
     assert "The count in the file is the series total" not in html
-    assert "the import only reads the series total" in html
+    # Since Dec 4 2026 the import reads the watched count, and the guide says so.
+    assert "the import only reads the series total" not in html
+    assert "that number becomes where you left off" in html
 
 
 def _empty_show(monkeypatch, slug):

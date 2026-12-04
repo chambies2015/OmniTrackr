@@ -14,7 +14,7 @@ from typing import Any, Iterable
 from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
-from . import game_playtime, import_formats, models, schemas, steam, text_limits
+from . import game_playtime, import_formats, models, progress, schemas, steam, text_limits
 from .import_formats import MAX_IMPORT_ROWS
 
 
@@ -44,6 +44,8 @@ IMDB_SKIPPED_TYPES = {
     "musicvideo": "IMDb music videos aren't a supported category.",
 }
 STORYGRAPH_FINISHED = {"read"}
+# The place an anime or manga export records for an unfinished title becomes a private checkpoint.
+PROGRESS_UNITS = {"anime": "episode", "manga": "chapter", "books": "chapter"}
 # Goodreads writes the series into the title: "The Name of the Wind (The Kingkiller Chronicle, #1)".
 # Only a trailing bracket holding "#" and a number counts, so "(500) Days of Summer" is left alone.
 SERIES_SUFFIX = re.compile(r"\s+\((?=[^()]*#\s*\d)[^()]*\)\s*$")
@@ -608,6 +610,9 @@ def _parse_structured(content: bytes, filename: str, source: str) -> tuple[str, 
                 data["cover_art_url"] = steam.cover_url(appid)
                 extra = {"source": "steam", "external_id": str(appid), "minutes": int(row.get("steam_minutes") or 0),
                          "store_url": steam.store_url(appid)}
+            position = _integer(_clean(row.get("progress")))
+            if position and category in PROGRESS_UNITS and not extra:
+                extra = {"progress": {"unit": PROGRESS_UNITS[category], "position": min(position, 1_000_000)}}
             note = text_limits.describe(text_limits.clip_fields(data))
             validated = SCHEMA_BY_CATEGORY[category](**data)
             parsed.append(ParsedRow(number, category, validated.title, validated.model_dump(), extra=extra, note=note))
@@ -721,6 +726,7 @@ def _preview_values(data: dict[str, Any] | None, extra: dict[str, Any] | None = 
     release = data.get("release_date")
     return {
         "playtime_minutes": (extra or {}).get("minutes"),
+        "progress": (extra or {}).get("progress"),
         "store_url": (extra or {}).get("store_url"),
         "creator": data.get("director") or data.get("artist") or data.get("author"),
         "year": data.get("year") if "year" in data else release.year if release else None,
@@ -774,6 +780,12 @@ def apply_classified(db: Session, user_id: int, classified: list[dict[str, Any]]
             db.add(record)
             added.append((item, record))
             created[item["category"]] += 1
+        db.flush()
+        progress_count = 0
+        for item, record in added:
+            checkpoint = (item.get("extra") or {}).get("progress")
+            if checkpoint and progress.stage_import_checkpoint(db, user_id, item["category"], record.id, checkpoint):
+                progress_count += 1
         playtime_count = game_playtime.save_from_import(
             db, user_id, added, [item for item in classified if item["status"] == "duplicate"])
         db.commit()
@@ -783,5 +795,5 @@ def apply_classified(db: Session, user_id: int, classified: list[dict[str, Any]]
     return {
         "created_count": len(ready), "duplicate_count": sum(item["status"] == "duplicate" for item in classified),
         "invalid_count": sum(item["status"] == "invalid" for item in classified), "by_category": created,
-        "playtime_count": playtime_count,
+        "playtime_count": playtime_count, "progress_count": progress_count,
     }
