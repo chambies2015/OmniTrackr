@@ -788,10 +788,20 @@ GUIDES = {
         ],
         "plan_heading": "A plan for the winter",
         "plan": [
-            "Use December's first two weeks to get ready: rewatch Dune: Part Two, read Dune Messiah if you want to go "
-            "in knowing the story, and decide whether you are seeing Doomsday on the 18th as well or saving it for a "
-            "quieter weekday. Both will be in theaters for weeks. On Christmas Day, Harry Potter is the obvious thing "
-            "to put on once the presents are open.",
+            Dated("Use December's first two weeks to get ready: rewatch Dune: Part Two, read Dune Messiah if you want to go "
+                  "in knowing the story, and decide whether you are seeing Doomsday on the 18th as well or saving it for a "
+                  "quieter weekday. Both will be in theaters for weeks. On Christmas Day, Harry Potter is the obvious thing "
+                  "to put on once the presents are open.",
+                  ("2026-12-18",
+                   "Dune: Part Three and Avengers: Doomsday both opened on December 18 and will be in theaters for weeks, so "
+                   "there is no rush to see them the same weekend. Rewatch Dune: Part Two first if it has been a while, and "
+                   "read Dune Messiah before or after, since it is short. On Christmas Day, Harry Potter is the obvious "
+                   "thing to put on once the presents are open."),
+                  ("2026-12-26",
+                   "Dune: Part Three and Avengers: Doomsday opened on December 18 and should still be in theaters into "
+                   "January. Rewatch Dune: Part Two first if it has been a while, and read Dune Messiah before or after, "
+                   "since it is short. The quiet days between Christmas and New Year are a good time to catch up on HBO's "
+                   "Harry Potter, which began on Christmas Day.")),
             "January is the month for games and books. Start Metroid Ravenous on the 28th, and if you have Game Pass, "
             "keep February 18 free for Persona 4 Revival. Fable comes five days later, so you will have to choose, "
             "or take a very long weekend.",
