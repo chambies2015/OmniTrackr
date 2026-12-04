@@ -11,7 +11,7 @@ COLLECTIONS = (STATIC / "dashboard" / "lazy" / "collections.js").read_text(encod
 
 
 def test_stylesheet_version_bumped_once():
-    assert INDEX.count("/static/member-look.css?v=20261204-rooms-1") == 1
+    assert INDEX.count("/static/member-look.css?v=20261204-dialogs-1") == 1
 
 
 def test_rooms_block_is_scoped_to_the_three_tabs():

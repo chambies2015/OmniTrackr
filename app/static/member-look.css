@@ -1347,3 +1347,394 @@ body.app-shell #recommendations-tab .postcards-create-form textarea { min-height
   body.app-shell #collections-tab .collection-card__item-controls { justify-content: flex-start; margin: -4px 0 0 36px; padding-left: 10px; width: 100%; }
   body.app-shell #collections-tab .collection-starters button { min-height: 40px; }
 }
+
+/* ---------- Secondary buttons everywhere (Dec 4 2026) ----------
+   The rule above only covered three tabs. Every other .action-btn.secondary
+   (friend recommendations, Find people, dialogs) rendered as a second filled
+   purple button. Outline it app-wide; the tab rule above still wins inside its tabs. */
+body.app-shell .action-btn.secondary,
+body.app-shell .modal-content .action-btn.secondary {
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  box-shadow: none;
+  color: var(--fg);
+}
+body.app-shell .action-btn.secondary:hover:not(:disabled),
+body.app-shell .modal-content .action-btn.secondary:hover:not(:disabled) {
+  background: var(--surface-hover);
+  border-color: color-mix(in srgb, var(--fg) 34%, transparent);
+  box-shadow: none;
+  filter: none;
+}
+
+/* ---------- Friend profile (Dec 4 2026) ----------
+   The friend profile was the last dialog still on the 2024 look: tall
+   accordion slabs, red "Not Watched" tags and the Statistics tab's hover bar.
+   Now it reads like the public profile: a cover band, one list of shelves with
+   their format colour, quiet item cards and number tiles for stats. */
+body.app-shell #friendProfileModal {
+  --fp-line: color-mix(in srgb, var(--fg) 11%, transparent);
+}
+body.app-shell #friendProfileModal > .modal-content { max-width: 760px; overflow-x: hidden; }
+body.app-shell #friendProfileModal .modal-header {
+  background:
+    radial-gradient(420px 160px at 0% 0%, color-mix(in srgb, #a78bfa 26%, transparent), transparent 70%),
+    radial-gradient(420px 160px at 100% 0%, color-mix(in srgb, #2dd4bf 18%, transparent), transparent 70%),
+    var(--surface-muted);
+  border-bottom: 1px solid var(--fp-line);
+  padding: 22px 24px 20px;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+body.app-shell #friendProfileModal .modal-header::after {
+  background: var(--spectrum);
+  bottom: -1px;
+  content: "";
+  height: 2px;
+  left: 0;
+  -webkit-mask-image: var(--spectrum-fade);
+  mask-image: var(--spectrum-fade);
+  opacity: .7;
+  position: absolute;
+  right: 0;
+}
+body.app-shell #friendProfileModal .friend-profile-header-content { gap: 16px; min-width: 0; }
+body.app-shell #friendProfileModal .friend-profile-picture-large {
+  border: 3px solid var(--card-bg);
+  box-shadow: 0 0 0 2px #a78bfa, 0 10px 24px -12px rgba(0, 0, 0, .6);
+  height: 64px;
+  width: 64px;
+}
+body.app-shell #friendProfileModal .modal-header h2 {
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 1.1rem + 1vw, 1.75rem);
+  letter-spacing: var(--display-track);
+  line-height: 1.15;
+  min-width: 0;
+}
+body.app-shell #friendProfileModal .modal-close { height: 44px; min-width: 44px; width: 44px; }
+body.app-shell #friendProfileModal .modal-close:hover { transform: none; }
+body.app-shell #friendProfileModal .modal-body { padding: 20px 24px 26px; }
+body.app-shell #friendProfileModal .taste-match { margin-bottom: 18px; }
+
+/* Shelves: one card, rows split by hairlines, a colour dot per format. */
+body.app-shell #friendProfileModal .accordion-section {
+  --shelf: var(--accent-solid);
+  background: var(--card-bg);
+  border: 1px solid var(--fp-line);
+  border-radius: 0;
+  margin: 0;
+}
+body.app-shell #friendProfileModal .accordion-section + .accordion-section { border-top: 0; }
+body.app-shell #friendProfileModal .taste-match + .accordion-section,
+body.app-shell #friendProfileModal .modal-body > .accordion-section:first-of-type { border-radius: 16px 16px 0 0; }
+body.app-shell #friendProfileModal .accordion-section:last-child { border-radius: 0 0 16px 16px; }
+body.app-shell #friendProfileModal .accordion-section:has(> [data-toggle-accordion="movies"]) { --shelf: var(--fmt-movie); }
+body.app-shell #friendProfileModal .accordion-section:has(> [data-toggle-accordion="tvShows"]) { --shelf: var(--fmt-tv); }
+body.app-shell #friendProfileModal .accordion-section:has(> [data-toggle-accordion="anime"]) { --shelf: var(--fmt-anime); }
+body.app-shell #friendProfileModal .accordion-section:has(> [data-toggle-accordion="videoGames"]) { --shelf: var(--fmt-game); }
+body.app-shell #friendProfileModal .accordion-section:has(> [data-toggle-accordion="music"]) { --shelf: var(--fmt-album); }
+body.app-shell #friendProfileModal .accordion-section:has(> [data-toggle-accordion="books"]) { --shelf: var(--fmt-book); }
+body.app-shell #friendProfileModal .accordion-section:has(> [data-toggle-accordion="manga"]) { --shelf: var(--fmt-manga); }
+body.app-shell #friendProfileModal .accordion-section:has(> [data-toggle-accordion="podcasts"]) { --shelf: var(--fmt-podcast); }
+body.app-shell #friendProfileModal .accordion-section:has(> [data-toggle-accordion="audiobooks"]) { --shelf: var(--fmt-audiobook); }
+body.app-shell #friendProfileModal .accordion-section:has(> [data-toggle-accordion="statistics"]) { --shelf: #94a3b8; }
+body.app-shell #friendProfileModal .accordion-header {
+  background: transparent;
+  gap: 12px;
+  min-height: 54px;
+  padding: 10px 14px 10px 18px;
+}
+body.app-shell #friendProfileModal .accordion-header:hover { background: color-mix(in srgb, var(--shelf) 7%, transparent); }
+body.app-shell #friendProfileModal .accordion-header h3 {
+  align-items: center;
+  color: var(--fg);
+  display: flex;
+  font-family: var(--font-body);
+  font-size: .98rem;
+  font-weight: 650;
+  gap: 12px;
+  letter-spacing: -.01em;
+  margin: 0;
+}
+body.app-shell #friendProfileModal .accordion-header h3::before {
+  background: var(--shelf);
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--shelf) 18%, transparent);
+  content: "";
+  flex: none;
+  height: 9px;
+  width: 9px;
+}
+body.app-shell #friendProfileModal .accordion-icon {
+  align-items: center;
+  border: 1px solid var(--fp-line);
+  border-radius: 50%;
+  color: var(--fg-secondary);
+  display: inline-flex;
+  flex: none;
+  font-size: .62rem;
+  height: 30px;
+  justify-content: center;
+  width: 30px;
+}
+body.app-shell #friendProfileModal .accordion-content.active { border-top: 1px solid var(--fp-line); }
+body.app-shell #friendProfileModal .accordion-section:has(> .accordion-content.active) .accordion-header { background: color-mix(in srgb, var(--shelf) 9%, transparent); }
+body.app-shell #friendProfileModal .accordion-section:has(> .accordion-content.active) .accordion-icon { background: var(--shelf); border-color: transparent; color: #0b0a14; }
+body.app-shell #friendProfileModal .accordion-summary { background: transparent; padding: 14px 18px 0; }
+body.app-shell #friendProfileModal .summary-text { color: var(--fg-secondary); font-size: .84rem; font-weight: 600; letter-spacing: .02em; opacity: 1; }
+body.app-shell #friendProfileModal .privacy-message,
+body.app-shell.dark-mode #friendProfileModal .privacy-message {
+  background: var(--surface-muted);
+  border: 1px dashed var(--border-strong);
+  border-radius: 12px;
+  color: var(--fg-secondary);
+  font-size: .88rem;
+  padding: 10px 14px;
+}
+body.app-shell #friendProfileModal .accordion-full-content,
+body.app-shell.dark-mode #friendProfileModal .accordion-full-content { background: transparent; border-top: 0; padding: 12px 18px 18px; }
+body.app-shell #friendProfileModal .friend-search-container,
+body.app-shell.dark-mode #friendProfileModal .friend-search-container { background: transparent; border-bottom: 0; margin-bottom: 12px; padding: 0; }
+body.app-shell #friendProfileModal .modal-content .friend-search-input,
+body.app-shell #friendProfileModal input.friend-search-input {
+  background: var(--field-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  font-size: .9rem;
+  min-height: 42px;
+  padding: 0 16px;
+}
+
+/* Titles on a shelf. */
+body.app-shell #friendProfileModal [id^="friend"][id$="ListContainer"] { display: grid; gap: 8px; }
+body.app-shell #friendProfileModal .friend-item-card,
+body.app-shell.dark-mode #friendProfileModal .friend-item-card {
+  background: var(--surface-muted);
+  border: 1px solid var(--fp-line);
+  border-radius: 14px;
+  box-shadow: inset 3px 0 0 var(--shelf);
+  margin: 0;
+  padding: 12px 14px 12px 16px;
+}
+body.app-shell #friendProfileModal .friend-item-card:hover { box-shadow: inset 3px 0 0 var(--shelf); transform: none; }
+body.app-shell #friendProfileModal .friend-item-header { align-items: flex-start; gap: 12px; margin-bottom: 4px; }
+body.app-shell #friendProfileModal .friend-item-header h4 { font-size: 1rem; font-weight: 650; line-height: 1.3; min-width: 0; overflow-wrap: anywhere; }
+body.app-shell #friendProfileModal .rating-badge {
+  background: color-mix(in srgb, var(--shelf) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--shelf) 40%, transparent);
+  border-radius: var(--radius-pill);
+  color: var(--fg);
+  flex: none;
+  font-size: .78rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  padding: 3px 10px;
+}
+body.app-shell #friendProfileModal .rating-badge::before { color: var(--shelf); content: "\2605\00a0"; }
+body.app-shell #friendProfileModal .friend-item-details {
+  align-items: center;
+  color: var(--fg-secondary);
+  column-gap: 14px;
+  font-size: .84rem;
+  margin: 0;
+  opacity: 1;
+  row-gap: 6px;
+}
+body.app-shell #friendProfileModal :is(.watched-badge, .unwatched-badge) {
+  border-radius: var(--radius-pill);
+  font-size: .74rem;
+  font-weight: 700;
+  letter-spacing: .01em;
+  padding: 3px 10px;
+}
+body.app-shell #friendProfileModal .watched-badge:not(.unwatched) { background: var(--teal-soft); color: var(--fg); }
+body.app-shell #friendProfileModal .watched-badge:not(.unwatched)::before { color: var(--teal); content: "\2713\00a0"; }
+body.app-shell #friendProfileModal :is(.unwatched-badge, .watched-badge.unwatched) {
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  color: var(--fg-secondary);
+}
+body.app-shell #friendProfileModal :is(.friend-review, .friend-item-review),
+body.app-shell.dark-mode #friendProfileModal :is(.friend-review, .friend-item-review) {
+  background: transparent;
+  border-left: 2px solid color-mix(in srgb, var(--shelf) 60%, transparent);
+  border-radius: 0;
+  color: var(--fg);
+  font-size: .9rem;
+  line-height: 1.55;
+  margin: 10px 0 0;
+  opacity: 1;
+  padding: 2px 0 2px 12px;
+}
+body.app-shell #friendProfileModal .empty-message { color: var(--fg-secondary); font-size: .88rem; opacity: 1; padding: 12px 0; text-align: left; }
+
+/* Statistics: number tiles instead of label/value tables. */
+body.app-shell #friendProfileModal .friend-stats-compact { gap: 14px; grid-template-columns: 1fr; }
+body.app-shell #friendProfileModal .stat-card,
+body.app-shell.dark-mode #friendProfileModal .stat-card {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  padding: 0;
+  transform: none;
+}
+body.app-shell #friendProfileModal .stat-card::before { content: none; display: none; }
+body.app-shell #friendProfileModal .stat-card h4 {
+  color: var(--fg-secondary);
+  font-family: var(--font-body);
+  font-size: .72rem;
+  font-weight: 700;
+  grid-column: 1 / -1;
+  letter-spacing: .1em;
+  margin: 0;
+  text-align: left;
+  text-transform: uppercase;
+}
+body.app-shell #friendProfileModal .stat-item,
+body.app-shell.dark-mode #friendProfileModal .stat-item {
+  align-items: flex-start;
+  background: var(--surface-muted);
+  border: 1px solid var(--fp-line);
+  border-radius: 14px;
+  flex-direction: column-reverse;
+  gap: 2px;
+  justify-content: flex-end;
+  padding: 12px 14px;
+}
+body.app-shell #friendProfileModal .stat-item span:first-child { color: var(--fg-secondary); font-size: .78rem; line-height: 1.3; opacity: 1; }
+body.app-shell #friendProfileModal .stat-item span:last-child {
+  color: var(--fg);
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  line-height: 1.1;
+}
+
+/* ---------- Collection studio (Dec 4 2026) ----------
+   Groups the long form into cards, gives checkboxes the accent colour and
+   keeps Save and Cancel in reach at the bottom of the dialog. */
+body.app-shell #collectionStudioModal > .modal-content { max-width: 620px; }
+body.app-shell #collectionStudioModal .modal-body { padding: 20px 24px 0; }
+body.app-shell #collectionStudioModal form { gap: 8px; }
+body.app-shell #collectionStudioModal form > label:not(.collection-studio-modal__publish) { font-size: .84rem; font-weight: 650; margin: 8px 0 0; }
+body.app-shell #collectionStudioModal form > label:first-of-type { margin-top: 0; }
+body.app-shell #collectionStudioModal label .content-muted { font-weight: 500; margin-left: 2px; padding: 0; text-align: left; }
+body.app-shell #collectionStudioModal input[type="checkbox"] {
+  accent-color: var(--accent-solid);
+  flex: none;
+  height: 18px;
+  margin: 0;
+  width: 18px;
+}
+body.app-shell #collectionStudioModal .collection-studio-modal__publish {
+  align-items: flex-start;
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  cursor: pointer;
+  font-size: .9rem;
+  font-weight: 600;
+  gap: 10px;
+  line-height: 1.45;
+  margin: 6px 0 0;
+  padding: 12px 14px;
+}
+body.app-shell #collectionStudioModal .collection-studio-modal__publish input { margin-top: 2px; }
+body.app-shell #collectionStudioModal .collection-studio-modal__publish:has(input:checked) {
+  background: var(--accent-soft);
+  border-color: color-mix(in srgb, var(--accent-solid) 55%, transparent);
+}
+body.app-shell #collectionStudioModal :is(.collection-intro-helper, .collection-studio-add, .collection-studio-link) {
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  margin: 10px 0 0;
+  padding: 14px 16px;
+}
+body.app-shell #collectionStudioModal .collection-intro-helper { border-style: dashed; }
+body.app-shell #collectionStudioModal .collection-intro-helper summary { color: var(--fg); cursor: pointer; font-size: .9rem; font-weight: 650; line-height: 1.45; }
+body.app-shell #collectionStudioModal .collection-intro-helper[open] summary { margin-bottom: 10px; }
+body.app-shell #collectionStudioModal .collection-studio-add { padding-top: 12px; }
+body.app-shell #collectionStudioModal .collection-studio-add legend {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  font-size: .78rem;
+  font-weight: 700;
+  padding: 3px 12px;
+}
+body.app-shell #collectionStudioModal .collection-studio-add input[type="search"] { border-radius: var(--radius-pill); min-height: 44px; padding: 0 16px; }
+body.app-shell #collectionStudioModal .collection-studio-add__row { background: var(--card-bg); border: 1px solid var(--border); border-radius: 12px; }
+body.app-shell #collectionStudioModal .collection-studio-link h3 { font-size: .95rem; font-weight: 700; }
+body.app-shell #collectionStudioModal #collectionStudioHint { margin-top: 10px; }
+body.app-shell #collectionStudioModal .collection-readiness-checklist { gap: 6px; margin: 4px 0 0; }
+body.app-shell #collectionStudioModal .collection-readiness-checklist li {
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: .84rem;
+  line-height: 1.45;
+  padding: 9px 12px;
+}
+body.app-shell #collectionStudioModal .collection-readiness-checklist .needs-work {
+  background: var(--warning-soft);
+  border-color: color-mix(in srgb, var(--warning) 45%, transparent);
+}
+body.app-shell #collectionStudioModal .collection-readiness-checklist .is-ready {
+  background: var(--teal-soft);
+  border-color: color-mix(in srgb, var(--teal) 45%, transparent);
+}
+body.app-shell #collectionStudioModal .collection-readiness-checklist .is-pending { border-style: dashed; opacity: 1; color: var(--fg-secondary); }
+body.app-shell #collectionStudioModal .collection-studio-modal__actions {
+  background: var(--card-bg);
+  border-top: 1px solid var(--border);
+  bottom: 0;
+  gap: 10px;
+  margin: 12px -24px 0;
+  padding: 14px 24px calc(14px + env(safe-area-inset-bottom, 0px));
+  position: sticky;
+  z-index: 1;
+}
+body.app-shell .modal-content .collection-studio-modal__actions .completion-ritual-modal__skip {
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  font-size: .92rem;
+  font-weight: 600;
+  min-height: 44px;
+  padding: 0 20px;
+}
+body.app-shell #collectionStudioModal .collection-studio-modal__actions .action-btn { margin: 0; min-height: 44px; padding: 0 22px; }
+
+/* Phones: these two dialogs become sheets from the bottom edge, full width. */
+@media (max-width: 640px) {
+  body.app-shell :is(#friendProfileModal, #collectionStudioModal).modal-overlay { align-items: flex-end; padding: 0; }
+  body.app-shell :is(#friendProfileModal, #collectionStudioModal) > .modal-content {
+    border-bottom: 0;
+    border-radius: 22px 22px 0 0;
+    max-height: calc(100dvh - 28px);
+    max-width: none;
+    width: 100%;
+  }
+  body.app-shell #friendProfileModal .modal-header { padding: 18px 14px 16px 18px; }
+  body.app-shell #friendProfileModal .friend-profile-picture-large { height: 52px; width: 52px; }
+  body.app-shell #friendProfileModal .modal-body { padding: 16px 14px 22px; }
+  body.app-shell #friendProfileModal .accordion-full-content { padding: 10px 12px 14px; }
+  body.app-shell #friendProfileModal .accordion-summary { padding: 12px 12px 0; }
+  body.app-shell #friendProfileModal .stat-card { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  /* Taste match rows: title and score on one line, Add on its own full-width line. */
+  body.app-shell #friendProfileModal .taste-match__copy { flex: 1 1 60%; }
+  body.app-shell #friendProfileModal :is(.taste-match__add, .taste-match__added) { border-radius: var(--radius-pill); flex: 1 0 100%; margin: 4px 0 0; min-height: 40px; }
+  body.app-shell #collectionStudioModal .modal-header { padding: 16px 14px 14px 18px; }
+  body.app-shell #collectionStudioModal .modal-body { padding: 16px 16px 0; }
+  body.app-shell #collectionStudioModal .collection-studio-modal__actions { margin: 12px -16px 0; padding-inline: 16px; }
+  body.app-shell #collectionStudioModal .collection-studio-modal__actions > * { flex: 1 1 0; }
+}

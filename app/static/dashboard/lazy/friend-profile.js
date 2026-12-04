@@ -241,7 +241,7 @@ function updateStatisticsSummary(profile) {
   if (profile.statistics_private) {
     summaryDiv.innerHTML = '<p class="privacy-message">This user has made their statistics private</p>';
   } else {
-    summaryDiv.innerHTML = '<p class="summary-text">Statistics Available</p>';
+    summaryDiv.innerHTML = '<p class="summary-text">Shared with friends</p>';
   }
 }
 
@@ -804,44 +804,44 @@ window.loadFriendStatistics = async function (friendId) {
       statsDiv.innerHTML = `
         <div class="friend-stats-compact">
           <div class="stat-card">
-            <h4>Watch Statistics</h4>
+            <h4>Watching</h4>
             <div class="stat-item">
-              <span>Total Movies:</span>
+              <span>Movies</span>
               <span>${stats.watch_stats.total_movies}</span>
             </div>
             <div class="stat-item">
-              <span>Watched Movies:</span>
+              <span>Movies watched</span>
               <span>${stats.watch_stats.watched_movies}</span>
             </div>
             <div class="stat-item">
-              <span>Total TV Shows:</span>
+              <span>TV shows</span>
               <span>${stats.watch_stats.total_tv_shows}</span>
             </div>
             <div class="stat-item">
-              <span>Watched TV Shows:</span>
+              <span>TV shows watched</span>
               <span>${stats.watch_stats.watched_tv_shows}</span>
             </div>
             <div class="stat-item">
-              <span>Total Anime:</span>
+              <span>Anime</span>
               <span>${stats.watch_stats.total_anime || 0}</span>
             </div>
             <div class="stat-item">
-              <span>Watched Anime:</span>
+              <span>Anime watched</span>
               <span>${stats.watch_stats.watched_anime || 0}</span>
             </div>
             <div class="stat-item">
-              <span>Completion:</span>
+              <span>Finished</span>
               <span>${stats.watch_stats.completion_percentage.toFixed(1)}%</span>
             </div>
           </div>
           <div class="stat-card">
-            <h4>Rating Statistics</h4>
+            <h4>Ratings</h4>
             <div class="stat-item">
-              <span>Average Rating:</span>
+              <span>Average rating</span>
               <span>${stats.rating_stats.average_rating.toFixed(1)}/10</span>
             </div>
             <div class="stat-item">
-              <span>Total Rated Items:</span>
+              <span>Titles rated</span>
               <span>${stats.rating_stats.total_rated_items}</span>
             </div>
           </div>
