@@ -126,7 +126,13 @@ def _content(slug: str, guide: dict) -> str:
                     f'        <h2 id="why-heading">Who this move suits</h2>{intro}</section>\n')
     steps = "".join(f"<li>{step}</li>" for step in guide["export"])
     note = f'<p>{guide["export_note"]}</p>' if guide.get("export_note") else ""
-    get_heading = "Connect your account" if slug in {"anilist", "steam"} else f"Get your {name} export"
+    if slug in {"anilist", "steam"}:
+        get_heading = "Connect your account"
+    elif name.startswith("your "):
+        # "your podcast app" would read "Get your your podcast app export".
+        get_heading = f"Get the export from {name}"
+    else:
+        get_heading = f"Get your {name.removeprefix('The ')} export"
     sections.append(f'      <section class="content-section" aria-labelledby="export-heading">\n'
                     f'        <h2 id="export-heading">{_e(get_heading)}</h2><ol>{steps}</ol>{note}</section>\n')
     rows = "".join(f'<tr><th scope="row">{_e(theirs)}</th><td>{_e(ours)}</td></tr>' for theirs, ours in guide["mapping"])
