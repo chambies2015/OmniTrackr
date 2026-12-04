@@ -9,12 +9,18 @@
 // waiting for a new one. (In the head it slowed the page: the requests competed with
 // the page itself for a phone's bandwidth.)
 //
+// Since Dec 5 2026 the addresses go up as one request, /api/home/bundle, which runs
+// them inside the server and streams each answer back as a line of JSON as soon as it
+// is ready (app/routers/home_bundle.py). That replaced about fifty separate requests
+// per visit. If the bundle fails, or a browser can't build answers from it, each
+// address is fetched on its own as before.
+//
 // The rules that keep this invisible to the cards:
 // - each answer is handed out once, and only for 30 seconds;
 // - any write (other than the visit pings below) drops every answer not yet handed out,
 //   so nothing read before a change is shown after it;
-// - only successful answers are handed out: on an error the script asks again and
-//   deals with it exactly as before;
+// - only successful answers are handed out: on an error, or an answer the bundle didn't
+//   bring, the script asks again and deals with it exactly as before;
 // - cards that read the visit count (badges, the weekly-email offer, support notes) are
 //   left alone, because the visit ping that bumps it is sent once the page has loaded.
 // An address that no script asked for on two visits in a row is left out for a week.
@@ -120,12 +126,86 @@
 
   const headers = { Accept: 'application/json' };
   if (token) headers.Authorization = `Bearer ${token}`;
-  ADDRESSES.forEach(([name, address]) => {
-    if (skipped(name)) return;
-    const promise = nativeFetch.call(window, address, { credentials: 'same-origin', headers }).catch(() => null);
-    waiting.set(address, { name, promise });
-  });
-  if (!waiting.size) return;
+  const asking = ADDRESSES.filter(([name]) => !skipped(name));
+  if (!asking.length) return;
+
+  const BUNDLE = '/api/home/bundle';
+  const canBundle = typeof Response === 'function' && typeof TextDecoder === 'function';
+
+  // An answer from a bundle line, or null when the card should ask the network itself.
+  function answerFrom(line) {
+    const status = Number(line && line.s);
+    if (!(status >= 200 && status < 300) || typeof line.b !== 'string') return null;
+    try {
+      const body = status === 204 || status === 205 ? null : line.b;
+      return new Response(body, { status, headers: { 'Content-Type': String(line.t || 'application/json') } });
+    } catch (_) {
+      return null;
+    }
+  }
+
+  // Calls onLine for each complete line of the streamed answer, as it arrives.
+  async function readLines(response, onLine) {
+    let rest = '';
+    const take = text => {
+      rest += text;
+      let end = rest.indexOf('\n');
+      while (end !== -1) {
+        const line = rest.slice(0, end).trim();
+        rest = rest.slice(end + 1);
+        if (line) {
+          try {
+            onLine(JSON.parse(line));
+          } catch (_) {
+            // A broken line only loses that one answer; its card asks again.
+          }
+        }
+        end = rest.indexOf('\n');
+      }
+    };
+    const reader = response.body && typeof response.body.getReader === 'function' ? response.body.getReader() : null;
+    if (!reader) {
+      take(`${await response.text()}\n`);
+      return;
+    }
+    const decoder = new TextDecoder();
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      take(decoder.decode(value, { stream: true }));
+    }
+    take(`${decoder.decode()}\n`);
+  }
+
+  if (canBundle) {
+    const open = new Map(); // address -> resolve, for answers still on their way
+    asking.forEach(([name, address]) => {
+      const promise = new Promise(resolve => open.set(address, resolve));
+      waiting.set(address, { name, promise });
+    });
+    const finish = (address, answer) => {
+      const resolve = open.get(address);
+      if (!resolve) return;
+      open.delete(address);
+      resolve(answer);
+    };
+    const query = asking.map(([, address]) => `a=${encodeURIComponent(address)}`).join('&');
+    nativeFetch.call(window, `${BUNDLE}?${query}`, { credentials: 'same-origin', headers })
+      .then(response => {
+        if (!response || !response.ok) return null;
+        return readLines(response, line => finish(line && line.a, answerFrom(line)));
+      })
+      .catch(() => null)
+      .then(() => {
+        // Whatever the bundle didn't bring is fetched by its card, as it always was.
+        Array.from(open.keys()).forEach(address => finish(address, null));
+      });
+  } else {
+    asking.forEach(([name, address]) => {
+      const promise = nativeFetch.call(window, address, { credentials: 'same-origin', headers }).catch(() => null);
+      waiting.set(address, { name, promise });
+    });
+  }
 
   function dropAll() {
     dropped = true;
