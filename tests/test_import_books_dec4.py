@@ -178,3 +178,27 @@ def test_a_finish_already_logged_that_day_is_not_added_again(authenticated_clien
     content = "Title,Author,My Rating,Exclusive Shelf,Date Read\nPiranesi,Susanna Clarke,4,read,2025/11/02\n"
     preview = authenticated_client.post("/import-studio/preview/", files=upload("gr.csv", content), data={"source": "auto"}).json()
     assert preview["diary_count"] == 0
+
+
+def test_an_audiobook_kept_on_books_links_there_and_is_not_logged_twice(authenticated_client, db_session):
+    """Dec 4 sweep: an audiobook that an earlier import put on Books (with its series note) gets its read date on
+    that Books entry, and a finish already logged under Books that day isn't added again under Audiobooks."""
+    from datetime import datetime
+    user = db_session.query(models.User).filter(models.User.id == 1).first() or db_session.query(models.User).first()
+    kings = models.Book(title="The Way of Kings (The Stormlight Archive, #1)", author="Brandon Sanderson", year=2010,
+                        read=True, user_id=user.id)
+    db_session.add(kings)
+    db_session.add(models.ActivityEntry(user_id=user.id, category="books", title="Piranesi (Standalone, #1)",
+                                        action="completed", occurred_at=datetime(2025, 11, 2, 9, 0)))
+    db_session.commit()
+    content = ("Book Id,Title,Author,My Rating,Binding,Year Published,Exclusive Shelf,Date Read\n"
+               '1,"The Way of Kings (The Stormlight Archive, #1)",Brandon Sanderson,5,Audible Audio,2010,read,2026/03/14\n'
+               "2,Piranesi,Susanna Clarke,4,Audiobook,2020,read,2025/11/02\n")
+    preview = authenticated_client.post("/import-studio/preview/", files=upload("gr.csv", content),
+                                        data={"source": "auto"}).json()
+    assert preview["diary_count"] == 1
+    authenticated_client.post("/import-studio/apply/", files=upload("gr.csv", content),
+                              data={"source": "auto", "fingerprint_confirmation": preview["fingerprint"]})
+    entry = db_session.query(models.ActivityEntry).filter_by(title="The Way of Kings").one()
+    assert (entry.category, entry.item_id) == ("books", kings.id)
+    assert db_session.query(models.Audiobook).filter_by(title="The Way of Kings").count() == 0

@@ -271,11 +271,17 @@ def pick(db: Session, user, day: date) -> models.HostingDay:
         raise PickError(403, "none", "Your Ko-fi support isn't linked to this account yet, so there are no days to pick.")
     if view["free"] <= 0:
         raise PickError(409, "full", "You've placed all your days. Take one back to move it.")
-    taken = db.query(models.HostingDay.user_id).filter(models.HostingDay.day == day).first()
+    taken = db.query(models.HostingDay).filter(models.HostingDay.day == day).first()
     if taken is not None:
-        if taken[0] == user.id:
+        if taken.user_id == user.id:
             raise PickError(409, "mine", "That day is already yours.")
-        raise PickError(409, "taken", "Someone already picked that day. Try another one.")
+        standing = build(db).days.get(day)
+        if standing and standing["picked"] and standing["user_id"] == taken.user_id:
+            raise PickError(409, "taken", "Someone already picked that day. Try another one.")
+        # A pick the other member's money no longer covers (a payment set aside since) isn't on the calendar,
+        # so it mustn't keep the day from someone who can pay for it.
+        db.delete(taken)
+        db.flush()
     row = models.HostingDay(day=day, user_id=user.id)
     db.add(row)
     try:

@@ -430,6 +430,35 @@ def questions_of(quiz) -> list[dict]:
             and isinstance(entry.get("answer"), int) and 0 <= entry["answer"] < len(entry["options"])]
 
 
+def _closed_labels(owner) -> set[str]:
+    """Format labels of shelves the owner has since hidden or made private."""
+    if owner is None:
+        return set(FORMAT_LABEL.values())
+    open_now = set(shelves(owner))
+    return {label for category, label in FORMAT_LABEL.items() if category not in open_now}
+
+
+def _touches(question: dict, closed: set[str]) -> bool:
+    if question.get("format") in closed:
+        return True
+    # "What do they have the most of?" names formats in its options and counts them in its reveal.
+    return question.get("type") == "most" and any(option.get("label") in closed for option in question["options"])
+
+
+def live_questions(db: Session, quiz) -> list[dict]:
+    """The questions players get: the stored set minus any about a shelf the owner has hidden or made private
+    since the quiz was made. Questions are written once, so a shelf closed later has to be left out here."""
+    questions = questions_of(quiz)
+    closed = _closed_labels(db.get(models.User, quiz.user_id))
+    if not closed:
+        return questions
+    return [question for question in questions if not _touches(question, closed)]
+
+
+def closed_count(db: Session, quiz) -> int:
+    return len(questions_of(quiz)) - len(live_questions(db, quiz))
+
+
 def mine(db: Session, user_id: int) -> Optional[models.KnowMeQuiz]:
     return db.query(models.KnowMeQuiz).filter(models.KnowMeQuiz.user_id == user_id).first()
 
@@ -534,9 +563,9 @@ def delete(db: Session, quiz) -> None:
 
 # ---------------------------------------------------------------- playing
 
-def check(quiz, index: int, choice: int) -> dict:
+def check(quiz, index: int, choice: int, questions: Optional[list[dict]] = None) -> dict:
     """One answer: was it right, which was right, and the line that explains it."""
-    questions = questions_of(quiz)
+    questions = questions_of(quiz) if questions is None else questions
     if not 0 <= index < len(questions):
         raise QuizError("That question isn't on this quiz anymore. Reload to start again.", 409)
     question = named([questions[index]], quiz.name)[0]
@@ -545,8 +574,8 @@ def check(quiz, index: int, choice: int) -> dict:
     return {"correct": choice == question["answer"], "answer": question["answer"], "reveal": question.get("reveal", "")}
 
 
-def score(quiz, choices: list) -> tuple[int, int]:
-    questions = questions_of(quiz)
+def score(quiz, choices: list, questions: Optional[list[dict]] = None) -> tuple[int, int]:
+    questions = questions_of(quiz) if questions is None else questions
     if len(choices) != len(questions):
         raise QuizError("The quiz changed while you were playing. Reload to start again.", 409)
     right = sum(1 for question, choice in zip(questions, choices)
@@ -573,7 +602,9 @@ def finish(db: Session, quiz, choices: list, *, user=None, guest_name=None, addr
     owner = db.get(models.User, quiz.user_id)
     if owner is None or not owner.is_active or quiz.token is None:
         raise QuizError("This quiz isn't here anymore.", 404)
-    right, total = score(quiz, choices)
+    right, total = score(quiz, choices, live_questions(db, quiz))
+    if total == 0:
+        raise QuizError("This quiz has no questions left to play.", 409)
     if user is not None:
         if user.id == owner.id:
             raise QuizError("This is your own quiz. Send the link to people who think they know you.", 403)
@@ -650,7 +681,7 @@ def stats(db: Session, quiz) -> dict:
                                     func.max(models.KnowMePlay.score)).filter(
         models.KnowMePlay.quiz_id == quiz.id, models.KnowMePlay.hidden == False).one()  # noqa: E712
     return {"plays": int(plays or 0), "average": round(float(average), 1) if average is not None else None,
-            "best": int(best) if best is not None else None, "total": len(questions_of(quiz))}
+            "best": int(best) if best is not None else None, "total": len(live_questions(db, quiz))}
 
 
 def beaten_by(db: Session, quiz, right: int) -> dict:
@@ -701,7 +732,7 @@ def owner_view(db: Session, quiz) -> dict:
     return {"name": quiz.name, "path": path_for(quiz), "url": url_for(quiz),
             "questions": named(questions_of(quiz), quiz.name),
             "board": board(db, quiz, limit=PLAYS_MAX, include_hidden=True), "stats": stats(db, quiz),
-            "opened": int(quiz.opened or 0)}
+            "opened": int(quiz.opened or 0), "closed": closed_count(db, quiz)}
 
 
 def seen(db: Session, quiz) -> None:

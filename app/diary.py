@@ -251,6 +251,14 @@ def plan_letterboxd_import(db: Session, user_id: int, rows: list[dict]) -> list[
     return plan_dated_import(db, user_id, [{**row, "category": "movies"} for row in rows])
 
 
+def _dated_key(category: str, title: str) -> tuple[str, str]:
+    """How an imported finish is matched to one already in the journal. Books and audiobooks count as one
+    shelf, and a Goodreads "(Series, #1)" note on either side is ignored."""
+    if category in BOOK_CATEGORIES:
+        return "books", _key("books", plain_book_title(title or ""))[1]
+    return _key(category, title)
+
+
 def plan_dated_import(db: Session, user_id: int, rows: list[dict]) -> list[dict]:
     """Dated finishes from an export that are not already in the journal, ready to save.
 
@@ -260,13 +268,17 @@ def plan_dated_import(db: Session, user_id: int, rows: list[dict]) -> list[dict]
     rows = [row for row in rows if row.get("category") in CATEGORIES]
     if not rows:
         return []
+    categories = {row["category"] for row in rows}
+    if categories & BOOK_CATEGORIES:
+        # A finished audiobook may already be logged under Books (or the other way round).
+        categories |= BOOK_CATEGORIES
     existing = {
-        (_key(category, title), action, occurred_at.date())
+        (_dated_key(category, title), action, occurred_at.date())
         for category, title, action, occurred_at in db.query(
             models.ActivityEntry.category, models.ActivityEntry.title, models.ActivityEntry.action,
             models.ActivityEntry.occurred_at,
         ).filter(models.ActivityEntry.user_id == user_id,
-                 models.ActivityEntry.category.in_({row["category"] for row in rows}),
+                 models.ActivityEntry.category.in_(categories),
                  models.ActivityEntry.action.in_(DIARY_ACTIONS))
     }
     today = datetime.utcnow().date()
@@ -279,7 +291,7 @@ def plan_dated_import(db: Session, user_id: int, rows: list[dict]) -> list[dict]
         occurred_at = datetime(finished.year, finished.month, finished.day, IMPORTED_DATE_HOUR)
         action = "revisited" if row.get("rewatch") else "completed"
         # Same title, same kind of visit, same day: already in the journal, whatever the hour.
-        identity = (_key(row["category"], title), action, finished)
+        identity = (_dated_key(row["category"], title), action, finished)
         if identity in existing:
             continue
         existing.add(identity)
@@ -298,7 +310,11 @@ def save_dated_import(db: Session, user_id: int, planned: list[dict]) -> int:
     if not planned:
         return 0
     items: dict[tuple[str, str], list] = {}
-    for category in {row["category"] for row in planned}:
+    categories = {row["category"] for row in planned}
+    if "audiobooks" in categories:
+        # Before audiobooks were told apart, Goodreads and StoryGraph imports put them on Books.
+        categories.add("books")
+    for category in categories:
         model = _model(category)
         for item in db.query(model).filter(model.user_id == user_id):
             items.setdefault(_key(category, item.title), []).append(item)
@@ -309,10 +325,15 @@ def save_dated_import(db: Session, user_id: int, planned: list[dict]) -> int:
                     items.setdefault(_key(category, plain), []).append(item)
     for row in planned:
         matches = items.get(_key(row["category"], row["title"]), [])
+        category = row["category"]
+        if not matches and category == "audiobooks":
+            shelved = items.get(_key("books", row["title"]), [])
+            if len(shelved) == 1:
+                matches, category = shelved, "books"
         if row.get("year") and len(matches) > 1:
             matches = [item for item in matches if getattr(item, "year", None) == row["year"]] or matches
         db.add(models.ActivityEntry(
-            user_id=user_id, category=row["category"], item_id=matches[0].id if len(matches) == 1 else None,
+            user_id=user_id, category=category, item_id=matches[0].id if len(matches) == 1 else None,
             title=row["title"], action=row["action"], rating=row.get("rating"),
             source="import", occurred_at=row["occurred_at"],
         ))
