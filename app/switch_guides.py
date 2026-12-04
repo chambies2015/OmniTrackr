@@ -116,7 +116,7 @@ GUIDES: dict[str, dict] = {
     "goodreads": {
         "name": "Goodreads",
         "kinds": "books",
-        "reviewed": "2026-11-22",
+        "reviewed": "2026-12-04",
         "title": "Switch from Goodreads: import your shelves, ratings and reviews | OmniTrackr",
         "description": ("Import your Goodreads library into OmniTrackr: books, star ratings, reviews and what you've read. "
                         "Preview the export CSV first; books you already track are never replaced."),
@@ -137,7 +137,9 @@ GUIDES: dict[str, dict] = {
         ],
         "export_note": "",
         "mapping": [
-            ("Title, Author, Year Published", "Book title, author and year"),
+            ("Title, Author", "Book title and author. A series note in brackets, like (Mistborn, #1), is dropped from the title."),
+            ("Original Publication Year", "The year the book first came out. Year Published, the edition's year, is used when it's blank."),
+            ("Binding says audio (Audible Audio, Audio CD, MP3 CD)", "Goes on the Audiobooks shelf instead of Books"),
             ("My Rating (stars)", "Rating out of 10: 4 stars becomes 8/10. Unrated books stay unrated."),
             ("Exclusive Shelf is read, or a Date Read exists", "Marked read"),
             ("to-read and currently-reading", "Unread"),
@@ -151,14 +153,15 @@ GUIDES: dict[str, dict] = {
         "after": [
             "Choose one or two to-read books for Next Up.",
             "Set this year's reading goal. Books you already marked read this year count toward it.",
-            "If you listen to audiobooks, add them on the Audiobooks shelf so narrator and listening hours are tracked.",
+            "Add the narrator and listening hours to the audiobooks that came across. Goodreads doesn't record either.",
         ],
         "faq": [
             ("Are my Goodreads reviews made public here?",
              "No. Imported reviews stay private. You can publish any one of them later from the book itself."),
             ("Will books I already added be duplicated?",
-             "Not when the title and author match. A match is skipped and your entry stays as it is. Goodreads adds the "
-             "series to some titles, such as (Mistborn, #1), and those won't match a book you added under its plain title."),
+             "Not when the title and author match. A match is skipped and your entry stays as it is. The series note "
+             "Goodreads adds to some titles, such as (Mistborn, #1), is ignored when matching, so Mistborn (Mistborn, #1) "
+             "and a Mistborn you added yourself count as the same book."),
             ("I also have a StoryGraph account. Can I import both?",
              'Yes. Import one, then the other. Books that appear in both are created once. See the <a href="/switch/storygraph">StoryGraph guide</a>.'),
         ],
@@ -168,7 +171,7 @@ GUIDES: dict[str, dict] = {
     "storygraph": {
         "name": "The StoryGraph",
         "kinds": "books",
-        "reviewed": "2026-11-22",
+        "reviewed": "2026-12-04",
         "title": "Switch from The StoryGraph: import your reading history | OmniTrackr",
         "description": ("Move your StoryGraph books, quarter-star ratings and reviews into OmniTrackr. The export CSV is "
                         "recognized automatically and previewed before anything is saved."),
@@ -191,6 +194,7 @@ GUIDES: dict[str, dict] = {
             ("Read Status is read", "Marked read"),
             ("to-read, currently-reading, paused, did-not-finish", "Unread"),
             ("Review", "A private note"),
+            ("Format is audio", "Goes on the Audiobooks shelf instead of Books"),
         ],
         "stays": [
             "Moods, pace, content warnings and tags.",
@@ -695,13 +699,16 @@ NOTES: dict[str, list[dict]] = {
             "heading": "Series names, editions and authors",
             "paragraphs": [
                 "Goodreads often writes the series into the title, so the first Kingkiller book is exported as "
-                "<em>The Name of the Wind (The Kingkiller Chronicle, #1)</em>. The title comes across exactly as "
-                "Goodreads wrote it. If you already added that book yourself as plain <em>The Name of the Wind</em>, the "
-                "two titles don't match and the import counts it as a new book. Look for books you already track in the "
-                "ready list before you confirm.",
-                "The year comes from the Year Published column, which belongs to the edition you shelved, so a 2003 "
-                "paperback of Pride and Prejudice arrives as 2003. Original Publication Year is used only when the "
-                "edition year is blank. The author is the main one in the Author column. Co-authors, translators and "
+                "<em>The Name of the Wind (The Kingkiller Chronicle, #1)</em>. The import drops the part in brackets and "
+                "the book arrives as <em>The Name of the Wind</em>, which is also the name its cover and title page are "
+                "found under. Only a bracket with a number after a # is dropped, so a title like <em>(500) Days of "
+                "Summer</em> is left alone. If you track the series order, the numbers are still on Goodreads.",
+                "Books you imported before December 4, 2026 kept the bracket in their title. Importing the same file "
+                "again won't add them twice, because the bracket is ignored when looking for books you already have. "
+                "Rename the old entries if you want them to match.",
+                "The year comes from Original Publication Year, so Pride and Prejudice arrives as 1813 even if you "
+                "shelved a 2003 paperback. When Goodreads has no original year for a book, the edition's Year Published "
+                "is used instead. The author is the main one in the Author column. Co-authors, translators and "
                 "illustrators listed under Additional Authors stay behind.",
             ],
         },
@@ -724,9 +731,13 @@ NOTES: dict[str, list[dict]] = {
             "paragraphs": [
                 "Of The StoryGraph's reading statuses, one arrives as finished: read. To-read, currently reading, paused "
                 "and did-not-finish all arrive as not read yet, because a book here is either read or it isn't.",
-                "The StoryGraph also records the format you read in, audiobook included. The import treats every row as "
-                "a book, so audiobooks you logged there land on the Books shelf. If you want narrator and listening hours "
-                "for those, add them on the Audiobooks shelf and delete the book entry.",
+                "The StoryGraph also records the format you read in. Rows with the format audio go on your Audiobooks "
+                "shelf, with the same rating, status and review they would have had as books. The export has no narrator "
+                "or running time, so add those on the audiobook if you want your listening hours counted. Paperback, "
+                "hardcover and digital rows all go on Books.",
+                "If you imported from The StoryGraph before December 4, 2026, your audiobooks went on the Books shelf. "
+                "Importing again skips them rather than adding a second copy on Audiobooks. To move one, add it on the "
+                "Audiobooks shelf and delete the book entry.",
                 "A co-written book keeps every name in The StoryGraph's Authors column as one author line. A copy you "
                 "added yourself with only the first author won't match that line, so check the preview for co-written "
                 "books you already track.",

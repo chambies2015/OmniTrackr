@@ -1,6 +1,7 @@
 """Safe, preview-first CSV migration helpers for the Import Studio."""
 from __future__ import annotations
 
+import copy
 import csv
 import hashlib
 import html
@@ -43,6 +44,11 @@ IMDB_SKIPPED_TYPES = {
     "musicvideo": "IMDb music videos aren't a supported category.",
 }
 STORYGRAPH_FINISHED = {"read"}
+# Goodreads writes the series into the title: "The Name of the Wind (The Kingkiller Chronicle, #1)".
+# Only a trailing bracket holding "#" and a number counts, so "(500) Days of Summer" is left alone.
+SERIES_SUFFIX = re.compile(r"\s+\((?=[^()]*#\s*\d)[^()]*\)\s*$")
+# A Goodreads Binding or StoryGraph Format containing one of these is an audiobook.
+AUDIO_FORMAT_WORDS = ("audio", "mp3")
 # Sources whose export is never a spreadsheet, with what to choose instead.
 FILE_ONLY_SOURCES = {
     "spotify": "Spotify's library comes as YourLibrary.json or the ZIP it arrives in. Choose that file instead.",
@@ -211,6 +217,29 @@ def _date(value: str) -> datetime | None:
 
 def _completed_status(value: str) -> bool:
     return _clean(value).lower() in {"read", "watched", "completed", "complete", "finished"}
+
+
+def _plain_book_title(title: str) -> str:
+    """The title without a Goodreads-style series note, or the title as given if that's all it is."""
+    plain = SERIES_SUFFIX.sub("", title).strip()
+    return plain or title
+
+
+def _is_audio_format(value: str) -> bool:
+    lowered = _clean(value).lower()
+    return any(word in lowered for word in AUDIO_FORMAT_WORDS)
+
+
+def _book_or_audiobook(audio: bool, data: dict[str, Any]) -> tuple[str, dict[str, Any]]:
+    """Books logged as listened-to go on the Audiobooks shelf with the same title, author and rating."""
+    if not audio:
+        return "books", data
+    audiobook = {key: value for key, value in data.items() if key != "read"}
+    audiobook["listened"] = data["read"]
+    audiobook["year"] = data.get("year") or None
+    if audiobook.get("author") in UNKNOWN_CREATORS or audiobook.get("author") == "Unknown author":
+        audiobook["author"] = None
+    return "audiobooks", audiobook
 
 
 def _detect_source(headers: set[str]) -> str:
@@ -462,14 +491,16 @@ def _source_row(source: str, row: dict[str, str], category_override: str | None,
             raise ValueError("Title is required.")
         completed = (_truthy(field("status")) if "status" in mapping else
                      _completed_status(_first(row, "exclusive shelf")) or bool(_first(row, "date read")))
-        return "books", {
+        if "title" not in mapping:
+            title = _plain_book_title(title)
+        return _book_or_audiobook(_is_audio_format(_first(row, "binding")), {
             "title": title, "author": field("creator", "author", "author l-f") or "Unknown author",
-            "year": _integer(field("year", "year published", "original publication year")),
+            "year": _integer(field("year", "original publication year", "year published")),
             "genre": field("genre", "genre", "genres") or None,
             "rating": _rating(field("rating", "my rating"), five_point=True, zero_is_unrated=True),
             "read": completed,
             "review": field("review", "my review") or None, "review_public": False,
-        }
+        })
     if source == "imdb":
         return _imdb_row(row, mapping)
     if source == "storygraph":
@@ -478,14 +509,14 @@ def _source_row(source: str, row: dict[str, str], category_override: str | None,
             raise ValueError("Title is required.")
         completed = (_truthy(field("status")) if "status" in mapping else
                      _clean(_first(row, "read status")).lower() in STORYGRAPH_FINISHED)
-        return "books", {
+        return _book_or_audiobook(_is_audio_format(_first(row, "format")), {
             "title": title, "author": field("creator", "authors", "author") or "Unknown author",
             "year": _integer(field("year", "year", "year published")),
             "genre": field("genre", "genre", "genres") or None,
             "rating": _rating(field("rating", "star rating"), five_point=True, zero_is_unrated=True),
             "read": completed,
             "review": field("review", "review") or None, "review_public": False,
-        }
+        })
     title = field("title", "series title")
     if not title:
         raise ValueError("Series title is required.")
@@ -596,6 +627,9 @@ def _identity(category: str, data: dict[str, Any]) -> tuple[Any, ...]:
     # Compared at the shortened length too, so a title saved before the length limit
     # still matches the shortened copy of it in a file.
     title = re.sub(r"\s+", " ", _title_key(data["title"]).casefold())
+    if category in {"books", "audiobooks"}:
+        # A book imported from Goodreads before series notes were dropped still matches its plain title.
+        title = _plain_book_title(title)
     if category == "movies":
         return title, int(data.get("year") or 0)
     if category in {"tv-shows", "anime"}:
@@ -658,6 +692,7 @@ def classify_rows(db: Session, user_id: int, rows: Iterable[ParsedRow]) -> list[
     # Before the manga shelf, AniList and MyAnimeList manga were filed under Books.
     # Re-importing those lists must not list the same series twice.
     shelved_books = identities["books"].by_title
+    earlier_books = copy.deepcopy(identities["books"])
     classified: list[dict[str, Any]] = []
     for row in rows:
         if row.error or not row.category or not row.data:
@@ -665,6 +700,10 @@ def classify_rows(db: Session, user_id: int, rows: Iterable[ParsedRow]) -> list[
             continue
         identity = _identity(row.category, row.data)
         if row.category == "manga" and identity[0] in shelved_books:
+            classified.append({"row": row.row, "category": row.category, "title": row.title, "status": "duplicate", "reason": "Already on your Books shelf from an earlier import.", "data": row.data})
+            continue
+        # Before audiobooks were told apart, Goodreads and StoryGraph put them on Books.
+        if row.category == "audiobooks" and identity in earlier_books:
             classified.append({"row": row.row, "category": row.category, "title": row.title, "status": "duplicate", "reason": "Already on your Books shelf from an earlier import.", "data": row.data})
             continue
         if identity in identities[row.category]:

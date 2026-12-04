@@ -556,9 +556,28 @@ def _dated_lines_dec3() -> Change:
     )
 
 
+def _switch_books_dec4() -> Change:
+    pages = (
+        ("/switch/goodreads",
+         "Updated the column table, the duplicates answer and “Series names, editions and authors”: series notes in "
+         "brackets are now dropped from titles, the year is the original publication year, and audio editions go on "
+         "the Audiobooks shelf."),
+        ("/switch/storygraph",
+         "Updated the column table and “Did not finish, paused and audiobooks”: rows with the format audio now go on "
+         "the Audiobooks shelf."),
+    )
+    return Change(
+        "2026-12-04", "update", "Goodreads and StoryGraph guides", "/switch",
+        "The Import Studio changed how it reads book exports, and both guides now describe the new behaviour. Goodreads "
+        "titles lose the series note in brackets, Goodreads books get their original publication year, and audiobooks "
+        "from either service go on the Audiobooks shelf. Books imported earlier aren't added again by a second import.",
+        pages,
+    )
+
+
 def guide_changes() -> tuple[Change, ...]:
     """Every logged change to a guide or hub, newest first."""
-    changes = [_dated_lines_dec3(), _binge_nov29(), _dated_lines_nov28(), _binge_nov27(), _percy_jackson_season_three(), _dune_part_three(), _winter_recheck(), _dated_lines(), _binge_nov25(), _seasonal_formats(), _best_of_still_to_come(), *_awards_depth(), _binge_fourth_sections(), _switch_fixes(), _switch_sections(), _in_order_dates(),
+    changes = [_switch_books_dec4(), _dated_lines_dec3(), _binge_nov29(), _dated_lines_nov28(), _binge_nov27(), _percy_jackson_season_three(), _dune_part_three(), _winter_recheck(), _dated_lines(), _binge_nov25(), _seasonal_formats(), _best_of_still_to_come(), *_awards_depth(), _binge_fourth_sections(), _switch_fixes(), _switch_sections(), _in_order_dates(),
                _binge_sections(), _if_you_liked_decks(), _best_of_decks(), _hubs(), *_grammys(),
                _if_you_liked_questions(), _edition_notes(), _spring_tv_dates()]
     return tuple(sorted(changes, key=lambda change: change.date, reverse=True))
