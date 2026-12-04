@@ -819,6 +819,7 @@ function resetDailyDashboard() {
   window.OmniSwapHome?.reset();
   window.OmniYearbookHome?.reset();
   window.OmniCapsuleHome?.reset();
+  window.OmniKnowMeHome?.reset();
   window.OmniBingoHome?.reset();
   for (const id of ['nextUpQueueItems', 'nextUpQueueFilters', 'nextUpQueueSuggestList', 'libraryPulseContinue', 'libraryPulseReflect', 'todaysPickName', 'todaysPickCategory', 'todaysPickReason']) {
     document.getElementById(id)?.replaceChildren();
@@ -1882,6 +1883,8 @@ function runDashboardLayoutBatch() {
   window.OmniYearbookHome?.refresh();
   // Time capsule: one waiting to be read, the next one's countdown, or an offer to seal one.
   window.OmniCapsuleHome?.refresh();
+  // Taste quiz: new scores on the member's board, or the holiday offer to make one.
+  window.OmniKnowMeHome?.refresh();
   // December bingo: the member's card or an offer to start one (at most every 30 seconds unless forced).
   window.OmniBingoHome?.refresh();
   // The first batch reuses the cards auth.js just requested; later ones fetch fresh.
