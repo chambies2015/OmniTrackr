@@ -104,6 +104,9 @@ def test_wall_escapes_usernames(db_session, client):
 
 
 def test_goal_meter_only_shows_when_configured(client, db_session, monkeypatch):
+    # The 2027 hosting calendar stands in for the monthly meter until 2028 (tests/test_hosting_calendar.py).
+    from app import hosting_calendar
+    monkeypatch.setattr(hosting_calendar, "_now", lambda: datetime(2028, 1, 2))
     user = member(db_session, "jo")
     _payments(db_session, user, 3)
     db_session.add(models.KofiPayment(message_id="eur", kind="donation", amount="50", currency="EUR", received_at=datetime.utcnow()))

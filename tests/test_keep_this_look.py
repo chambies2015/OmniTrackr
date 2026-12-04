@@ -247,6 +247,9 @@ def test_the_try_on_shows_the_next_badge_and_one_button(client, db_session, monk
 
 
 def test_the_goal_meter_at_the_start_of_a_month(client, db_session, monkeypatch):
+    # The 2027 hosting calendar stands in for the monthly meter until 2028 (tests/test_hosting_calendar.py).
+    from app import hosting_calendar
+    monkeypatch.setattr(hosting_calendar, "_now", lambda: datetime(2028, 1, 2))
     monkeypatch.setattr(supporters, "_now", lambda: DECEMBER)
     monkeypatch.setenv("KOFI_MONTHLY_GOAL", "30")
     monkeypatch.setenv("KOFI_MONTHLY_COSTS", "Web server: 7; Database: 19; Email: 15; Title data: 11.50")
