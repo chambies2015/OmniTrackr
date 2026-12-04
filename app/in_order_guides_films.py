@@ -1,4 +1,5 @@
 """In order guides for film franchises: the MCU, X-Men, Fast & Furious, James Bond and Mission: Impossible. Merged into in_order_guides.GUIDES."""
+from .dated_text import Dated
 
 GUIDES = {
     "marvel-cinematic-universe": {
@@ -8,7 +9,8 @@ GUIDES = {
         "reviewed": "2026-11-14",
         "lead": [
             "The Marvel Cinematic Universe is 38 films and a growing pile of Disney+ series, all sharing one continuity that started with Iron Man in 2008. That shared continuity is the whole appeal and also the reason people ask where to start. Captain America's first film is set in the 1940s, Captain Marvel in the 1990s, and after Avengers: Endgame the stories overlap so much that even Marvel's own timeline order on Disney+ has been reshuffled more than once.",
-            "This guide lists every film plus the eight series that feed into the films most directly. Shows that sit at the edge of the continuity, such as Hawkeye or Daredevil: Born Again, are marked optional. So is Eternals, which matters for one plot detail and little else. Leave out everything optional and you still get the whole story up to Avengers: Doomsday, which is scheduled for December 18, 2026.",
+            Dated("This guide lists every film plus the eight series that feed into the films most directly. Shows that sit at the edge of the continuity, such as Hawkeye or Daredevil: Born Again, are marked optional. So is Eternals, which matters for one plot detail and little else. Leave out everything optional and you still get the whole story up to Avengers: Doomsday, which is scheduled for December 18, 2026.",
+                  ("2026-12-18", "This guide lists every film plus the eight series that feed into the films most directly. Shows that sit at the edge of the continuity, such as Hawkeye or Daredevil: Born Again, are marked optional. So is Eternals, which matters for one plot detail and little else. Leave out everything optional and you still get the whole story up to Avengers: Doomsday, which opened on December 18, 2026.")),
         ],
         "entries": [
             {"id": "iron-man", "kind": "movie", "title": "Iron Man", "year": 2008, "creator": "Jon Favreau",
@@ -138,14 +140,16 @@ GUIDES = {
         ],
         "start": [
             "Start with Iron Man and go in release order. The films were written to be seen that way, and the post-credits scenes only make sense if you watch them in the order they came out. If you stall around Thor: The Dark World, jump ahead to The Winter Soldier and keep going; nothing in between is hard to pick up.",
-            "If more than 100 hours looks like too much, use the essentials route, and watch Thunderbolts* and The Fantastic Four: First Steps before Avengers: Doomsday in December. Both feed into it, and Loki explains the multiverse the next two Avengers films are built on.",
+            Dated("If more than 100 hours looks like too much, use the essentials route, and watch Thunderbolts* and The Fantastic Four: First Steps before Avengers: Doomsday in December. Both feed into it, and Loki explains the multiverse the next two Avengers films are built on.",
+                  ("2026-12-18", "If more than 100 hours looks like too much, use the essentials route, and watch Thunderbolts* and The Fantastic Four: First Steps before Avengers: Doomsday. Both feed into it, and Loki explains the multiverse the last two Avengers films are built on.")),
         ],
         "faq": [
             ("Do I need to watch the Disney+ shows?", "Two of them, really. WandaVision is the setup for Doctor Strange in the Multiverse of Madness, and Loki explains the multiverse and the TVA that Deadpool & Wolverine and the next Avengers films lean on. The Falcon and the Winter Soldier helps with Brave New World and Thunderbolts*. The rest are optional."),
             ("Are the Venom movies part of the MCU?", "No. Sony's Venom trilogy, Morbius, Madame Web and Kraven the Hunter are set in a separate Sony universe. Only the Tom Holland Spider-Man films are MCU, made by Marvel Studios with Sony. No Way Home and a Venom post-credits scene brush against each other, and that is the whole connection."),
             ("Where does Captain Marvel go in timeline order?", "Second, right after Captain America: The First Avenger, since it is set in 1995. In release order it comes between Ant-Man and the Wasp and Endgame, and that is the better place for a first watch."),
             ("Can I skip Eternals?", "Yes. Brave New World mentions the Celestial it leaves behind in the Indian Ocean, and one line of dialogue covers that. Nothing else depends on it."),
-            ("What should I watch before Avengers: Doomsday?", "Doomsday is scheduled for December 18, 2026, with the Russo brothers directing and Robert Downey Jr. back as Doctor Doom. Marvel replaced Kang with Doom after Quantumania, so the films that matter most are The Fantastic Four: First Steps, Thunderbolts*, Loki and Deadpool & Wolverine. Avengers: Secret Wars follows in December 2027."),
+            ("What should I watch before Avengers: Doomsday?", Dated("Doomsday is scheduled for December 18, 2026, with the Russo brothers directing and Robert Downey Jr. back as Doctor Doom. Marvel replaced Kang with Doom after Quantumania, so the films that matter most are The Fantastic Four: First Steps, Thunderbolts*, Loki and Deadpool & Wolverine. Avengers: Secret Wars follows in December 2027.",
+                ("2026-12-18", "Doomsday came out on December 18, 2026, with the Russo brothers directing and Robert Downey Jr. back as Doctor Doom. Marvel replaced Kang with Doom after Quantumania, so the films that matter most are The Fantastic Four: First Steps, Thunderbolts*, Loki and Deadpool & Wolverine. Avengers: Secret Wars follows in December 2027."))),
         ],
     },
     "x-men": {
@@ -214,7 +218,8 @@ GUIDES = {
             ("Which X-Men movies can I skip?", "X-Men Origins: Wolverine and The New Mutants. Apocalypse and Dark Phoenix are weak, but they finish the younger cast's story, so watch them if you care about those characters."),
             ("Is Logan in the same timeline as the other films?", "Mostly. It is set in 2029 and refers to the X-Men as a lost past, but Mangold left the details vague on purpose. Deadpool & Wolverine settles it by treating Logan's death as fixed history for that universe."),
             ("Do I need to watch the MCU before Deadpool & Wolverine?", "No, though Loki helps with the TVA. You need the Fox films, especially Logan, far more than you need anything from Marvel Studios."),
-            ("Will the Fox X-Men cast appear again?", "Yes. Patrick Stewart, Ian McKellen, James Marsden, Alan Cumming, Rebecca Romijn and Kelsey Grammer are in the cast of Avengers: Doomsday, scheduled for December 18, 2026. Marvel Studios has not released its own X-Men film yet."),
+            ("Will the Fox X-Men cast appear again?", Dated("Yes. Patrick Stewart, Ian McKellen, James Marsden, Alan Cumming, Rebecca Romijn and Kelsey Grammer are in the cast of Avengers: Doomsday, scheduled for December 18, 2026. Marvel Studios has not released its own X-Men film yet.",
+                ("2026-12-18", "They already have. Patrick Stewart, Ian McKellen, James Marsden, Alan Cumming, Rebecca Romijn and Kelsey Grammer are in the cast of Avengers: Doomsday, which came out on December 18, 2026. Marvel Studios has not released its own X-Men film yet."))),
         ],
     },
     "fast-and-furious": {
