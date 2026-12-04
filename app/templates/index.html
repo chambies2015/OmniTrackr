@@ -110,6 +110,7 @@
   <link rel="stylesheet" href="/static/yearbook-home.css?v=20261125-yearbook-1">
   <link rel="stylesheet" href="/static/bingo-home.css?v=20261128-bingo-1">
   <link rel="stylesheet" href="/static/time-capsule-home.css?v=20261203-capsule-1">
+  <link rel="stylesheet" href="/static/know-me-home.css?v=20261204-knowme-1">
   <link rel="stylesheet" href="/static/weekly-preview.css?v=20261118-peek-1">
   <link rel="stylesheet" href="/static/picked-for-you.css?v=20261103-picks-1">
   <link rel="stylesheet" href="/static/review-inbox.css?v=20261104-review-inbox-1">
@@ -904,6 +905,19 @@
           <ul id="yearbookHomeCounts" class="yearbook-home__counts" hidden></ul>
           <div id="yearbookHomeActions" class="yearbook-home__actions"></div>
           <div id="yearbookHomeFriends" class="yearbook-home__friends" hidden></div>
+        </section>
+        <!-- Taste quiz for friends: new scores on the member's board, the board so far, or (over the holidays) an
+             offer to make one (know-me-home.js, app/know_me.py). -->
+        <section id="knowMeHome" class="km-home" aria-labelledby="knowMeHomeTitle" hidden>
+          <div class="km-home__body">
+            <div class="km-home__copy">
+              <p class="home-card__eyebrow">Taste quiz</p>
+              <h2 id="knowMeHomeTitle">How well do they know your taste?</h2>
+              <p id="knowMeHomeLine" class="home-card__summary"></p>
+              <div id="knowMeHomeActions" class="home-card__actions"></div>
+            </div>
+            <span class="km-home__tiles" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+          </div>
         </section>
         <p class="home-board__group" data-home-group="more" hidden>More for you</p>
         <!-- On your services: films, shows and anime on the member's list that stream on services they picked,
@@ -2853,7 +2867,7 @@
   <!-- Starts the home cards' requests before the scripts below run (static/home-prefetch.js). -->
   <script src="/static/home-prefetch.js?v=20261123-prefetch-sweep-1"></script>
   <script src="./credentials.js"></script>
-  <script src="./auth.js?v=20261203-capsule-1"></script>
+  <script src="./auth.js?v=20261204-knowme-1"></script>
   <script src="/static/import-studio.js?v=20261204-progress-1"></script>
   <script src="/static/progress.js?v=20261030-audiobooks-1"></script>
   <script src="/static/episodes.js?v=20261116-stay-1"></script>
@@ -2865,7 +2879,7 @@
   <script src="/static/picked-for-you.js?v=20261103-picks-1"></script>
   <script src="/static/home-hero.js?v=20261122-member-look-1"></script>
   <script src="/static/home-today.js?v=20261123-friends-1"></script>
-  <script src="/static/home-layout.js?v=20261203-capsule-1"></script>
+  <script src="/static/home-layout.js?v=20261204-knowme-1"></script>
   <script src="/static/for-you.js?v=20261120-streamline-1"></script>
   <script src="/static/review-inbox.js?v=20261106-sweep-1"></script>
   <script src="/static/title-links.js?v=20261122-streaming-1"></script>
@@ -2903,6 +2917,7 @@
   <script src="/static/yearbook-home.js?v=20261125-yearbook-1" defer></script>
   <script src="/static/bingo-home.js?v=20261128-bingo-1" defer></script>
   <script src="/static/time-capsule-home.js?v=20261203-capsule-1" defer></script>
+  <script src="/static/know-me-home.js?v=20261204-knowme-1" defer></script>
   <script src="/static/year-in-review-entry.js?v=20261126-fill-1" defer></script>
   <script src="/static/guest-list.js?v=20261128-bar-clear-1"></script>
   <script src="/static/taste-quiz.js?v=20261030-audiobooks-1" defer></script>

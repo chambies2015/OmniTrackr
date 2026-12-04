@@ -60,7 +60,7 @@ SEASONS = {
             "from one to five, a note on how much time it takes, and a caveat that lists what is actually in it. "
             "Find the shelf that fits the night you're planning. Then pick a format.",
             "For the slower, stranger side of October, where nothing jumps out at you and the unease stays with you "
-            "anyway, see this month's Discover edition. None of its six picks appear here.",
+            "anyway, see the October Discover edition. None of its six picks appear here.",
         ],
         "scale": [
             (1, "Spooky, not scary", "Atmosphere and costumes. Fine for most children and for anyone who avoids horror."),
@@ -386,7 +386,7 @@ SEASONS = {
              "ourselves, judging how frightening the pick is for a typical adult, or on the family shelf for a typical child "
              "of seven or more. Official age ratings are separate and may disagree with us."),
             ("Where are the quieter, stranger October picks?",
-             "This month's Discover edition, Stay with the strange, collects unsettling stories with no jump scares, from "
+             "The October Discover edition, Stay with the strange, collects unsettling stories with no jump scares, from "
              "A Ghost Story to The Haunting of Hill House. None of its picks are repeated here."),
         ],
         "method": [

@@ -30,6 +30,7 @@ from .middleware import SecurityHeadersMiddleware, BotFilterMiddleware, CSRFProt
 from .site_traffic import RECORDER as TRAFFIC_RECORDER, SiteTrafficMiddleware
 from .html_finish import HtmlFinishMiddleware
 from .slash_redirects import PermanentSlashRedirectMiddleware
+from .head_requests import HeadAsGetMiddleware
 from . import digest as digest_emails
 from . import funnel, start_flow
 from .dependencies import get_db, get_current_user, get_optional_current_user
@@ -241,6 +242,8 @@ app.add_middleware(CompressionMiddleware)
 app.add_middleware(SecurityHeadersMiddleware)
 app.add_middleware(BotFilterMiddleware)
 app.add_middleware(RateLimitMiddleware)
+# Between rate limits and traffic counting: HEAD runs as GET inside, and traffic never counts HEAD.
+app.add_middleware(HeadAsGetMiddleware)
 app.add_middleware(SiteTrafficMiddleware)
 
 ENVIRONMENT = os.getenv("ENVIRONMENT", "development").lower()
@@ -1195,6 +1198,32 @@ for route in time_capsule_router.router.routes:
         if (path, method) in TIME_CAPSULE_LIMITS:
             bind_rate_limited_endpoint(route, limiter.limit(TIME_CAPSULE_LIMITS[(path, method)])(route.endpoint))
 app.include_router(time_capsule_router.router)
+from .routers import know_me as know_me_router
+# Taste quiz: anyone with a link can play and put a score on the board without an account, so the play page, its
+# picture and the answer endpoints are limited per address.
+KNOW_ME_LIMITS = {
+    ("/api/know-me", "GET"): "30/minute",
+    ("/api/know-me", "POST"): "6/minute",
+    ("/api/know-me", "PATCH"): "20/minute",
+    ("/api/know-me", "DELETE"): "10/minute",
+    ("/api/know-me/link", "POST"): "5/minute",
+    ("/api/know-me/link", "DELETE"): "10/minute",
+    ("/api/know-me/questions/{index}", "DELETE"): "20/minute",
+    ("/api/know-me/plays/{play_id}", "PATCH"): "60/minute",
+    ("/api/know-me/plays/{play_id}", "DELETE"): "60/minute",
+    ("/api/know-me/home", "GET"): "30/minute",
+    ("/api/know-me/q/{token}/check", "POST"): "60/minute",
+    ("/api/know-me/q/{token}/plays", "POST"): "6/minute",
+    ("/know-me", "GET"): "60/minute",
+    ("/know-me/q/{token}", "GET"): "60/minute",
+    ("/know-me/q/{token}/card.png", "GET"): "30/minute",
+}
+for route in know_me_router.router.routes:
+    path = getattr(route, "path", None)
+    for method in getattr(route, "methods", None) or ():
+        if (path, method) in KNOW_ME_LIMITS:
+            bind_rate_limited_endpoint(route, limiter.limit(KNOW_ME_LIMITS[(path, method)])(route.endpoint))
+app.include_router(know_me_router.router)
 from .routers import year_fill as year_fill_router
 # Fill in your year: answers come one tap at a time; the emailed page works without signing in, so it is
 # limited per address like the check-in page.
