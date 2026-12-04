@@ -53,7 +53,7 @@ function resetCustomTabFormState() {
   }
   customTabFieldCounter = 0;
   const submitBtn = form?.querySelector('button[type="submit"]');
-  if (submitBtn) submitBtn.textContent = 'Create Tab';
+  if (submitBtn) submitBtn.textContent = 'Create tab';
 }
 
 async function openEditCustomTab(tabId) {
@@ -84,7 +84,7 @@ async function openEditCustomTab(tabId) {
     customTabFieldCounter = 0;
     (tab.fields || []).forEach(field => addCustomTabField(field));
     const submitBtn = form?.querySelector('button[type="submit"]');
-    if (submitBtn) submitBtn.textContent = 'Update Tab';
+    if (submitBtn) submitBtn.textContent = 'Save changes';
   } catch (error) {
     console.error('Error loading custom tab for edit:', error);
     showNotice('Could not load custom tab. Please try again.');

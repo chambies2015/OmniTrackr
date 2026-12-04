@@ -25,18 +25,22 @@ async function loadCustomTabsList() {
         if (tabs.length === 0) {
           listContainer.innerHTML = '<div class="custom-tab-list-status custom-tab-list-status-muted">No custom tabs yet. Make one for anything the built-in shelves don\'t cover, like board games or concerts.</div>';
         } else {
+          const sources = { none: 'Typed in by hand', omdb: 'Details from OMDb', jikan: 'Details from Jikan', rawg: 'Details from RAWG' };
           listContainer.innerHTML = tabs.map(tab => {
+            const count = tab.fields?.length || 0;
+            const initial = escapeHtml((String(tab.name || '').trim().charAt(0) || '?').toUpperCase());
             return `
               <div class="custom-tab-list-item">
-                <div>
+                <span class="custom-tab-list-item__mark" aria-hidden="true">${initial}</span>
+                <div class="custom-tab-list-item__text">
                   <strong>${escapeHtml(tab.name)}</strong>
                   <div class="custom-tab-list-meta">
-                    Source: ${tab.source_type} | Fields: ${tab.fields?.length || 0}
+                    ${escapeHtml(sources[tab.source_type] || 'Typed in by hand')} · ${count} ${count === 1 ? 'field' : 'fields'}
                   </div>
                 </div>
-                <div>
-                  <button class="action-btn" data-action="edit-custom-tab" data-tab-id="${tab.id}" title="Edit tab">Edit</button>
-                  <button class="action-btn btn-danger" data-action="delete-custom-tab" data-tab-id="${tab.id}" title="Delete tab">Delete</button>
+                <div class="custom-tab-list-item__actions">
+                  <button type="button" class="action-btn secondary" data-action="edit-custom-tab" data-tab-id="${tab.id}" aria-label="Edit ${escapeHtml(tab.name)}">Edit</button>
+                  <button type="button" class="action-btn btn-danger" data-action="delete-custom-tab" data-tab-id="${tab.id}" aria-label="Delete ${escapeHtml(tab.name)}">Delete</button>
                 </div>
               </div>
             `;
@@ -66,7 +70,7 @@ function showCreateCustomTabForm() {
     delete form.dataset.editingTabId;
   }
   const submitBtn = form?.querySelector('button[type="submit"]');
-  if (submitBtn) submitBtn.textContent = 'Create Tab';
+  if (submitBtn) submitBtn.textContent = 'Create tab';
 }
 
 function cancelCreateCustomTab() {
@@ -87,31 +91,34 @@ function addCustomTabField(fieldData = null) {
   
   const fieldId = customTabFieldCounter++;
   
+  // The key is how values are stored on each item, so a field that already exists keeps its key.
+  // New fields get one made from the label; members only ever see the label.
   const fieldDiv = document.createElement('div');
-  fieldDiv.className = `custom-tab-field-${fieldId}`;
-  fieldDiv.style.marginBottom = '10px';
-  fieldDiv.style.padding = '12px';
-  fieldDiv.style.border = '1px solid var(--border)';
-  fieldDiv.style.borderRadius = '6px';
-  fieldDiv.style.backgroundColor = 'var(--bg)';
+  fieldDiv.className = `custom-tab-field-${fieldId} custom-tab-field-row`;
   fieldDiv.innerHTML = `
     <div class="custom-tab-field-grid">
-      <input type="text" placeholder="Field Key (e.g., year)" id="fieldKey${fieldId}" required maxlength="50" pattern="^[a-zA-Z_][a-zA-Z0-9_]*$" title="Must start with letter/underscore, alphanumeric only" class="custom-tab-field-input">
-      <input type="text" placeholder="Field Label (e.g., Year)" id="fieldLabel${fieldId}" required maxlength="100" class="custom-tab-field-input">
-      <select id="fieldType${fieldId}" required class="custom-tab-field-input">
-        <option value="text">Text</option>
-        <option value="number">Number</option>
-        <option value="date">Date</option>
-        <option value="boolean">Boolean</option>
-        <option value="rating">Rating</option>
-        <option value="review">Review</option>
-        <option value="status">Status</option>
-      </select>
-      <label class="custom-tab-field-label">
+      <label class="custom-tab-field-cell custom-tab-field-cell--label" for="fieldLabel${fieldId}">
+        <span>Field name</span>
+        <input type="text" placeholder="Players, Venue, Score…" id="fieldLabel${fieldId}" required maxlength="100" autocomplete="off" class="custom-tab-field-input">
+      </label>
+      <input type="hidden" id="fieldKey${fieldId}">
+      <label class="custom-tab-field-cell" for="fieldType${fieldId}">
+        <span>Kind</span>
+        <select id="fieldType${fieldId}" required class="custom-tab-field-input">
+          <option value="text">Short text</option>
+          <option value="number">Number</option>
+          <option value="date">Date</option>
+          <option value="boolean">Yes or no</option>
+          <option value="rating">Score out of 10</option>
+          <option value="review">Longer notes</option>
+          <option value="status">Done or not</option>
+        </select>
+      </label>
+      <label class="custom-tab-field-label" for="fieldRequired${fieldId}">
         <input type="checkbox" id="fieldRequired${fieldId}">
         Required
       </label>
-      <button type="button" class="action-btn btn-danger custom-tab-field-remove" data-action="remove-custom-tab-field" data-field-id="${fieldId}">Remove</button>
+      <button type="button" class="custom-tab-field-remove" data-action="remove-custom-tab-field" data-field-id="${fieldId}" aria-label="Remove this field">Remove</button>
     </div>
   `;
   
@@ -127,9 +134,25 @@ function addCustomTabField(fieldData = null) {
     if (typeSelect) typeSelect.value = fieldData.field_type || 'text';
     if (requiredInput) requiredInput.checked = !!fieldData.required;
   }
-  if (keyInput) {
-    keyInput.addEventListener('input', () => validateFieldKey(keyInput, container));
+  if (keyInput && labelInput && !(fieldData && fieldData.key)) {
+    labelInput.addEventListener('input', () => {
+      keyInput.value = customTabFieldKeyFor(labelInput.value, container, keyInput);
+    });
   }
+  if (!fieldData) labelInput?.focus();
+}
+
+// "Players (min)" -> "players_min"; numbered when another field already uses it.
+function customTabFieldKeyFor(label, container, own) {
+  let base = String(label || '').toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40);
+  if (!base) base = 'field';
+  if (/^[0-9]/.test(base)) base = `f_${base}`;
+  const taken = new Set(Array.from(container.querySelectorAll('input[id^="fieldKey"]'))
+    .filter(input => input !== own).map(input => input.value.trim()));
+  let key = base;
+  for (let n = 2; taken.has(key); n += 1) key = `${base}_${n}`;
+  return key;
 }
 
 function validateFieldKey(input, container) {

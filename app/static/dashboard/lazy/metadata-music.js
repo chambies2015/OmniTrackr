@@ -99,13 +99,14 @@ function openMusicSearchModal(results) {
     
     const item = document.createElement('div');
     item.className = 'search-result-item';
+    makeSearchResultPickable(item);
     item.onclick = () => {
       selectMusicResult(album);
       closeMusicSearchModal();
     };
     
     item.innerHTML = `
-      ${coverArtUrl ? `<img src="${coverArtUrl}" alt="${escapeHtml(albumTitle)}" data-hide-on-error="true">` : '<div class="search-result-no-cover">No Cover</div>'}
+      <div class="search-result-cover">${`<div class="search-result-no-cover" aria-hidden="true">${escapeHtml((String(albumTitle || '').trim().charAt(0) || '?').toUpperCase())}</div>`}${coverArtUrl ? `<img src="${coverArtUrl}" alt="${escapeHtml(albumTitle)}" data-hide-on-error="true">` : ''}</div>
       <h4>${escapeHtml(albumTitle)}</h4>
       <p>${escapeHtml(albumArtist)}</p>
       ${albumYear ? `<p class="search-result-meta-small">${albumYear}</p>` : ''}

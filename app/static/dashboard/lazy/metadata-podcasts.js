@@ -49,6 +49,7 @@ function openPodcastSearchModal(results) {
   results.forEach((podcast) => {
     const item = document.createElement('div');
     item.className = 'search-result-item';
+    makeSearchResultPickable(item);
     item.onclick = () => {
       selectPodcastResult(podcast);
       closePodcastSearchModal();
@@ -56,7 +57,7 @@ function openPodcastSearchModal(results) {
     const details = [podcast.episodes ? `${podcast.episodes} episodes` : '',
       podcast.latest_episode ? `latest ${podcast.latest_episode.slice(0, 4)}` : ''].filter(Boolean).join(' · ');
     item.innerHTML = `
-      ${podcast.cover_art_url ? `<img src="${escapeHtml(podcast.cover_art_url)}" alt="${escapeHtml(podcast.title)}" data-hide-on-error="true">` : '<div class="search-result-no-cover">No Cover</div>'}
+      <div class="search-result-cover">${`<div class="search-result-no-cover" aria-hidden="true">${escapeHtml((String(podcast.title || '').trim().charAt(0) || '?').toUpperCase())}</div>`}${podcast.cover_art_url ? `<img src="${escapeHtml(podcast.cover_art_url)}" alt="${escapeHtml(podcast.title)}" data-hide-on-error="true">` : ''}</div>
       <h4>${escapeHtml(podcast.title || 'Unknown title')}</h4>
       <p>${escapeHtml(podcast.host || 'Unknown host')}</p>
       ${details ? `<p class="search-result-meta-small">${escapeHtml(details)}</p>` : ''}
