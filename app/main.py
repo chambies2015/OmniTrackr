@@ -1651,6 +1651,20 @@ for route in gift_memberships_router.router.routes:
             bind_rate_limited_endpoint(route, limiter.limit(limit)(route.endpoint))
 app.include_router(gift_memberships_router.router)
 
+from .routers import hosting_calendar as hosting_calendar_router
+# The 2027 hosting calendar: picking a day is one row per press, so a light limit is enough.
+HOSTING_CALENDAR_LIMITS = {
+    ("/supporters/2027", "GET"): "60/minute",
+    ("/supporters/2027/pick", "POST"): "30/minute",
+    ("/supporters/2027/unpick", "POST"): "30/minute",
+}
+for route in hosting_calendar_router.router.routes:
+    for method in getattr(route, "methods", set()) or ():
+        limit = HOSTING_CALENDAR_LIMITS.get((getattr(route, "path", None), method))
+        if limit:
+            bind_rate_limited_endpoint(route, limiter.limit(limit)(route.endpoint))
+app.include_router(hosting_calendar_router.router)
+
 from .routers import advent_calendar as advent_calendar_router
 # The card loads with the dashboard; a door opens with one tap.
 ADVENT_LIMITS = {

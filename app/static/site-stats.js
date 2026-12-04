@@ -725,6 +725,8 @@
         ...(support.elsewhere_kofi || []).filter(item => item.count).map(item => ({ label: `Ko-fi button: ${item.place}`, count: item.count })),
         { label: 'Try-on looks kept', count: support.looks_saved || 0 },
         { label: 'Kept looks put on after paying', count: support.looks_used || 0 },
+        { label: '2027 hosting calendar views', count: support.calendar_seen || 0 },
+        { label: 'Days picked on the 2027 calendar', count: support.calendar_picks || 0 },
         { label: 'Payments linked within 2 weeks of a Ko-fi press', count: support.converted_total || 0 },
         ...(support.converted || []).map(item => ({ label: `Paid after pressing: ${item.place}`, count: item.count })),
       ],
