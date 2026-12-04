@@ -3077,6 +3077,20 @@ class TimeCapsuleNote(Base):
     __table_args__ = (UniqueConstraint("capsule_id", "writer_id", name="uq_time_capsule_writer"),)
 
 
+class HostingDay(Base):
+    """A day of a year's hosting bill that a supporter chose to put their name on (Dec 2026, the 2027 hosting
+    calendar). A new table only. Ko-fi money earns days (see app/hosting_calendar.py); a row is only the member's
+    choice of which day. Days nobody picked are filled in order when the calendar is drawn, so nothing is stored
+    for them. One member per day.
+    """
+    __tablename__ = "hosting_days"
+
+    id = Column(Integer, primary_key=True, index=True)
+    day = Column(Date, nullable=False, unique=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+
+
 class KnowMeQuiz(Base):
     """A member's "How well do you know my taste?" quiz (Dec 2026, app/know_me.py). One per member.
 
