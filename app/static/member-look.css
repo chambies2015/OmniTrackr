@@ -754,3 +754,596 @@ body.app-shell.dark-mode #libraryLaunchpad .library-launchpad__secondary {
   color: var(--fg);
 }
 body.app-shell #libraryLaunchpad .library-launchpad__secondary:hover { background: var(--surface-hover); }
+
+/* ==========================================================================
+   Journal, Postcards and Collections (Dec 4 2026).
+   These three tabs still wore the October look: a box around every row, full-width
+   purple buttons for small jobs, fields that stopped short of their card, and a
+   phone layout that stacked everything into one long column. They now share the
+   home board's quiet surface (--home-line, --home-lift), grey kickers, rows split
+   by hairlines instead of boxes, one filled button per job, and the format colour
+   (--kind, from library-view.css [data-format]) on day tiles, chips and thumbs.
+   Scoped by tab id so the rules beat member-phone.css and a11y.css without
+   !important. Visual only: every id and data-action stays where the scripts look.
+   ========================================================================== */
+body.app-shell {
+  --room-field-line: color-mix(in srgb, var(--fg) 16%, transparent);
+  --room-radius: 18px;
+  --room-link: var(--accent-solid);
+}
+/* #7c3aed text on the dark cards is about 3:1; links in these tabs use a lighter violet there. */
+body.app-shell.dark-mode { --room-link: #c4b5fd; }
+
+/* ---------- Page heads: one card shape for all three ---------- */
+body.app-shell :is(#activity-tab .activity-hero, #recommendations-tab .postcards-hero, #collections-tab .collections-hero) {
+  align-items: flex-start;
+  background:
+    radial-gradient(520px 220px at 100% 0%, color-mix(in srgb, var(--room-hue, #2dd4bf) 14%, transparent), transparent 70%),
+    var(--card-bg);
+  border: 1px solid var(--home-line);
+  border-radius: var(--radius-xl, 22px);
+  box-shadow: var(--home-lift);
+  display: flex;
+  gap: 20px;
+  justify-content: space-between;
+  margin: 0 0 14px;
+  padding: 26px 30px;
+}
+body.app-shell #activity-tab { --room-hue: #2dd4bf; }
+body.app-shell #recommendations-tab { --room-hue: #a78bfa; }
+body.app-shell #collections-tab { --room-hue: #f472b6; }
+body.app-shell :is(#activity-tab .activity-hero h2, #recommendations-tab .postcards-hero h2, #collections-tab .collections-hero h2) {
+  color: var(--fg);
+  font-size: clamp(1.6rem, 3vw, 2.1rem);
+  line-height: 1.15;
+  margin: 2px 0 8px;
+  overflow-wrap: anywhere;
+}
+body.app-shell :is(#activity-tab .activity-hero > div > p:last-child, #recommendations-tab .postcards-hero p:not(.postcards-eyebrow), #collections-tab .collections-hero p:last-child) {
+  color: var(--fg-secondary);
+  font-size: .95rem;
+  line-height: 1.6;
+  margin: 0;
+  max-width: 64ch;
+  opacity: 1;
+}
+body.app-shell :is(.activity-hero__privacy, .postcards-privacy) {
+  align-items: center;
+  align-self: flex-start;
+  background: color-mix(in srgb, var(--room-hue) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--room-hue) 30%, transparent);
+  border-radius: 999px;
+  color: var(--fg);
+  display: inline-flex;
+  flex: 0 0 auto;
+  font-size: .76rem;
+  font-weight: 700;
+  gap: 8px;
+  padding: 7px 12px;
+}
+body.app-shell :is(.activity-hero__privacy, .postcards-privacy)::before {
+  background: var(--room-hue);
+  border-radius: 50%;
+  content: "";
+  height: 6px;
+  width: 6px;
+}
+
+/* ---------- Section cards ---------- */
+body.app-shell :is(#activity-tab :is(.activity-diary, .activity-recap, .activity-create, .activity-timeline),
+  #recommendations-tab :is(.postcards-create, .postcards-panel),
+  #collections-tab :is(.collections-create, .collection-card)) {
+  background: var(--card-bg);
+  border: 1px solid var(--home-line);
+  border-radius: var(--room-radius);
+  box-shadow: var(--home-lift);
+  margin: 0 0 14px;
+  padding: 22px 24px !important; /* .activity-create and .card carry their own !important padding */
+}
+/* Kickers inside the cards go grey, as on the home board; the page head keeps its colour. */
+body.app-shell :is(.activity-diary__eyebrow, .activity-recap__eyebrow, .activity-create__eyebrow, .activity-timeline__eyebrow,
+  #recommendations-tab :is(.postcards-create, .postcards-panel) .postcards-eyebrow) {
+  color: var(--home-kicker);
+  font-size: .7rem;
+  font-weight: 800;
+  letter-spacing: .12em;
+  margin: 0 0 4px;
+}
+body.app-shell :is(#activity-tab :is(.activity-diary h3, .activity-recap h3, .activity-create h3, .activity-timeline h3),
+  #recommendations-tab .postcards-section-heading h3,
+  #collections-tab .collections-create h3) {
+  color: var(--fg);
+  font-family: var(--font-display, 'Poppins', sans-serif);
+  font-size: 1.15rem;
+  letter-spacing: -.01em;
+  line-height: 1.3;
+  margin: 0;
+}
+/* Heading on the left, a short line or the controls on the right; stacked on phones. */
+body.app-shell :is(#activity-tab :is(.activity-diary__header, .activity-recap__header, .activity-create__intro, .activity-timeline__header),
+  #recommendations-tab .postcards-section-heading) {
+  align-items: flex-end;
+  display: flex;
+  flex-direction: row;
+  gap: 12px 20px;
+  justify-content: space-between;
+  margin: 0 0 16px;
+  text-align: left;
+}
+body.app-shell :is(#activity-tab .activity-create__intro > p, #recommendations-tab .postcards-section-heading > p) {
+  color: var(--fg-secondary);
+  font-size: .86rem;
+  line-height: 1.55;
+  margin: 0;
+  max-width: 44ch;
+  text-align: left;
+}
+body.app-shell #activity-tab .activity-create__intro { border: 0; padding: 0; }
+
+/* Quiet outline buttons for paging (older, newer, this month). */
+body.app-shell #activity-tab :is(.activity-diary__controls, .activity-recap__controls) {
+  align-items: center;
+  display: flex;
+  flex: 0 0 auto;
+  gap: 6px;
+  width: auto;
+}
+body.app-shell #activity-tab :is(.activity-diary__controls, .activity-recap__controls) .action-btn {
+  background: transparent;
+  border: 1px solid var(--room-field-line);
+  border-radius: 999px;
+  box-shadow: none;
+  color: var(--fg);
+  flex: 0 0 auto;
+  font-size: .84rem;
+  font-weight: 700;
+  margin: 0;
+  min-height: 40px;
+  min-width: 40px;
+  padding: 0 14px;
+}
+body.app-shell #activity-tab :is(.activity-diary__controls, .activity-recap__controls) .action-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--fg) 6%, transparent);
+  border-color: color-mix(in srgb, var(--fg) 30%, transparent);
+  transform: none;
+}
+body.app-shell #activity-tab :is(.activity-diary__controls, .activity-recap__controls) .action-btn:disabled { opacity: .4; }
+body.app-shell #activity-tab :is(#activityDiaryOlder, #activityDiaryNewer) { font-size: 1rem; padding: 0; width: 40px; }
+
+/* Fields fill their card, at one height, with a visible edge. */
+body.app-shell :is(#activity-tab :is(.activity-form, .activity-timeline__filters),
+  #recommendations-tab :is(.postcards-create-form, .postcard-actions, .postcard-invitation__form),
+  #collections-tab .collections-create form) :is(select, input:not([type="checkbox"]):not([type="hidden"]), textarea) {
+  background: var(--bg);
+  border: 1px solid var(--room-field-line);
+  border-radius: var(--radius-md, 12px);
+  box-sizing: border-box;
+  color: var(--fg);
+  font: inherit;
+  font-size: .95rem;
+  margin: 0;
+  max-width: none;
+  min-height: 46px;
+  padding: 10px 14px;
+  width: 100%;
+}
+body.app-shell :is(#activity-tab, #recommendations-tab, #collections-tab) :is(select, input, textarea):focus-visible {
+  border-color: var(--accent-solid);
+  box-shadow: var(--ring);
+  outline: none;
+}
+body.app-shell :is(#activity-tab .activity-form label, #recommendations-tab :is(.postcards-create-form, .postcard-invitation__form) label:not(.postcards-category-grid label)) {
+  color: var(--fg-secondary);
+  display: grid;
+  font-size: .8rem;
+  font-weight: 700;
+  gap: 6px;
+}
+
+/* ---------- Journal: the diary ---------- */
+body.app-shell #activity-tab .activity-diary__weekdays span { font-size: .68rem; letter-spacing: .08em; padding-bottom: 4px; }
+body.app-shell #activity-tab :is(.activity-diary__weekdays, .activity-diary__grid) { gap: 5px; }
+body.app-shell #activity-tab .activity-diary__cell {
+  background: color-mix(in srgb, var(--fg) 3%, transparent);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  min-height: clamp(46px, 5.4vw, 64px);
+  padding: 6px;
+}
+body.app-shell #activity-tab .activity-diary__cell--blank { background: transparent; }
+body.app-shell #activity-tab .activity-diary__cell.is-future { background: transparent; border: 1px dashed color-mix(in srgb, var(--fg) 10%, transparent); }
+body.app-shell #activity-tab .activity-diary__cell.is-today {
+  border: 1px solid var(--room-hue);
+  box-shadow: inset 0 0 0 1px var(--room-hue);
+}
+body.app-shell #activity-tab .activity-diary__cell.is-today .activity-diary__date { color: var(--room-hue); }
+body.app-shell:not(.dark-mode) #activity-tab .activity-diary__cell.is-today .activity-diary__date { color: #0f766e; }
+body.app-shell #activity-tab .activity-diary__cell.has-entries {
+  background: color-mix(in srgb, var(--room-hue) 10%, var(--card-bg));
+  border-color: color-mix(in srgb, var(--room-hue) 30%, transparent);
+}
+body.app-shell #activity-tab :is(.activity-diary__thumb, .activity-diary__entry-art).is-drawn {
+  background: color-mix(in srgb, var(--kind, var(--room-hue)) 30%, var(--card-bg));
+  color: var(--fg);
+  font-family: var(--font-display, 'Poppins', sans-serif);
+  font-weight: 800;
+}
+body.app-shell #activity-tab .activity-diary__day { margin-top: 14px; }
+body.app-shell #activity-tab .activity-diary__empty {
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--home-line);
+  border-radius: 0;
+  display: block;
+  font-size: .88rem;
+  padding: 14px 0 0;
+}
+body.app-shell #activity-tab .activity-diary__empty strong { margin-right: 6px; }
+body.app-shell #activity-tab .activity-diary__entry { background: var(--home-strip); border-color: transparent; }
+
+/* ---------- Journal: this week ---------- */
+body.app-shell #activity-tab .activity-recap__year { margin: 6px 0 0; }
+body.app-shell #activity-tab .activity-recap__year a { color: var(--room-link); font-size: .86rem; font-weight: 700; text-decoration: none; }
+body.app-shell #activity-tab .activity-recap__year a:hover { text-decoration: underline; }
+body.app-shell #activity-tab #activityRecapPeriod { font-size: .86rem; margin: 2px 0 0; }
+body.app-shell #activity-tab .activity-recap__stats { gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 0; }
+body.app-shell #activity-tab .activity-recap__stat {
+  background: var(--home-strip);
+  border: 0;
+  border-radius: 14px;
+  gap: 2px;
+  padding: 12px 14px;
+}
+body.app-shell #activity-tab .activity-recap__stat strong { color: var(--fg); font-size: 1.5rem; line-height: 1.1; }
+body.app-shell #activity-tab .activity-recap__stat span { font-size: .78rem; }
+body.app-shell #activity-tab :is(.activity-recap__mix, .activity-recap__empty) { font-size: .86rem; line-height: 1.55; margin: 12px 0 0; }
+body.app-shell #activity-tab ul.activity-recap__mix { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; }
+body.app-shell #activity-tab ul.activity-recap__mix li {
+  align-items: center;
+  border: 1px solid var(--home-line);
+  border-radius: 999px;
+  color: var(--fg);
+  display: inline-flex;
+  font-size: .8rem;
+  gap: 6px;
+  padding: 5px 11px 5px 9px;
+}
+body.app-shell #activity-tab ul.activity-recap__mix li::before {
+  background: var(--kind, var(--room-hue));
+  border-radius: 50%;
+  content: "";
+  height: 8px;
+  order: -1;
+  width: 8px;
+}
+
+/* ---------- Journal: add a moment ---------- */
+body.app-shell #activity-tab .activity-form { gap: 14px 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 0; }
+body.app-shell #activity-tab .activity-form textarea { min-height: 78px; resize: vertical; }
+body.app-shell #activity-tab .activity-form__submit { gap: 12px; }
+
+/* ---------- Journal: recent moments, one list split by hairlines ---------- */
+body.app-shell #activity-tab .activity-timeline__header { align-items: flex-end; }
+body.app-shell #activity-tab .activity-timeline__filters {
+  display: grid;
+  flex: 0 1 380px;
+  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+body.app-shell #activity-tab .activity-timeline__filters select { border-radius: 999px; font-size: .86rem; min-height: 40px; padding: 6px 14px; }
+body.app-shell #activity-tab .activity-timeline__list { display: block; margin-top: 0; }
+body.app-shell #activity-tab .activity-entry {
+  align-items: start;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  border-top: 1px solid var(--home-line);
+  column-gap: 14px;
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  padding: 14px 0;
+}
+body.app-shell #activity-tab .activity-entry:first-child { border-top: 0; padding-top: 4px; }
+body.app-shell #activity-tab .activity-entry__marker {
+  align-content: center;
+  background: color-mix(in srgb, var(--kind, var(--room-hue)) 14%, transparent);
+  border-radius: 12px;
+  box-shadow: inset 3px 0 0 var(--kind, var(--room-hue));
+  display: grid;
+  font-size: 1rem;
+  height: auto;
+  justify-items: center;
+  line-height: 1;
+  min-height: 50px;
+  padding: 6px 0 6px 3px;
+  width: 48px;
+}
+body.app-shell #activity-tab .activity-entry__marker b { color: var(--fg); font-family: var(--font-display, 'Poppins', sans-serif); font-size: 1.12rem; font-weight: 800; }
+body.app-shell #activity-tab .activity-entry__marker small {
+  color: var(--fg-secondary);
+  font-size: .62rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  margin-top: 3px;
+  text-transform: uppercase;
+}
+body.app-shell #activity-tab .activity-entry__top { align-items: baseline; display: flex; flex-direction: row; gap: 10px; justify-content: flex-start; }
+body.app-shell #activity-tab .activity-entry__top h4 { font-size: 1rem; line-height: 1.35; margin: 0; min-width: 0; overflow-wrap: anywhere; }
+body.app-shell #activity-tab .activity-entry__top time { color: var(--fg-secondary); flex: 0 0 auto; font-size: .78rem; }
+body.app-shell #activity-tab .activity-entry__meta { color: var(--fg-secondary); font-size: .82rem; margin: 3px 0 0; }
+body.app-shell #activity-tab .activity-entry__moment { color: var(--fg); font-weight: 700; }
+body.app-shell #activity-tab .activity-entry__note {
+  background: var(--home-strip);
+  border-radius: 0 10px 10px 0;
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--kind, var(--room-hue)) 70%, transparent);
+  font-size: .9rem;
+  line-height: 1.55;
+  margin: 8px 0 0;
+  padding: 8px 12px;
+}
+body.app-shell #activity-tab .activity-entry__actions { align-items: center; align-self: center; display: flex; gap: 2px; }
+body.app-shell #activity-tab :is(.activity-entry__open, .activity-entry__delete) {
+  border-radius: 999px;
+  font-size: .8rem;
+  font-weight: 700;
+  margin: 0;
+  min-height: 36px;
+  padding: 6px 10px;
+}
+body.app-shell #activity-tab .activity-entry__open { color: var(--room-link); }
+body.app-shell #activity-tab :is(.activity-entry__open, .activity-entry__delete):hover { background: color-mix(in srgb, var(--fg) 6%, transparent); }
+body.app-shell #activity-tab .activity-entry__delete:hover { color: var(--danger, #dc2626); }
+body.app-shell #activity-tab .activity-empty { background: var(--home-strip); border: 0; border-radius: 14px; padding: 18px; }
+
+/* ---------- Postcards ---------- */
+body.app-shell #recommendations-tab .postcards-section-heading { border: 0; padding: 0; }
+body.app-shell #recommendations-tab .postcards-create-form {
+  align-items: end;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+}
+body.app-shell #recommendations-tab .postcards-create-form :is(.postcards-prompt, fieldset) { grid-column: 1 / -1; }
+body.app-shell #recommendations-tab .postcards-form-submit { grid-column: auto; }
+body.app-shell #recommendations-tab .postcards-create-form textarea { min-height: 74px; resize: vertical; }
+body.app-shell #recommendations-tab .postcards-create-form fieldset { border: 0; margin: 0; min-width: 0; padding: 0; }
+body.app-shell #recommendations-tab .postcards-create-form legend { color: var(--fg-secondary); font-size: .8rem; font-weight: 700; margin-bottom: 8px; padding: 0; }
+/* The nine formats as toggle chips; the real checkbox stays inside each one. */
+body.app-shell #recommendations-tab .postcards-category-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+body.app-shell #recommendations-tab .postcards-category-grid label {
+  align-items: center;
+  border: 1px solid var(--room-field-line);
+  border-radius: 999px;
+  color: var(--fg-secondary);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: .84rem;
+  font-weight: 700;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px 0 12px;
+  transition: background var(--dur-fast, .12s) ease, border-color var(--dur-fast, .12s) ease;
+}
+body.app-shell #recommendations-tab .postcards-category-grid label:has(input:checked) {
+  background: color-mix(in srgb, var(--cta) 16%, transparent);
+  border-color: color-mix(in srgb, var(--cta) 60%, transparent);
+  color: var(--fg);
+}
+body.app-shell #recommendations-tab .postcards-category-grid label:has(input:focus-visible) { box-shadow: var(--ring); }
+body.app-shell #recommendations-tab .postcards-category-grid input { accent-color: var(--cta); height: 16px; margin: 0; width: 16px; }
+body.app-shell #recommendations-tab .postcards-grid,
+body.app-shell #recommendations-tab .postcards-inbox { gap: 12px; }
+body.app-shell #recommendations-tab :is(.postcard-request, .postcard-reply, .postcard-invitation) {
+  background: var(--home-strip);
+  border: 1px solid var(--home-line);
+  border-radius: 14px;
+  box-shadow: none;
+  padding: 16px 18px;
+}
+body.app-shell #recommendations-tab .postcard-request::after { display: none; }
+body.app-shell #recommendations-tab .postcard-reply { box-shadow: inset 3px 0 0 var(--kind, var(--room-hue)); }
+body.app-shell #recommendations-tab .postcard-reply__category { color: var(--fg-secondary); font-size: .76rem; font-weight: 800; letter-spacing: .04em; }
+body.app-shell #recommendations-tab .postcard-reply__category::before {
+  background: var(--kind, var(--room-hue));
+  border-radius: 50%;
+  content: "";
+  display: inline-block;
+  height: 8px;
+  margin-right: 7px;
+  vertical-align: .05em;
+  width: 8px;
+}
+body.app-shell #recommendations-tab .postcard-state {
+  border: 1px solid var(--home-line);
+  border-radius: 999px;
+  color: var(--fg-secondary);
+  font-size: .66rem;
+  letter-spacing: .1em;
+  padding: 3px 9px;
+}
+body.app-shell #recommendations-tab :is(.postcard-request--open, .postcard-reply--pending) .postcard-state {
+  border-color: color-mix(in srgb, #2dd4bf 45%, transparent);
+  color: #5eead4;
+}
+body.app-shell:not(.dark-mode) #recommendations-tab :is(.postcard-request--open, .postcard-reply--pending) .postcard-state { color: #0f766e; }
+body.app-shell #recommendations-tab :is(.postcard-request, .postcard-reply, .postcard-invitation) h4 { font-size: 1.05rem; line-height: 1.35; margin: 10px 0 4px; }
+body.app-shell #recommendations-tab .postcard-reply blockquote {
+  background: var(--card-bg);
+  border: 0;
+  border-radius: 10px;
+  font-size: .98rem;
+  line-height: 1.6;
+  margin: 12px 0 0;
+  padding: 10px 14px;
+}
+body.app-shell #recommendations-tab .postcard-actions { gap: 8px; margin-top: 14px; }
+body.app-shell #recommendations-tab .postcard-actions .action-btn { font-size: .82rem; margin: 0; min-height: 40px; padding: 0 14px; }
+body.app-shell #recommendations-tab .postcard-actions select { flex: 1 1 150px; font-size: .86rem; min-height: 40px; max-width: 240px; min-width: 0; padding: 6px 12px; width: auto; }
+body.app-shell #recommendations-tab .postcards-empty {
+  background: transparent;
+  border: 1px dashed var(--home-line);
+  border-radius: 14px;
+  box-shadow: none;
+  font-size: .9rem;
+  line-height: 1.55;
+  padding: 16px 18px;
+}
+
+/* ---------- Collections ---------- */
+body.app-shell #collections-tab .collections-hero { display: block; }
+body.app-shell #collections-tab .collections-hero__eyebrow { color: #f472b6; font-size: .72rem; letter-spacing: .12em; margin: 0 0 4px; }
+body.app-shell:not(.dark-mode) #collections-tab .collections-hero__eyebrow { color: #be185d; }
+body.app-shell #collections-tab .collections-hero a { color: var(--room-link); font-weight: 700; }
+body.app-shell #collections-tab .collections-create h3 { margin-bottom: 14px; }
+body.app-shell #collections-tab .collections-create form { gap: 12px; }
+body.app-shell #collections-tab .collections-create textarea { min-height: 74px; }
+body.app-shell #collections-tab .collection-starters { gap: 6px; }
+body.app-shell #collections-tab .collection-starters span { color: var(--fg-secondary); font-size: .8rem; margin-right: 2px; opacity: 1; }
+body.app-shell #collections-tab .collection-starters button {
+  border-color: var(--room-field-line);
+  font-size: .82rem;
+  font-weight: 600;
+  min-height: 36px;
+  padding: 0 13px;
+}
+body.app-shell #collections-tab .collection-starters button:hover { background: color-mix(in srgb, var(--room-hue) 10%, transparent); border-color: color-mix(in srgb, var(--room-hue) 55%, transparent); color: var(--fg); }
+body.app-shell #collections-tab .collections-list {
+  align-items: start;
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr));
+  margin-top: 0;
+}
+body.app-shell #collections-tab .collections-list .collection-card { margin: 0; }
+body.app-shell #collections-tab .collection-card__header { align-items: flex-start; display: grid; gap: 10px; }
+body.app-shell #collections-tab .collection-card h3 { font-size: 1.15rem; line-height: 1.3; }
+body.app-shell #collections-tab .collection-card__count { color: var(--fg-secondary); font-size: .8rem; opacity: 1; }
+body.app-shell #collections-tab .collection-card__actions { gap: 6px; justify-content: flex-start; }
+body.app-shell #collections-tab .collection-card__status { border-color: var(--home-line); color: var(--fg-secondary); font-size: .72rem; padding: 5px 10px; }
+body.app-shell #collections-tab .collection-card__status.is-public { border-color: color-mix(in srgb, #2dd4bf 45%, transparent); color: #5eead4; }
+body.app-shell:not(.dark-mode) #collections-tab .collection-card__status.is-public { color: #0f766e; }
+body.app-shell #collections-tab :is(.collection-card__edit, .collection-card__public-link) {
+  align-items: center;
+  border: 1px solid var(--room-field-line);
+  border-radius: 999px;
+  color: var(--fg);
+  display: inline-flex;
+  font-size: .8rem;
+  min-height: 34px;
+  padding: 0 13px;
+}
+body.app-shell #collections-tab :is(.collection-card__edit, .collection-card__public-link):hover { background: color-mix(in srgb, var(--fg) 6%, transparent); text-decoration: none; }
+body.app-shell #collections-tab .collection-card__delete { color: var(--fg-secondary); font-size: .8rem; margin-left: auto; min-height: 34px; padding: 0 8px; }
+body.app-shell #collections-tab .collection-card__delete:hover { color: var(--danger, #dc2626); }
+body.app-shell #collections-tab .collection-card__description { color: var(--fg-secondary); font-size: .92rem; margin: 12px 0 0; opacity: 1; }
+body.app-shell #collections-tab .collection-card__next {
+  background: color-mix(in srgb, var(--room-hue) 8%, transparent);
+  border: 0;
+  border-radius: 10px;
+  box-shadow: inset 3px 0 0 color-mix(in srgb, var(--room-hue) 70%, transparent);
+  margin: 12px 0 4px;
+  padding: 9px 12px;
+}
+body.app-shell #collections-tab .collection-card__items { display: block; margin-top: 8px; }
+body.app-shell #collections-tab .collection-card__item {
+  background: transparent;
+  border-radius: 0;
+  border-top: 1px solid var(--home-line);
+  gap: 10px;
+  padding: 10px 0;
+}
+body.app-shell #collections-tab .collection-card__item:first-child { border-top: 0; }
+body.app-shell #collections-tab .collection-card__thumb { border-radius: 6px; width: 36px; }
+body.app-shell #collections-tab .collection-card__thumb--drawn {
+  align-items: center;
+  background: color-mix(in srgb, var(--kind, var(--room-hue)) 28%, var(--card-bg));
+  color: var(--fg);
+  display: flex;
+  font-family: var(--font-display, 'Poppins', sans-serif);
+  font-size: .95rem;
+  font-weight: 800;
+  justify-content: center;
+}
+body.app-shell #collections-tab .collection-card__item strong { font-size: .95rem; line-height: 1.3; }
+body.app-shell #collections-tab .collection-card__item span:not(.collection-card__thumb) { color: var(--fg-secondary); font-size: .78rem; opacity: 1; }
+body.app-shell #collections-tab .collection-card__item-controls { align-items: center; flex: 0 0 auto; gap: 2px; }
+body.app-shell #collections-tab .collection-card__item-controls button {
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+  color: var(--fg-secondary);
+  font-size: .8rem;
+  font-weight: 700;
+  min-height: 36px;
+  min-width: 36px;
+  padding: 0 9px;
+}
+body.app-shell #collections-tab .collection-card__item-controls button:hover:not(:disabled) { background: color-mix(in srgb, var(--fg) 7%, transparent); color: var(--fg); }
+body.app-shell #collections-tab .collection-card__item-controls button:disabled { opacity: .3; }
+body.app-shell #collections-tab .collection-card__item-controls .collection-card__item-remove:hover { color: var(--danger, #dc2626); }
+body.app-shell #collections-tab .collection-card__item-controls button:last-child:not(:hover) { color: var(--fg-secondary); }
+body.app-shell #collections-tab .collections-empty { background: transparent; border: 1px dashed var(--home-line); border-radius: 14px; padding: 16px 18px; }
+
+/* ---------- One filled button per job ----------
+   .action-btn.secondary had no look of its own, so "Dismiss", "Close" and "Invite"
+   were as loud as the main action. In these three tabs it is an outline button. */
+body.app-shell :is(#activity-tab, #recommendations-tab, #collections-tab) .action-btn.secondary {
+  background: transparent;
+  border: 1px solid var(--room-field-line);
+  box-shadow: none;
+  color: var(--fg);
+}
+body.app-shell :is(#activity-tab, #recommendations-tab, #collections-tab) .action-btn.secondary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--fg) 6%, transparent);
+  border-color: color-mix(in srgb, var(--fg) 30%, transparent);
+  transform: none;
+}
+body.app-shell #activity-tab .activity-entry { row-gap: 0; }
+body.app-shell #activity-tab .activity-diary__again { font-size: .82rem; min-height: 40px; padding: 0 14px; }
+body.app-shell #recommendations-tab .postcards-create-form textarea { min-height: 88px; }
+
+/* ---------- Phones ---------- */
+@media (max-width: 640px) {
+  body.app-shell :is(#activity-tab .activity-hero, #recommendations-tab .postcards-hero, #collections-tab .collections-hero) {
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px 18px;
+  }
+  body.app-shell :is(#activity-tab .activity-hero h2, #recommendations-tab .postcards-hero h2, #collections-tab .collections-hero h2) { font-size: 1.55rem; }
+  body.app-shell :is(#activity-tab .activity-hero > div > p:last-child, #recommendations-tab .postcards-hero p:not(.postcards-eyebrow), #collections-tab .collections-hero p:last-child) { font-size: .9rem; }
+  body.app-shell :is(#activity-tab :is(.activity-diary, .activity-recap, .activity-create, .activity-timeline),
+    #recommendations-tab :is(.postcards-create, .postcards-panel),
+    #collections-tab :is(.collections-create, .collection-card)) {
+    border-radius: 16px;
+    padding: 18px 16px !important;
+  }
+  body.app-shell :is(#activity-tab :is(.activity-recap__header, .activity-create__intro, .activity-timeline__header),
+    #recommendations-tab .postcards-section-heading) {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 10px;
+  }
+  /* The month name and its arrows stay on one line. */
+  body.app-shell #activity-tab .activity-diary__header { align-items: flex-start; flex-direction: row; margin-bottom: 12px; }
+  body.app-shell #activity-tab #activityDiaryToday { display: none; }
+  body.app-shell #activity-tab .activity-diary__cell { border-radius: 8px; min-height: 42px; padding: 4px; }
+  body.app-shell #activity-tab .activity-diary__date { font-size: .74rem; }
+  body.app-shell #activity-tab .activity-recap__controls .action-btn { flex: 1 1 0; }
+  body.app-shell #activity-tab .activity-recap__stat { padding: 10px 12px; }
+  body.app-shell #activity-tab .activity-recap__stat strong { font-size: 1.3rem; }
+  body.app-shell #activity-tab .activity-form { grid-template-columns: 1fr; }
+  body.app-shell #activity-tab .activity-timeline__filters { flex: auto; width: 100%; }
+  body.app-shell #activity-tab .activity-entry { column-gap: 12px; grid-template-columns: 44px minmax(0, 1fr); }
+  body.app-shell #activity-tab .activity-entry__marker { min-height: 46px; width: 44px; }
+  body.app-shell #activity-tab .activity-entry__actions { grid-column: 2; margin: 2px 0 -8px -10px; }
+  body.app-shell #activity-tab :is(.activity-entry__open, .activity-entry__delete) { font-size: .8rem; min-height: 40px; padding: 6px 10px; }
+  body.app-shell #recommendations-tab .postcards-create-form { gap: 14px 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.app-shell #recommendations-tab .postcards-create-form label { grid-column: auto; }
+  body.app-shell #recommendations-tab .postcards-create-form :is(.postcards-prompt, fieldset, .postcards-form-submit) { grid-column: 1 / -1; }
+  body.app-shell #recommendations-tab .postcards-category-grid label { flex: 1 1 calc(33.333% - 8px); justify-content: flex-start; min-width: 0; padding: 0 10px; }
+  body.app-shell #recommendations-tab .postcard-reply .postcard-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  body.app-shell #recommendations-tab .postcard-reply .postcard-actions .action-btn { padding: 0 8px; width: 100%; }
+  body.app-shell #recommendations-tab .postcard-actions select { flex: 1 1 100%; max-width: none; }
+  body.app-shell #collections-tab .collection-card__item { align-items: flex-start; flex-wrap: wrap; }
+  body.app-shell #collections-tab .collection-card__item-controls { justify-content: flex-start; margin: -4px 0 0 36px; padding-left: 10px; width: 100%; }
+  body.app-shell #collections-tab .collection-starters button { min-height: 40px; }
+}

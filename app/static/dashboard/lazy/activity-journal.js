@@ -43,38 +43,75 @@ function activityQuery(reset) {
   return params;
 }
 
-function formatActivityDate(value) {
+function activityDate(value) {
   const date = new Date(value.endsWith('Z') ? value : `${value}Z`);
-  if (Number.isNaN(date.getTime())) return '';
+  return Number.isNaN(date.getTime()) ? null : date;
+}
+
+function formatActivityDate(value) {
+  const date = activityDate(value);
+  if (!date) return '';
   return new Intl.DateTimeFormat(undefined, {
     month: 'short', day: 'numeric', year: date.getFullYear() === new Date().getFullYear() ? undefined : 'numeric',
     hour: 'numeric', minute: '2-digit'
   }).format(date);
 }
 
-function activityIcon(category) {
-  return { movies: '🎬', 'tv-shows': '📺', anime: '🎌', 'video-games': '🎮', music: '🎵', books: '📚', manga: '🗯️', podcasts: '🎙️', audiobooks: '🎧' }[category] || '•';
+// The day tile at the start of a journal row: "14" over "Nov". The time element beside
+// the title keeps the full date for screen readers, so the tile itself is hidden from them.
+function buildActivityDayTile(value) {
+  const tile = document.createElement('span');
+  tile.className = 'activity-entry__marker';
+  tile.setAttribute('aria-hidden', 'true');
+  const date = activityDate(value);
+  if (!date) return tile;
+  const day = document.createElement('b');
+  day.textContent = String(date.getDate());
+  const month = document.createElement('small');
+  month.textContent = new Intl.DateTimeFormat(undefined, { month: 'short' }).format(date);
+  tile.append(day, month);
+  if (date.getFullYear() !== new Date().getFullYear()) {
+    const year = document.createElement('small');
+    year.textContent = String(date.getFullYear());
+    tile.appendChild(year);
+  }
+  return tile;
+}
+
+function buildActivityTime(value) {
+  const time = document.createElement('time');
+  time.dateTime = value;
+  const date = activityDate(value);
+  if (!date) return time;
+  const full = document.createElement('span');
+  full.className = 'sr-only';
+  full.textContent = `${formatActivityDate(value)}`;
+  const clock = document.createElement('span');
+  clock.setAttribute('aria-hidden', 'true');
+  clock.textContent = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(date);
+  time.append(full, clock);
+  return time;
 }
 
 function buildActivityCard(entry) {
   const article = document.createElement('article');
   article.className = 'activity-entry';
-  const marker = document.createElement('span');
-  marker.className = 'activity-entry__marker';
-  marker.textContent = activityIcon(entry.category);
+  article.dataset.format = entry.category;
+  article.dataset.moment = entry.action;
+  const marker = buildActivityDayTile(entry.occurred_at);
   const copy = document.createElement('div');
   copy.className = 'activity-entry__copy';
   const top = document.createElement('div');
   top.className = 'activity-entry__top';
   const heading = document.createElement('h4');
   heading.textContent = entry.title;
-  const date = document.createElement('time');
-  date.dateTime = entry.occurred_at;
-  date.textContent = formatActivityDate(entry.occurred_at);
-  top.append(heading, date);
+  top.append(heading, buildActivityTime(entry.occurred_at));
   const meta = document.createElement('p');
   meta.className = 'activity-entry__meta';
-  meta.textContent = `${entry.action_label} · ${entry.category_label}${entry.rating != null ? ` · ${Number(entry.rating).toFixed(1)}/10 snapshot` : ''}`;
+  const moment = document.createElement('span');
+  moment.className = 'activity-entry__moment';
+  moment.textContent = entry.action_label;
+  meta.append(moment, ` · ${entry.category_label}${entry.rating != null ? ` · rated ${Number(entry.rating).toFixed(1)}` : ''}`);
   copy.append(top, meta);
   if (entry.note) {
     const note = document.createElement('p');
@@ -95,7 +132,8 @@ function buildActivityCard(entry) {
   remove.className = 'activity-entry__delete';
   remove.dataset.action = 'delete-activity';
   remove.dataset.activityId = entry.id;
-  remove.textContent = 'Remove entry';
+  remove.textContent = 'Remove';
+  remove.setAttribute('aria-label', `Remove ${entry.title} from your journal`);
   actions.append(open, remove);
   article.append(marker, copy, actions);
   return article;
@@ -147,9 +185,17 @@ function renderActivityRecap(recap) {
   content.appendChild(stats);
   const categories = Array.isArray(recap.category_counts) ? recap.category_counts : [];
   if (categories.length) {
-    const mix = document.createElement('p');
+    const mix = document.createElement('ul');
     mix.className = 'activity-recap__mix';
-    mix.textContent = categories.map(item => `${activityIcon(item.category)} ${item.label} ${item.count}`).join('   ·   ');
+    mix.setAttribute('aria-label', 'This week by format');
+    categories.forEach(item => {
+      const chip = document.createElement('li');
+      chip.dataset.format = item.category;
+      const count = document.createElement('b');
+      count.textContent = String(item.count);
+      chip.append(`${item.label} `, count);
+      mix.appendChild(chip);
+    });
     content.appendChild(mix);
   } else {
     const empty = document.createElement('p');
@@ -221,19 +267,27 @@ async function deleteActivityEntry(entryId) {
 // Diary: a month calendar of finishes and revisits
 // ----------------------------------------------------------------------------
 
+// A diary cover with no picture shows the title's first letter on the format's colour,
+// like the drawn covers in the library.
+function diaryInitial(entry) {
+  return (String(entry.title || '').trim().match(/[\p{L}\p{N}]/u) || ['•'])[0].toUpperCase();
+}
+
 function diaryThumb(entry, className) {
   const thumb = document.createElement('span');
   thumb.className = className;
+  thumb.dataset.format = entry.category;
   if (entry.image) {
     const img = document.createElement('img');
     img.src = entry.image;
     img.alt = '';
     img.loading = 'lazy';
     img.referrerPolicy = 'no-referrer';
-    img.addEventListener('error', () => { img.remove(); thumb.textContent = activityIcon(entry.category); }, { once: true });
+    img.addEventListener('error', () => { img.remove(); thumb.textContent = diaryInitial(entry); thumb.classList.add('is-drawn'); }, { once: true });
     thumb.appendChild(img);
   } else {
-    thumb.textContent = activityIcon(entry.category);
+    thumb.textContent = diaryInitial(entry);
+    thumb.classList.add('is-drawn');
   }
   return thumb;
 }

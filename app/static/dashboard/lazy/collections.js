@@ -109,6 +109,15 @@ function renderCollections(collections) {
         row.className = `collection-card__item${item.available ? '' : ' is-unavailable'}`;
         const itemMain = document.createElement('div');
         itemMain.className = 'collection-card__item-main';
+        row.dataset.format = item.category;
+        if (!(item.artwork_url && item.available)) {
+          // No picture: the title's first letter on the format's colour, like the library's drawn covers.
+          const drawn = document.createElement('span');
+          drawn.className = `collection-card__thumb collection-card__thumb--drawn${['music', 'podcasts', 'audiobooks'].includes(item.category) ? ' is-square' : ''}`;
+          drawn.setAttribute('aria-hidden', 'true');
+          drawn.textContent = (String(item.title || '').trim().match(/[\p{L}\p{N}]/u) || ['•'])[0].toUpperCase();
+          itemMain.appendChild(drawn);
+        }
         if (item.artwork_url && item.available) {
           const thumb = document.createElement('img');
           thumb.className = `collection-card__thumb${['music', 'podcasts', 'audiobooks'].includes(item.category) ? ' is-square' : ''}`;
@@ -158,6 +167,8 @@ function renderCollections(collections) {
         removeItem.dataset.collectionId = collection.id;
         removeItem.dataset.collectionItemId = item.id;
         removeItem.textContent = 'Remove';
+        removeItem.className = 'collection-card__item-remove';
+        removeItem.setAttribute('aria-label', `Remove ${item.title} from this collection`);
         const editNote = document.createElement('button');
         editNote.type = 'button';
         editNote.dataset.action = 'edit-collection-note';
