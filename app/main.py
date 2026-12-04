@@ -159,6 +159,10 @@ async def lifespan(application: FastAPI):
     yearbook_task = None
     if yearbook.loop_enabled():
         yearbook_task = asyncio.create_task(yearbook.yearbook_loop(application))
+    from . import time_capsule
+    time_capsule_task = None
+    if time_capsule.loop_enabled():
+        time_capsule_task = asyncio.create_task(time_capsule.time_capsule_loop(application))
     from . import year_fill
     year_fill_task = None
     if year_fill.enabled_for_process():
@@ -185,7 +189,7 @@ async def lifespan(application: FastAPI):
     finally:
         for task in (digest_task, title_task, announcement_task, comeback_task, welcome_task, push_task, roundup_task,
                      episode_task, check_in_task, week_one_task, backlog_draw_task, your_week_task, streaming_task,
-                     together_task, swap_task, break_task, yearbook_task, year_fill_task):
+                     together_task, swap_task, break_task, yearbook_task, year_fill_task, time_capsule_task):
             if task is not None:
                 task.cancel()
         await application.state.external_api_client.aclose()
@@ -1166,6 +1170,34 @@ for route in yearbook_router.router.routes:
         if (path, method) in YEARBOOK_LIMITS:
             bind_rate_limited_endpoint(route, limiter.limit(YEARBOOK_LIMITS[(path, method)])(route.endpoint))
 app.include_router(yearbook_router.router)
+from .routers import time_capsule as time_capsule_router
+# Time capsules: the member's pages and the home card read often; tucking a note in is open to people without an
+# account, so the shared page, its pictures and the note endpoint are limited per address.
+TIME_CAPSULE_LIMITS = {
+    ("/api/time-capsule", "GET"): "30/minute",
+    ("/api/time-capsule", "POST"): "10/minute",
+    ("/api/time-capsule/{capsule_id}", "DELETE"): "10/minute",
+    ("/api/time-capsule/{capsule_id}", "PATCH"): "20/minute",
+    ("/api/time-capsule/{capsule_id}/link", "POST"): "5/minute",
+    ("/api/time-capsule/{capsule_id}/link", "DELETE"): "10/minute",
+    ("/api/time-capsule/{capsule_id}/read", "POST"): "20/minute",
+    ("/api/time-capsule/{capsule_id}/notes/{note_id}", "PATCH"): "60/minute",
+    ("/api/time-capsule/{capsule_id}/notes/{note_id}", "DELETE"): "60/minute",
+    ("/api/time-capsule/home", "GET"): "30/minute",
+    ("/api/time-capsule/s/{token}/notes", "POST"): "6/minute",
+    ("/api/time-capsule/s/{token}/notes", "DELETE"): "10/minute",
+    ("/time-capsule", "GET"): "60/minute",
+    ("/time-capsule/{capsule_id}", "GET"): "60/minute",
+    ("/time-capsule/s/{token}", "GET"): "60/minute",
+    ("/time-capsule/s/{token}/card.png", "GET"): "30/minute",
+    ("/time-capsule/s/{token}/story.png", "GET"): "20/minute",
+}
+for route in time_capsule_router.router.routes:
+    path = getattr(route, "path", None)
+    for method in getattr(route, "methods", None) or ():
+        if (path, method) in TIME_CAPSULE_LIMITS:
+            bind_rate_limited_endpoint(route, limiter.limit(TIME_CAPSULE_LIMITS[(path, method)])(route.endpoint))
+app.include_router(time_capsule_router.router)
 from .routers import year_fill as year_fill_router
 # Fill in your year: answers come one tap at a time; the emailed page works without signing in, so it is
 # limited per address like the check-in page.

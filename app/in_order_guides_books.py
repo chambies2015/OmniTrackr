@@ -409,7 +409,8 @@ GUIDES = {
             {"id": "isles-of-the-emberdark", "kind": "book", "title": "Isles of the Emberdark", "year": 2025, "creator": "Brandon Sanderson",
              "note": "Dusk, a bird trapper from the novella Sixth of the Dusk, meets Starling, a dragon living in human form on a starship crewed by debtors. The fullest look yet at the space-age Cosmere. Read Sixth of the Dusk first if you can; it is in Arcanum Unbounded."},
             {"id": "fires-of-december", "kind": "book", "title": "The Fires of December", "year": 2026, "creator": "Brandon Sanderson",
-             "note": "The third book Hoid narrates, after Tress and Yumi: a woman called December sails up a river of colored demon blood to warn the royal court about a plague. The ebook and audiobook came out on October 6, 2026, and Tor's hardcover is scheduled for December 8."},
+             "note": Dated("The third book Hoid narrates, after Tress and Yumi: a woman called December sails up a river of colored demon blood to warn the royal court about a plague. The ebook and audiobook came out on October 6, 2026, and Tor's hardcover is scheduled for December 8.",
+                           ("2026-12-08", "The third book Hoid narrates, after Tress and Yumi: a woman called December sails up a river of colored demon blood to warn the royal court about a plague. The ebook and audiobook came out on October 6, 2026, and Tor's hardcover followed on December 8."))},
         ],
         "orders": [
             {"key": "release", "name": "Publication order",

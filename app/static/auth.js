@@ -78,6 +78,10 @@ function validateDiscoverAuthReturn(value) {
     if (/^\/holidays\/bingo(?:\/with\/[A-Za-z0-9_-]{16,32})?$/.test(value)) return value;
     // Yearbook: the member page, a yearbook link (where signing happens) and the class page.
     if (/^\/yearbook(?:\/[A-Za-z0-9_-]{16,40}|\/class\/20\d\d)?$/.test(value)) return value;
+    // Time capsule: the guide (where a draft written before signing up waits), one of the member's capsules,
+    // or someone's capsule link (where notes get tucked in).
+    const capsule = value.match(/^\/time-capsule(?:\/([1-9]\d{0,9})|\/s\/[A-Za-z0-9_-]{16,40})?$/);
+    if (capsule && capsule[0] === value && (capsule[1] === undefined || Number(capsule[1]) <= 2147483647)) return value;
     // A supporter gift someone sent (opened once signed in), or the page for buying one.
     const gift = value.match(/^\/(?:gift\/[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}|supporters\/gift)$/);
     if (gift && gift[0] === value) return value;

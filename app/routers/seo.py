@@ -66,6 +66,7 @@ CORE_SITEMAP_PATHS = (
     ("/break", "monthly", "0.6"),
     ("/swap", "monthly", "0.6"),
     ("/yearbook", "monthly", "0.6"),
+    ("/time-capsule", "monthly", "0.6"),
     ("/tier-list", "monthly", "0.7"),
     ("/top-nine", "monthly", "0.7"),
     ("/binge-calculator", "monthly", "0.7"),

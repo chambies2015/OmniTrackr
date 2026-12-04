@@ -3014,3 +3014,64 @@ class BingoCard(Base):
     checked_at = Column(DateTime, nullable=True)
     created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
     __table_args__ = (UniqueConstraint("user_id", "year", name="uq_bingo_card"),)
+
+
+class TimeCapsule(Base):
+    """A sealed time capsule (Dec 2026, app/time_capsule.py): a letter to the member's future self, a few short
+    answers and up to three titles they mean to get to, opened on a day they pick.
+
+    New table only. Nothing inside can be read, by the owner or anyone else, until ``opens_at`` (9 am on
+    ``opens_on`` in the member's time zone, stored in UTC). ``snapshot`` is JSON of library counts on the day it
+    was sealed, so the opened capsule can compare then and now. ``promises`` is JSON of
+    [{"category", "id", "title"}] pointing at the owner's library rows, with the title kept in case the row goes.
+    ``answers`` is JSON {prompt key: text}. ``token`` is None while the share link is off. ``read_at`` is when the
+    owner first opened it once it was open; ``told_at`` when the bell note (and email) for opening day went out.
+    """
+    __tablename__ = "time_capsules"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    token = Column(String(32), nullable=True, unique=True, index=True)
+    name = Column(String(40), nullable=False, default="")
+    letter = Column(Text, nullable=True)
+    answers = Column(Text, nullable=True)
+    promises = Column(Text, nullable=True)
+    snapshot = Column(Text, nullable=True)
+    length = Column(String(8), nullable=False, default="year")
+    tz_minutes = Column(Integer, nullable=False, default=0)  # minutes east of UTC, from the browser
+    opens_on = Column(Date, nullable=False)
+    opens_at = Column(DateTime, nullable=False, index=True)
+    notes_open = Column(Boolean, nullable=False, default=True)   # people with the link can tuck a note in
+    show_inside = Column(Boolean, nullable=False, default=False)  # once open, the link shows the answers too
+    opened = Column(Integer, nullable=False, default=0)           # link opens by people other than the owner
+    read_at = Column(DateTime, nullable=True)
+    told_at = Column(DateTime, nullable=True)
+    emailed_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    updated_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+
+    notes = relationship("TimeCapsuleNote", cascade="all, delete-orphan", back_populates="capsule")
+
+
+class TimeCapsuleNote(Base):
+    """A note someone tucked into a member's time capsule through its link. The owner can't read it until the
+    capsule opens. A member tucks one note per capsule (``writer_id``) and can change it while it's sealed;
+    someone without an account types a name. ``status`` is "sealed" (in the capsule) or "hidden" (the owner put
+    it away after opening). ``guest_mark`` is a keyed hash of the guest's address and the capsule, only used to
+    cap how many notes one address leaves.
+    """
+    __tablename__ = "time_capsule_notes"
+
+    id = Column(Integer, primary_key=True, index=True)
+    capsule_id = Column(Integer, ForeignKey("time_capsules.id", ondelete="CASCADE"), nullable=False, index=True)
+    writer_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=True, index=True)
+    guest_name = Column(String(40), nullable=True)
+    note = Column(String(300), nullable=False)
+    status = Column(String(10), nullable=False, default="sealed")
+    guest_mark = Column(String(32), nullable=True)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    updated_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+
+    capsule = relationship("TimeCapsule", back_populates="notes")
+
+    __table_args__ = (UniqueConstraint("capsule_id", "writer_id", name="uq_time_capsule_writer"),)
