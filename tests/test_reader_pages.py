@@ -69,7 +69,7 @@ def test_a_page_keeps_its_own_related_paragraph_above_the_cards(client):
 def test_reading_line_is_drawn_by_the_server(client):
     html = client.get("/movie-tracker").text
     header = html[html.index('<header class="content-header">'):html.index("</header>", html.index('<header class="content-header">'))]
-    assert re.search(r'<p class="reader-meta">By OmniTrackr · \d+ min read · Updated <time datetime="2026-11-17">November 17, 2026</time></p>', header)
+    assert re.search(r'<p class="reader-meta reader-meta--byline">By <a href="/about">OmniTrackr</a> · \d+ min read · Updated <time datetime="2026-11-17">November 17, 2026</time></p>', header)
     # Policy pages keep their own "Last Updated" line and show only the reading time.
     privacy = client.get("/privacy").text
     assert re.search(r'<p class="reader-meta">\d+ min read</p>', privacy)
@@ -181,3 +181,30 @@ def test_import_guide_lists_everything_the_exports_hold():
     for phrase in ("<code>tags.csv</code>", "<code>why-added.csv</code>", "saved shelf views", "stops at 10 tags per title",
                    "Why you added a title"):
         assert phrase in html, phrase
+
+
+@pytest.mark.parametrize("template, path", PAGES)
+def test_every_reader_page_opens_with_one_eyebrow(client, template, path):
+    html = client.get(path).text
+    start = html.index('id="reader-main"')
+    header = html[html.index("<h1", start) - 600:html.index("<h1", start)]
+    assert header.count("eyebrow") + header.count("reader-kicker") >= 1, path
+    assert html.count('class="site-eyebrow reader-eyebrow"') <= 1
+
+
+def test_tracker_guides_open_with_a_start_card_in_their_colour(client):
+    for template, (kind, label, noun, points) in reader_pages.TRACKERS.items():
+        path = reader_pages.PAGES[template].path
+        html = client.get(path).text
+        assert re.search(rf'<main id="reader-main" tabindex="-1" class="reader-main [a-z-]+" data-kind="{kind}">', html), path
+        card = html[html.index('<aside class="reader-start"'):]
+        card = card[:card.index("</aside>")]
+        assert f'data-kind="{kind}"' in card
+        assert f'href="/#signup">Start your {noun}</a>' in card and 'href="/demo"' in card
+        assert card.count("<li>") == 3
+        # The card sits between the header and the contents, so the phone reads title, card, contents.
+        assert html.index("</header>", html.index('id="reader-main"')) < html.index('<aside class="reader-start"') < html.index('class="reader-contents')
+    assert 'class="reader-start"' not in client.get("/privacy").text
+    css = (APP / "static" / "public-reader.css").read_text(encoding="utf-8")
+    for kind in {k for k, *_ in reader_pages.TRACKERS.values()}:
+        assert f'.reader-main[data-kind="{kind}"] {{ --kind: var(--fmt-{kind}); }}' in css
