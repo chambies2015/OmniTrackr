@@ -118,4 +118,4 @@ def test_whats_new_links_are_readable_in_night_mode():
     rule = re.search(r"body\.app-shell\.dark-mode \.home-board \.home-news__link \{([^}]*)\}", css)
     assert rule and "#c4b5fd" in rule.group(1)
     index = (ROOT / "app/templates/index.html").read_text()
-    assert index.count("/static/member-look.css?v=20261201-adblock-1") == 1
+    assert index.count("/static/member-look.css?v=20261204-rooms-1") == 1

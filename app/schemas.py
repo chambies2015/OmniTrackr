@@ -1408,7 +1408,7 @@ RECOMMENDATION_CATEGORIES = {"movies", "tv-shows", "anime", "video-games", "musi
 
 class RecommendationRequestCreate(BaseModel):
     prompt: str = Field(..., min_length=10, max_length=280)
-    categories: List[str] = Field(..., min_length=1, max_length=6)
+    categories: List[str] = Field(..., min_length=1, max_length=len(RECOMMENDATION_CATEGORIES))
     expires_in_days: int = Field(7, ge=1, le=30)
     max_responses: int = Field(10, ge=3, le=20)
 

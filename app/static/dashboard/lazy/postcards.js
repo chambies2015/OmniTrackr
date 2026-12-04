@@ -88,6 +88,7 @@ function renderRecommendationInbox(entries) {
   }
   entries.forEach((entry) => {
     const card = postcardElement('article', `postcard-reply postcard-reply--${entry.status}`);
+    if (entry.category) card.dataset.format = entry.category;
     const header = postcardElement('div', 'postcard-reply__header');
     header.append(postcardElement('span', 'postcard-reply__category', entry.category_label), postcardElement('span', 'postcard-state', entry.status));
     const title = postcardElement('h4', '', entry.title);
@@ -97,7 +98,8 @@ function renderRecommendationInbox(entries) {
     if (entry.status !== 'accepted') {
       const actions = postcardElement('div', 'postcard-actions');
       [['save', 'Save for later'], ['library', 'Add to library'], ['next-up', 'Add to Next Up'], ['dismiss', 'Dismiss']].forEach(([action, label]) => {
-        const button = postcardElement('button', action === 'dismiss' ? 'action-btn secondary' : 'action-btn', label);
+        // One filled button per reply: adding it to the library is the main answer.
+        const button = postcardElement('button', action === 'library' ? 'action-btn' : 'action-btn secondary', label);
         button.type = 'button'; button.dataset.action = 'triage-recommendation'; button.dataset.submissionId = String(entry.id); button.dataset.triageAction = action;
         actions.appendChild(button);
       });

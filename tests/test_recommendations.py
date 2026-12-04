@@ -64,6 +64,13 @@ class TestRecommendationPostcards:
         assert create_postcard(authenticated_client, prompt="too short").status_code == 422
         assert create_postcard(authenticated_client, categories=["comics"]).status_code == 422
 
+    def test_default_form_with_all_nine_formats_creates_a_postcard(self, authenticated_client):
+        # The dashboard form ticks every format by default; the old cap of six refused it.
+        nine = ["movies", "tv-shows", "anime", "video-games", "music", "books", "manga", "podcasts", "audiobooks"]
+        response = create_postcard(authenticated_client, categories=nine)
+        assert response.status_code == 201
+        assert len(response.json()["categories"]) == 9
+
     def test_open_postcard_limit_keeps_authenticated_storage_bounded(self, authenticated_client):
         for number in range(5):
             assert create_postcard(
