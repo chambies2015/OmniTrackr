@@ -101,8 +101,11 @@
   if (now.getMonth() === 11 || now.getMonth() === 0) {
     ADDRESSES.push(['bingo', '/api/bingo'], ['recap-season', '/api/year-in-review-season']);
   }
-  // Winter quests run from the week before Christmas to early March (app/winter_quests.py SEASONS).
-  if (now.getMonth() === 11 || now.getMonth() <= 2) {
+  // Winter quests: the card shows from December 18 to March 7 (app/winter_quests.py SEASONS). A day either side
+  // covers time zones; outside that the answer is always "nothing to show".
+  const month = now.getMonth();
+  const day = now.getDate();
+  if ((month === 11 && day >= 17) || month <= 1 || (month === 2 && day <= 8)) {
     ADDRESSES.push(['winter-quests', `/api/winter-quests?tz=${tz}`]);
   }
 

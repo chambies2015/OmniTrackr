@@ -78,8 +78,13 @@
     const markers = Array.isArray(data.markers) ? data.markers : [];
     const top = markers.length ? markers[markers.length - 1].at : 52;
     const placed = [];
+    const stamps = Number(data.stamps) || 0;
+    const nextAt = (markers.find(marker => stamps < marker.at) || {}).at;
     markers.forEach((marker, index) => {
-      const group = svg('g', { class: `wq-marker${(Number(data.stamps) || 0) >= marker.at ? ' wq-marker--reached' : ''}` });
+      // Phones only label the next marker and the summit: the first two sit close together on the path.
+      const flags = `${stamps >= marker.at ? ' wq-marker--reached' : ''}${marker.at === nextAt ? ' wq-marker--next' : ''}`
+        + `${index === markers.length - 1 ? ' wq-marker--summit' : ''}`;
+      const group = svg('g', { class: `wq-marker${flags}` });
       group.dataset.share = String(marker.at / top);
       group.appendChild(svg('circle', { r: 9, class: 'wq-marker__dot' }));
       // The first and last labels hang inwards so they never run off the edge on a narrow screen.
@@ -198,6 +203,15 @@
     button.type = 'button';
     button.addEventListener('click', () => onChange({ email: !on }, button));
     box.appendChild(button);
+    // The Monday notification is turned on from the home card. This is the place to turn it off again:
+    // it goes out whatever the browser's other notification switches say.
+    if (data.remind && data.remind.push) {
+      box.appendChild(el('p', 'wq-remind__push', 'This account also gets a notification on Monday mornings.'));
+      const stop = el('button', 'wq-btn wq-btn--quiet', 'Stop the Monday notification');
+      stop.type = 'button';
+      stop.addEventListener('click', () => onChange({ push: false }, stop));
+      box.appendChild(stop);
+    }
     return box;
   }
 
@@ -297,7 +311,8 @@
     button.disabled = true;
     try {
       const data = await send('POST', '/api/winter-quests/remind', { ...change, tz: tz() });
-      render(root, data, change.email ? 'Done. Look for it on Monday morning.' : 'The Monday email is off.');
+      render(root, data, change.push === false ? 'The Monday notification is off.'
+        : (change.email ? 'Done. Look for it on Monday morning.' : 'The Monday email is off.'));
     } catch (error) {
       button.disabled = false;
       const status = root.querySelector('.wq-status');

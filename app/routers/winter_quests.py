@@ -20,8 +20,8 @@ from ..admin_access import is_site_admin
 from ..dependencies import get_current_user, get_db, get_optional_current_user
 
 router = APIRouter(tags=["winter quests"])
-CSS_VERSION = "20261205-winter-4"
-JS_VERSION = "20261205-winter-4"
+CSS_VERSION = "20261205-wqsweep-1"
+JS_VERSION = "20261205-wqsweep-1"
 SIGNUP_NEXT = quote(wq.BASE_PATH, safe="")
 
 
