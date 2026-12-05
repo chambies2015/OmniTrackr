@@ -78,6 +78,7 @@ ALLOWED_PATHS = frozenset({
     "/api/week-one",
     "/api/backlog-draw",
     "/api/your-week",
+    "/api/winter-quests",
     "/api/rankings/card",
     "/api/taste-match/friends",
     "/api/supporter",

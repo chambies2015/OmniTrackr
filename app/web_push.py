@@ -98,6 +98,7 @@ TITLES = {
     "awards_results": "The winners are in",
     "advent_door": "A new door is open",
     "your_week": "Your week",
+    "winter_quests": "New winter quests",
     "service_arrival": "Now on your services",
     "together_invite": "Watch it together?",
     "together_joined": "Someone joined your plan",
@@ -195,8 +196,9 @@ TOPIC_FOR_TYPE = {kind: topic[0] for topic in TOPICS for kind in topic[4]}
 # "awards_ballot_open" goes only to members who pressed "Tell me when the ballot opens".
 # "advent_door" goes only to members who pressed "Remind me each morning" on the advent calendar.
 # "your_week" goes only to members who turned on the Sunday nudge on their Your week card.
+# "winter_quests" goes only to members who pressed "Notify this device" on their winter quests card.
 ALWAYS_PUSHED = {"push_enabled", "review_unlisted", "collection_unlisted", "awards_ballot_open", "advent_door",
-                 "your_week"}
+                 "your_week", "winter_quests"}
 # Anything new that isn't listed above follows the quietest switch until it's given a home.
 FALLBACK_TOPIC = "milestones"
 TIME_ZONE = re.compile(r"^[A-Za-z][A-Za-z0-9_+\-]*(/[A-Za-z0-9_+\-]+){0,2}$")
@@ -534,6 +536,7 @@ SOURCES = {
     "after_save": "the note after saving a show",
     "week_one": "the first-week card",
     "your_week": "the Your week card",
+    "winter_quests": "the winter quests card",
 }
 
 
