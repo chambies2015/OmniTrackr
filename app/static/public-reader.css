@@ -574,3 +574,24 @@ html[data-reader][data-theme="light"] .public-reader .reader-main { --kind-ink: 
 @media (prefers-color-scheme: light) {
   html[data-reader]:not([data-theme="dark"]) .public-reader .reader-main { --kind-ink: color-mix(in srgb, var(--kind) 45%, #16132b); --glow: .5; }
 }
+
+/* Public polish (Dec 5 2026) */
+/* Hand-written header kickers (Guides, Compare, Supporters) get the same spectrum tick as the eyebrows. */
+.public-reader :is(.privacy-header, .public-header, .content-header) > .reader-kicker::before {
+  background: var(--site-spectrum);
+  border-radius: 2px;
+  content: "";
+  display: inline-block;
+  height: 2px;
+  margin-right: 10px;
+  vertical-align: .32em;
+  width: 18px;
+}
+/* The start card's button in the narrow side column: two centred lines instead of one clipped one. */
+.public-reader .reader-shell .reader-start__go { line-height: 1.25; padding: 10px 18px; text-align: center; }
+/* Contact details read as a short list of labelled rows. */
+.public-reader .contact-info { display: grid; gap: 0; margin: 20px 0 22px; padding: 6px 22px; }
+.public-reader .contact-info p { align-items: baseline; display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 14px 0; }
+.public-reader .contact-info p + p { border-top: 1px solid var(--site-border); }
+.public-reader .contact-info strong { color: var(--site-muted); font-size: .76rem; letter-spacing: .12em; min-width: 6.5em; text-transform: uppercase; }
+.public-reader .contact-info a { font-weight: 600; overflow-wrap: anywhere; }
