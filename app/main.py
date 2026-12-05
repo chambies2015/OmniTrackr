@@ -1809,6 +1809,32 @@ for route in our_year_router.router.routes:
             break
 app.include_router(our_year_router.router)
 
+from .routers import predictions as predictions_router
+# Call it (Dec 2026): anyone with a league's link can play without an account, so starting a league has a
+# daily cap and joining is limited per address. Entering answers is admin-only.
+PREDICTIONS_LIMITS = {
+    "/api/predictions": {"POST": "10/minute;30/day"},
+    "/api/predictions/mine": {"GET": "30/minute"},
+    "/api/predictions/claim": {"POST": "10/minute"},
+    "/api/predictions/results": {"POST": "30/minute"},
+    "/api/predictions/{token}": {"GET": "60/minute", "PATCH": "30/minute", "DELETE": "10/minute"},
+    "/api/predictions/{token}/me": {"POST": "30/minute"},
+    "/api/predictions/{token}/ballots": {"POST": "10/minute;60/day"},
+    "/api/predictions/{token}/ballots/{ballot_id}": {"DELETE": "30/minute"},
+    "/api/predictions/{token}/keep": {"POST": "10/minute"},
+    "/predictions": {"GET": "60/minute"},
+    "/predictions/{token}": {"GET": "60/minute"},
+    "/predictions/{token}/card.png": {"GET": "30/minute"},
+    "/predictions/{token}/calls/{ballot_id}.jpg": {"GET": "30/minute"},
+}
+for route in predictions_router.router.routes:
+    rate = PREDICTIONS_LIMITS.get(getattr(route, "path", None), {})
+    for method in getattr(route, "methods", set()) or set():
+        if method in rate:
+            bind_rate_limited_endpoint(route, limiter.limit(rate[method])(route.endpoint))
+            break
+app.include_router(predictions_router.router)
+
 from .routers import daily as daily_router
 rate_limited_daily_guess = limiter.limit("120/minute")(daily_router.daily_guess)
 rate_limited_daily_add = limiter.limit("30/minute")(daily_router.daily_add)

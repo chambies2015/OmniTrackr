@@ -165,6 +165,11 @@ def tools_section(season_tile: str = "") -> str:
         nine += our_year.tools_tile_html()
     except Exception:
         pass
+    try:
+        from . import predictions
+        nine += predictions.tools_tile_html()
+    except Exception:
+        pass
     small = (
         f'{nine}'
         '<li><a class="lp-try" href="/daily" data-home-tool="daily"><span class="lp-try__kicker">Daily game</span><strong>Guess the title</strong><span>A new puzzle every day, six guesses</span></a></li>'
