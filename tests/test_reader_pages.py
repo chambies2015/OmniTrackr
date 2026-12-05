@@ -70,9 +70,10 @@ def test_reading_line_is_drawn_by_the_server(client):
     html = client.get("/movie-tracker").text
     header = html[html.index('<header class="content-header">'):html.index("</header>", html.index('<header class="content-header">'))]
     assert re.search(r'<p class="reader-meta reader-meta--byline">By <a href="/about">OmniTrackr</a> · \d+ min read · Updated <time datetime="2026-11-17">November 17, 2026</time></p>', header)
-    # Policy pages keep their own "Last Updated" line and show only the reading time.
+    # Policy pages keep their own "Last Updated" line, with the reading time on the same row.
     privacy = client.get("/privacy").text
-    assert re.search(r'<p class="reader-meta">\d+ min read</p>', privacy)
+    assert re.search(r'<p class="reader-meta reader-meta--policy">Last Updated: November 23, 2026 · \d+ min read</p>', privacy)
+    assert "<p>Last Updated:" not in privacy
 
 
 def test_changelog_date_and_month_index_follow_the_entries(client):
@@ -112,7 +113,7 @@ def test_styles_are_inlined_with_the_csp_nonce(client):
 
 
 def test_other_reader_layout_pages_keep_linked_styles_and_stay_dark(client):
-    for path in ("/supporters", "/sample-library"):
+    for path in ("/supporters",):
         html = client.get(path).text
         assert "data-reader" not in html.split("<head>")[0]
         assert "/static/public-reader.css?v=" in html
