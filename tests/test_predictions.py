@@ -184,7 +184,8 @@ def test_owner_removes_a_ballot_and_deletes_the_league(client, guest):
     assert client.get(made["path"]).status_code == 404
 
 
-def test_consensus_needs_enough_calls(client, guest, monkeypatch):
+def test_consensus_needs_enough_calls(authenticated_client, guest, monkeypatch):
+    client = authenticated_client
     monkeypatch.setattr(predictions, "CONSENSUS_MIN", 2)
     made = start(client)
     guest.post(f"/api/predictions/{made['token']}/ballots", json={"name": "Sam", "picks": CALLS})

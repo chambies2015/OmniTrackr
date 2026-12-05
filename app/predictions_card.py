@@ -78,7 +78,7 @@ def render_post(data: dict, posters: dict) -> bytes:
            else f"{called} calls. Ask me again in December")
     draw.text((pad, 172), fit(draw, sub, font(26), POST_W - pad * 2), font=font(26), fill=PALETTE["soft"])
     top = 232
-    bottom = POST_H - (190 if data.get("wildcard") else 104)
+    bottom = POST_H - (226 if data.get("wildcard") else 104)
     rows = predictions.QUESTIONS
     row_h = (bottom - top) // len(rows)
     thumb_h = row_h - 14
@@ -92,16 +92,18 @@ def render_post(data: dict, posters: dict) -> bytes:
         _thumb(image, draw, (pad, y, pad + thumb_w, y + thumb_h), tile, posters.get(index), font)
         draw.text((text_x, y + 6), fit(draw, label.upper(), label_font, width + 120), font=label_font,
                   fill=PALETTE["accent"])
-        title = base._ink(tile["title"]) if tile else "No call"
+        # A title in a script the font can't draw (鬼滅の刃) would leave the row empty, as if nothing was called.
+        title = (base._ink(tile["title"]) or "Called. See the league page") if tile else "No call"
         draw.text((text_x, y + 34), fit(draw, title, title_font, width), font=title_font,
-                  fill=PALETTE["text"] if tile else PALETTE["soft"])
+                  fill=PALETTE["text"] if tile and base._ink(tile["title"]) else PALETTE["soft"])
         if question in settled and tile:
             word, colour = ("RIGHT", PALETTE["accent"]) if question in hits else ("MISSED", PALETTE["miss"])
             mark_font = font(22, bold=True)
             draw.text((POST_W - pad - draw.textlength(word, font=mark_font), y + 40), word, font=mark_font,
                       fill=colour)
     if data.get("wildcard"):
-        y = POST_H - 176
+        # Two lines of wild card end above the footer (at 176 the second line ran into it).
+        y = POST_H - 214
         draw.line((pad, y, POST_W - pad, y), fill=PALETTE["line"], width=2)
         draw.text((pad, y + 18), "WILD CARD", font=font(20, bold=True), fill=PALETTE["accent"])
         for line_index, line in enumerate(base._wrap(draw, base._ink(data["wildcard"], bold=False), font(26),

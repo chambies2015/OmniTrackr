@@ -223,6 +223,16 @@
 .ci-table .ci-place { color: var(--site-soft); width: 2.5em; }
 .ci-table .ci-pts { color: #bef264; font-size: 1.15rem; font-weight: 800; }
 .ci-table tbody tr:first-child .ci-place { color: #bef264; font-weight: 800; }
+/* public-legacy.css turns every table into stacked blocks under 600px (the old library list), which
+   squeezed the league table into one narrow column on phones. Keep this one a real table. */
+.ci-table { display: table; }
+.ci-table caption { display: table-caption; }
+.ci-table thead { display: table-header-group; }
+.ci-table tbody { display: table-row-group; }
+.ci-table tr { display: table-row; margin: 0; }
+.ci-table th, .ci-table td { display: table-cell; }
+.ci-table thead tr { left: auto; position: static; top: auto; }
+.ci-table td::before { content: none; }
 .ci-x { background: none; border: 0; color: var(--site-soft); cursor: pointer; font: inherit; margin-left: 6px; padding: 0 4px; }
 
 .ci-qs { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
@@ -266,4 +276,8 @@
   .ci-side .button, .ci-you .button { flex: 1 1 auto; }
   .ci-call { grid-template-columns: auto minmax(0, 1fr) auto; }
   .ci-call .ci-mark { grid-column: 2; justify-self: start; }
+  .ci-table th, .ci-table td { padding: 10px 5px; }
+  .ci-table thead th { font-size: .68rem; letter-spacing: .03em; }
+  .ci-table td:nth-child(3), .ci-table td:nth-child(4), .ci-table thead th:nth-child(3), .ci-table thead th:nth-child(4) { width: 3.4em; }
+  .ci-table .ci-place { width: 1.6em; }
 }
