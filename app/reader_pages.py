@@ -106,7 +106,10 @@ PAGES = {
         ("content_quality.html", "advertising.html", "roadmap.html")),
     "content_quality.html": ReaderPage("/content-quality", "Editorial standards", "about",
         "How guides are written, fact-checked and corrected.",
-        ("about.html", "corrections.html", "sample_library")),
+        ("about.html", "corrections.html", "sample_library.html")),
+    "sample_library.html": ReaderPage("/sample-library", "Sample library", "guides",
+        "What a tracked library looks like, with nine real titles and the notes a member might keep.",
+        ("demo", "review_guidelines.html", "media_tracking.html")),
     "corrections.html": ReaderPage("/corrections", "Corrections and updates", "about",
         "What the guides got wrong, what changed after they went up, and how to send a correction.",
         ("content_quality.html", "about.html", "contact.html")),
@@ -137,8 +140,6 @@ PAGES = {
 OTHER_PAGES = {
     "demo": ReaderPage("/demo", "Try the demo", "tools",
         "A sample library to click through, no account needed.", ()),
-    "sample_library": ReaderPage("/sample-library", "Sample library", "tools",
-        "What a tracked library looks like, with nine real titles and the notes a member might keep.", ()),
     "reviews": ReaderPage("/reviews", "Member reviews", "tools",
         "Reviews members chose to share, across every kind of media.", ()),
     "binge_calculator": ReaderPage("/binge-calculator", "Binge calculator", "tools",
@@ -159,6 +160,7 @@ EYEBROWS = {
     "tracking_templates.html": "Guides · Getting started",
     "media_statistics.html": "Guides · Your numbers",
     "review_guidelines.html": "Guides · Writing reviews",
+    "sample_library.html": "Guides · Example library",
     "faq.html": "Help · Questions",
     "content_quality.html": "About · How guides are made",
     "corrections.html": "About · Corrections log",
@@ -213,6 +215,7 @@ _H2 = re.compile(r"<h2(?P<attrs>[^>]*)>(?P<text>.*?)</h2>", re.S)
 _RELATED = re.compile(r'\n?[ \t]*<section [^>]*aria-labelledby="related-heading"[^>]*>.*?</section>', re.S)
 _LD_DATE = re.compile(r'"dateModified":\s*"(\d{4}-\d{2}-\d{2})"')
 _CHANGELOG_DATE = re.compile(r"^([A-Z][a-z]+) (?:\d{1,2}, )?(\d{4}):")
+_POLICY_DATE = re.compile(r"<p>(Last Updated: [A-Z][a-z]+ \d{1,2}, \d{4})</p>")
 _OPEN_TAG = re.compile(r"<[a-z][^>]*>")
 # Headings inside these cards are card titles, not sections, so they stay out of the contents box.
 _CARD = re.compile(r'class="[^"]*\b(?:faq-topic|guide-path|guide-card|hub-card|directory-card|policy-card|roadmap-card)\b')
@@ -445,6 +448,15 @@ def enhance(html: str, template_name: str, page: ReaderPage | None = None) -> st
                           changelog=template_name == "changelog.html")
         inner_close = header.rfind("</")
         new_header = header[:inner_close].rstrip() + (f"\n        {meta}\n      " if meta else "\n      ") + header[inner_close:]
+        # Policy pages carry their own "Last Updated" line; fold the reading time into it so
+        # the header has one quiet meta row like every other reader page.
+        policy_date = _POLICY_DATE.search(new_header)
+        if policy_date and meta:
+            new_header = new_header.replace(f"\n        {meta}", "", 1)
+            reading = re.sub(r"<[^>]+>", "", meta).strip()
+            new_header = new_header.replace(
+                policy_date.group(0),
+                f'<p class="reader-meta reader-meta--policy">{policy_date.group(1)} · {reading}</p>', 1)
         eyebrow = "" if re.search(r'class="[^"]*\b(?:reader-kicker|eyebrow)\b', header) else _eyebrow(template_name, page)
         if eyebrow:
             opened = new_header.index(">") + 1

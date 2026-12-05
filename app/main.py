@@ -1284,6 +1284,9 @@ for route in site_search_router.router.routes:
     if getattr(route, "path", None) in rate_limited_site_search:
         bind_rate_limited_endpoint(route, rate_limited_site_search[route.path])
 app.include_router(site_search_router.router)
+from .routers import page_aliases as page_aliases_router
+# Hand-typed addresses like /login or /privacy-policy redirect instead of showing the 404 page.
+app.include_router(page_aliases_router.router)
 
 rate_limited_profile_card = limiter.limit("30/minute")(profiles.profile_card)
 rate_limited_profile_card_by_id = limiter.limit("30/minute")(profiles.profile_card_by_id)
