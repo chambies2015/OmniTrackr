@@ -607,3 +607,7 @@
 @media (max-width: 760px) {
   .ps-back a, .ps-list__name { display: inline-block; margin-block: -12px; padding-block: 12px; }
 }
+/* "recommendation" is wider than a 320px phone at the desktop minimum size. */
+@media (max-width: 380px) {
+  .ps-hero h1 { font-size: 1.85rem; }
+}

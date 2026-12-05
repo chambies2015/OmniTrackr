@@ -563,3 +563,8 @@ body.site.public-reader .sample-card p + p { margin-top: 8px; }
   body.site .io-rows li { position: relative; }
   body.site .io-row__text a::after { border-radius: 14px; content: ""; inset: 0; position: absolute; }
 }
+
+/* Public polish (Dec 5 2026): a long word in a big headline breaks instead of pushing the page sideways on small phones. */
+@media (max-width: 400px) {
+  body.site h1 { hyphens: auto; overflow-wrap: break-word; }
+}
