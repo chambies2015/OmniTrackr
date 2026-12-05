@@ -485,7 +485,7 @@ GUIDES = {
         "sources": [
             ("Stereogum: the 50 best albums of 2026 so far", "https://stereogum.com/2500311/the-50-best-albums-of-2026-so-far/lists/album-list"),
             ("NPR: our favorite albums of 2026 so far", "https://www.npr.org/2026/07/02/nx-s1-5876555/best-albums-songs-2026-so-far"),
-            ("Clash: the 60 best albums of 2026 so far", "https://www.clashmusic.com/features/the-60-best-albums-of-2026-so-far/"),
+            ("Paste: the 50 best albums of 2026 so far", "https://pastemagazine.com/music/best-albums/the-50-best-albums-of-2026-so-far"),
             ("Flood: the best albums of 2026 so far", "https://floodmagazine.com/226046/the-best-albums-of-2026-so-far/"),
             ("Complex: the best albums of 2026", "https://www.complex.com/music/a/dimassanfiorenzo/best-albums-2026"),
             ("Wikipedia: you seem pretty sad for a girl so in love", "https://en.wikipedia.org/wiki/You_Seem_Pretty_Sad_for_a_Girl_So_in_Love"),

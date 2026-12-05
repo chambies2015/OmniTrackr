@@ -433,7 +433,7 @@ GUIDES = {
             ("Penguin Random House: Otter Music", "https://www.penguinrandomhouse.com/books/837913/otter-music-by-karen-joy-fowler/"),
             ("Penguin Random House: Serious Music", "https://www.penguinrandomhouse.com/books/818005/serious-music-by-percival-everett"),
             ("Lit Hub: Kazuo Ishiguro's next novel is a 1930s spy caper", "https://lithub.com/kazuo-ishiguros-next-novel-out-next-year-will-be-a-1930s-spy-caper/"),
-            ("Associated Press: a new Ishiguro novel heads to 1930s England", "https://abcnews.com/Entertainment/wireStory/new-ishiguro-heads-1930s-england-spies-music-wit-133921076"),
+            ("Associated Press: a new Ishiguro novel heads to 1930s England", "https://wtop.com/national/2026/06/a-new-ishiguro-novel-heads-to-1930s-england-with-spies-music-and-wit"),
             ("Simon & Schuster: Blaze", "https://www.simonandschuster.net/books/Blaze/Emma-Donoghue/9781668240427"),
             ("The Bookseller: Picador buys Emma Donoghue's Blaze", "https://www.thebookseller.com/rights/picador-snaps-up-emma-donoghues-brilliant-novel-blaze"),
             ("Penguin Random House: The Jewel of Sugar Hill", "https://www.penguinrandomhouse.com/books/734631/the-jewel-of-sugar-hill-by-fiona-davis/"),
