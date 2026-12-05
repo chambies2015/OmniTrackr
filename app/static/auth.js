@@ -86,6 +86,8 @@ function validateDiscoverAuthReturn(value) {
     if (/^\/know-me(?:\/q\/[A-Za-z0-9_-]{16,40})?$/.test(value)) return value;
     // Our year: the board maker, or a group's board (where answers made before signing up are kept).
     if (/^\/our-year(?:\/[A-Za-z0-9_-]{16,32})?$/.test(value)) return value;
+    // Call it: the hub, or a league (where calls made before signing up are kept).
+    if (/^\/predictions(?:\/[A-Za-z0-9_-]{16,32})?$/.test(value)) return value;
     // A supporter gift someone sent (opened once signed in), or the page for buying one.
     const gift = value.match(/^\/(?:gift\/[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}|supporters\/gift)$/);
     if (gift && gift[0] === value) return value;

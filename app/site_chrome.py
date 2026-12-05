@@ -65,6 +65,7 @@ NAV_MENUS = (
         ("time-capsule", "Time capsule", "/time-capsule", "A letter to your future self, sealed until the day you pick"),
         ("know-me", "How well do they know you?", "/know-me", "A quiz written from your library for family and friends"),
         ("our-year", "Our year", "/our-year", "The group chat answers the same questions about the year"),
+        ("predictions", "Call it 2027", "/predictions", "Predict the year's big winners and play against friends"),
         ("supporters", "Supporters", "/supporters", "The people who keep the site running"),
     )),
 )
@@ -131,6 +132,7 @@ FOOTER_GROUPS = (
         ("Time capsule", "/time-capsule"),
         ("Taste quiz for friends", "/know-me"),
         ("Our year, for groups", "/our-year"),
+        ("Call it: 2027 predictions", "/predictions"),
         ("Supporters", "/supporters"),
         ("Interactive demo", "/demo"),
         ("Sample library", "/sample-library"),
