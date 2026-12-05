@@ -285,6 +285,7 @@ def _growth(db: Session, days: int, now: datetime) -> dict:
         "app": _installed_app(db, days, now),
         "backlog_draw": _backlog_draw(db, days, now),
         "your_week": _your_week(db, days, now),
+        "winter_quests": _winter_quests(db, days, now),
         "streaming": _streaming(db, days, now),
         "rankings": _rankings(db, days, now),
         "widgets": _profile_widgets(db, days, now),
@@ -296,6 +297,15 @@ def _people_to_follow(db: Session, days: int, now: datetime) -> dict:
     try:
         from .. import people_to_follow
         return people_to_follow.stats(db, days, now)
+    except Exception:
+        db.rollback()
+        return {}
+
+
+def _winter_quests(db: Session, days: int, now: datetime) -> dict:
+    try:
+        from .. import winter_quests
+        return winter_quests.stats(db, days, now)
     except Exception:
         db.rollback()
         return {}

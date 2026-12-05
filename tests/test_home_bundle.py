@@ -115,5 +115,5 @@ def test_a_failing_answer_is_reported_not_fatal(authenticated_client, monkeypatc
 
 
 def test_page_loads_the_bundling_prefetch():
-    assert re.search(r'<script src="/static/home-prefetch\.js\?v=20261205-bundle-\d"></script>', INDEX)
+    assert re.search(r'<script src="/static/home-prefetch\.js\?v=20261205-(?:bundle|winter)-\d"></script>', INDEX)
     assert "/api/home/bundle" in PREFETCH

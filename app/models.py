@@ -3260,3 +3260,48 @@ class PredictionResult(Base):
     answers = Column(Text, nullable=False)
     note = Column(String(200), nullable=True)
     settled_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+
+
+class WinterTrail(Base):
+    """A member's winter quests for one season (Dec 2026): time zone and the Monday reminder.
+
+    A new table only, one row per member per season, made the first time the quests reach their
+    screen. Nothing in a member's library is read from or written to it.
+    """
+    __tablename__ = "winter_trails"
+    __table_args__ = (UniqueConstraint("user_id", "season", name="uq_winter_trail"),)
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    season = Column(Integer, nullable=False)
+    tz_minutes = Column(Integer, nullable=False, default=0)  # minutes east of UTC, from the browser
+    remind_email = Column(Boolean, nullable=False, default=False)
+    remind_push = Column(Boolean, nullable=False, default=False)
+    next_remind_at = Column(DateTime, nullable=True, index=True)
+    stamps = Column(Integer, nullable=False, default=0)  # every week's stamps added up, kept for badges and boards
+    hidden_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+
+
+class WinterTrailWeek(Base):
+    """One week of a member's winter quests, Monday to Sunday in their time zone (Dec 2026).
+
+    ``quests`` holds the week's three quest keys, comma separated. ``done_mask`` only ever grows
+    (bit 0 = the first quest), so a quest stays done even if a title is deleted later. A week is
+    ``settled`` once it ended and was counted one last time.
+    """
+    __tablename__ = "winter_trail_weeks"
+    __table_args__ = (UniqueConstraint("user_id", "week_start", name="uq_winter_trail_week"),)
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    season = Column(Integer, nullable=False, index=True)
+    week_start = Column(Date, nullable=False)
+    quests = Column(String(80), nullable=False)
+    done_mask = Column(Integer, nullable=False, default=0)
+    seen_mask = Column(Integer, nullable=False, default=0)  # quests the member has seen done (for the "new" glow)
+    stamps = Column(Integer, nullable=False, default=0)
+    swapped = Column(Boolean, nullable=False, default=False)
+    settled = Column(Boolean, nullable=False, default=False)
+    reminded_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)

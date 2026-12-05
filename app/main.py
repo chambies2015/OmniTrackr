@@ -143,6 +143,10 @@ async def lifespan(application: FastAPI):
     your_week_task = None
     if your_week.emails_enabled():
         your_week_task = asyncio.create_task(your_week.your_week_loop(application))
+    from . import winter_quests
+    winter_quests_task = None
+    if winter_quests.emails_enabled():
+        winter_quests_task = asyncio.create_task(winter_quests.winter_quests_loop(application))
     from . import together
     together_task = None
     if together.emails_enabled():
@@ -189,7 +193,8 @@ async def lifespan(application: FastAPI):
     finally:
         for task in (digest_task, title_task, announcement_task, comeback_task, welcome_task, push_task, roundup_task,
                      episode_task, check_in_task, week_one_task, backlog_draw_task, your_week_task, streaming_task,
-                     together_task, swap_task, break_task, yearbook_task, year_fill_task, time_capsule_task):
+                     together_task, swap_task, break_task, yearbook_task, year_fill_task, time_capsule_task,
+                     winter_quests_task):
             if task is not None:
                 task.cancel()
         await application.state.external_api_client.aclose()
@@ -1049,6 +1054,15 @@ for route in your_week_router.router.routes:
     elif path and path.startswith("/api/your-week/"):
         bind_rate_limited_endpoint(route, limiter.limit("20/minute")(route.endpoint))
 app.include_router(your_week_router.router)
+from .routers import winter_quests as winter_quests_router
+# Winter quests: one read per home refresh or page view; swaps and switches are a tap at a time.
+for route in winter_quests_router.router.routes:
+    path = getattr(route, "path", None)
+    if path in ("/api/winter-quests", "/winter-quests"):
+        bind_rate_limited_endpoint(route, limiter.limit("30/minute")(route.endpoint))
+    elif path and path.startswith("/api/winter-quests/"):
+        bind_rate_limited_endpoint(route, limiter.limit("20/minute")(route.endpoint))
+app.include_router(winter_quests_router.router)
 from .routers import together as together_router
 # Watch together: the home card and plan page read often; joining, notes and invites are a tap at a time.
 # The invite page and its picture are opened by people without an account, so they are limited per address.

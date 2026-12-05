@@ -242,7 +242,7 @@
     '#goals': 'yearGoals', '#on-this-day': 'onThisDay', '#release-calendar': 'comingUp', '#week-one': 'weekOne',
     '#homeNews': 'homeNews', '#advent': 'adventCard', '#on-your-services': 'onYourServices', '#together': 'togetherHome',
     '#swap': 'swapHome', '#break': 'breakHome', '#yearbook': 'yearbookHome', '#bingo': 'bingoHome',
-    '#time-capsule': 'timeCapsuleHome', '#know-me': 'knowMeHome',
+    '#time-capsule': 'timeCapsuleHome', '#know-me': 'knowMeHome', '#winter-quests': 'winterQuestsHome',
   };
   // Shown now and then under their own rules (first week only, a few times a year): never tucked.
   const ALWAYS = new Set(['weekOne', 'stayPosted', 'supportAsk']);
@@ -331,6 +331,8 @@
     if (id === 'knowMeHome') return unit.dataset.status === 'new';
     // December bingo: a card the member started stays in view through December (the offer to start one waits its turn).
     if (id === 'bingoHome') return ['playing', 'new', 'line', 'full'].includes(unit.dataset.status);
+    // Winter quests: a quest got done since the member last looked, or the week is part-way.
+    if (id === 'winterQuestsHome') return ['new', 'on'].includes(unit.dataset.status);
     // Something on the member's list just arrived on one of their streaming services.
     if (id === 'onYourServices') return unit.dataset.status === 'new';
     // Rankings: a title finished this week, one part-way placed, or one that just landed.
@@ -359,6 +361,7 @@
       case 'newYearPledge': return unit.dataset.status === 'pledged';
       // January's look back at how the bingo card ended steps aside for everything else.
       case 'bingoHome': return unit.dataset.status === 'over';
+      case 'winterQuestsHome': return unit.dataset.status === 'over';
       default: return false;
     }
   }

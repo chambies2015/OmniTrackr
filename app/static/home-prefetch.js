@@ -101,6 +101,10 @@
   if (now.getMonth() === 11 || now.getMonth() === 0) {
     ADDRESSES.push(['bingo', '/api/bingo'], ['recap-season', '/api/year-in-review-season']);
   }
+  // Winter quests run from the week before Christmas to early March (app/winter_quests.py SEASONS).
+  if (now.getMonth() === 11 || now.getMonth() <= 2) {
+    ADDRESSES.push(['winter-quests', `/api/winter-quests?tz=${tz}`]);
+  }
 
   function readSkips() {
     try {

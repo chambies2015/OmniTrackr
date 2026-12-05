@@ -533,10 +533,16 @@ def public_months(today: Optional[date] = None) -> list[str]:
 
 # ---------------------------------------------------------------- progress
 
-def _finishes(db: Session, user_id: int, month: str) -> list[dict]:
-    """Titles finished in the month; each title counts once, however many times it was logged."""
-    start, end = month_bounds(month)
-    actions = diary.DIARY_ACTIONS if challenge_for(month).get("revisits_count") else ("completed",)
+def _finishes(db: Session, user_id: int, month: str,
+              window: Optional[tuple[datetime, datetime]] = None) -> list[dict]:
+    """Titles finished in the month; each title counts once, however many times it was logged.
+
+    ``window`` swaps the month for other UTC bounds (winter quests count a member's own week) and
+    counts first finishes only.
+    """
+    start, end = window or month_bounds(month)
+    revisits = window is None and challenge_for(month).get("revisits_count")
+    actions = diary.DIARY_ACTIONS if revisits else ("completed",)
     # Finishes dated afterwards on "Fill in your year" (source "filled-in") belong to the year, not to the
     # month's challenge, which only counts what was logged as it happened.
     entries = db.query(models.ActivityEntry).filter(

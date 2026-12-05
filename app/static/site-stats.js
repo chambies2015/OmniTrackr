@@ -561,6 +561,9 @@
     const week = growth.your_week || {};
     const yourWeekCounts = week.counts || {};
     const yourWeekLabels = week.labels || {};
+    const winter = growth.winter_quests || {};
+    const winterCounts = winter.counts || {};
+    const winterLabels = winter.labels || {};
     const streaming = growth.streaming || {};
     const streamingCounts = streaming.counts || {};
     const streamingLabels = streaming.labels || {};
@@ -682,6 +685,14 @@
         ...Object.keys(yourWeekLabels).map(key => ({ label: yourWeekLabels[key], count: yourWeekCounts[key] || 0 })),
         { label: 'Weeks kept, all time', count: week.kept_all_time || 0 },
       ],
+      growthWinterQuests: [
+        { label: 'Members with a trail (now)', count: winter.members || 0 },
+        { label: 'Members with at least one stamp (now)', count: winter.with_stamps || 0 },
+        { label: 'Monday email on (now)', count: winter.email_on || 0 },
+        { label: 'Monday notification on (now)', count: winter.push_on || 0 },
+        ...Object.keys(winterLabels).map(key => ({ label: winterLabels[key], count: winterCounts[key] || 0 })),
+        { label: 'Weeks with all three quests done, all time', count: winter.sweeps || 0 },
+      ],
       growthStreaming: [
         { label: 'Members with services picked (now)', count: streaming.members_now || 0 },
         { label: 'Arrival notes on (now)', count: streaming.alerts_on_now || 0 },
@@ -753,6 +764,7 @@
     growthWeekOne: 'New members\' first-week card',
     growthBacklogDraw: 'Draw from your backlog',
     growthYourWeek: 'Your week (weekly pace, kept weeks, Sunday nudge)',
+    growthWinterQuests: 'Winter quests (three a week, Dec 28 to Feb 28)',
     growthStreaming: 'On your services (streaming services, arrival notes)',
     growthRankings: 'Rankings (which did you like more?)',
     growthWidgets: 'Profile widgets on other sites',
