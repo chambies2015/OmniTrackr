@@ -636,7 +636,18 @@ def _top_nine_box(year: int) -> str:
             'for Instagram, a story version and a link where friends tap the ones they\'ve seen too. Your finishes '
             'from this year are at the top of the list to pick from.</p>'
             '<p class="recap-support__actions"><a class="site-btn site-btn--primary" href="/top-nine">Make my top nine'
-            '</a> <a class="site-btn" href="/our-year">Start a board for your group chat</a></p></section>')
+            '</a> <a class="site-btn" href="/our-year">Start a board for your group chat</a>'
+            + (f' <a class="site-btn" href="/predictions">Call {year + 1} before it happens</a>'
+               if _call_it_open(year) else '') + '</p></section>')
+
+
+def _call_it_open(year: int) -> bool:
+    """Call it (app/predictions.py) is about the year after the recap's, while its questions are open."""
+    from .. import predictions
+    try:
+        return predictions.SEASON == year + 1 and predictions.promo_season()
+    except Exception:
+        return False
 
 
 def _big_finished(db: Session, user: models.User, year: int) -> Optional[int]:

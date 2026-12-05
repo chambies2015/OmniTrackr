@@ -304,6 +304,11 @@ def keep(token: str, request: Request, response: Response, user=Depends(get_curr
 
 # ---------------------------------------------------------------- the shared page
 
+def _call_it_season() -> bool:
+    from .. import predictions
+    return predictions.promo_season()
+
+
 def _not_found():
     from ..csp import strict_html_response
     from ..site_chrome import message_page
@@ -491,7 +496,9 @@ def shared_board(token: str, request: Request, user=Depends(get_optional_current
         f'{closed_note}{full_note}</header>'
         f'<div class="oy-layout"><div class="oy-main">{form}{mine_box}{guest_cta}{results}</div>'
         f'<aside class="oy-side">{share}{owner_box}'
-        '<p class="oy-own"><a href="/our-year">Start a board for another group</a></p></aside></div></article>')
+        '<p class="oy-own"><a href="/our-year">Start a board for another group</a></p>'
+        + ('<p class="oy-own">Done with this year? <a href="/predictions">Call the next one</a> with the same group.'
+           '</p>' if _call_it_season() else '') + '</aside></div></article>')
     head = (f'<link rel="stylesheet" href="/static/our-year.css?v={CSS_VERSION}">'
             f'<script src="/static/our-year.js?v={JS_VERSION}" defer></script>')
     labels = ", ".join(prompt["label"].lower() for prompt in state["prompts"][:3])

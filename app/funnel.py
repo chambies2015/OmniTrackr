@@ -308,6 +308,17 @@ GUEST = (
     ("our_year_signup_clicked", "Our year: Keep my picks pressed after answering"),
     ("our_year_claimed", "Our year: boards or answers moved into a new account"),
     ("our_year_kept", "Our year: a member put their picks into their library"),
+    ("predictions_started", "Call it: someone made a first call on the hub"),
+    ("predictions_made", "Call it: a league started with the maker's calls"),
+    ("predictions_shared", "Call it: a league link copied or shared"),
+    ("predictions_link_opened", "Call it: a league opened by a visitor without an account"),
+    ("predictions_joined", "Call it: a member joined a league with their calls"),
+    ("predictions_joined_guest", "Call it: someone without an account joined a league"),
+    ("predictions_peeked", "Call it: a league's calls opened before making any"),
+    ("predictions_saved", "Call it: someone saved their calls as a picture"),
+    ("predictions_signup_clicked", "Call it: Keep my calls pressed after joining"),
+    ("predictions_claimed", "Call it: leagues or calls moved into a new account"),
+    ("predictions_kept", "Call it: a member put their calls in their library"),
     ("collection_link_opened", "Lists: a share link opened by a visitor without an account"),
     ("collection_title_saved", "Lists: a title added to a library from someone's list"),
     ("collection_signup_clicked", "Lists: sign-up pressed from someone's list"),
@@ -438,7 +449,9 @@ CLIENT_EVENTS = {name for name, _ in EMAIL_FORM + EMAIL_SNAGS + EMAIL_RETURN + A
                  "top_nine_started", "top_nine_saved", "top_nine_shared", "top_nine_start_clicked",
                  "top_nine_signup_clicked", "bingo_signup_clicked", "know_me_shared", "know_me_started",
                  "know_me_sample_started", "know_me_sample_finished", "know_me_signup_clicked",
-                 "our_year_started", "our_year_shared", "our_year_peeked", "our_year_saved", "our_year_signup_clicked"}
+                 "our_year_started", "our_year_shared", "our_year_peeked", "our_year_saved", "our_year_signup_clicked",
+                 "predictions_started", "predictions_shared", "predictions_peeked", "predictions_saved",
+                 "predictions_signup_clicked"}
 
 
 def record(event: str, request=None) -> bool:
