@@ -1174,6 +1174,13 @@ for route in yearbook_router.router.routes:
         if (path, method) in YEARBOOK_LIMITS:
             bind_rate_limited_endpoint(route, limiter.limit(YEARBOOK_LIMITS[(path, method)])(route.endpoint))
 app.include_router(yearbook_router.router)
+from .routers import home_bundle as home_bundle_router
+# The signed-in home's start-up answers in one request (home-prefetch.js). One visit is one
+# call; reloads and a few tabs stay well under this.
+for route in home_bundle_router.router.routes:
+    if getattr(route, "path", None) == home_bundle_router.BUNDLE_PATH:
+        bind_rate_limited_endpoint(route, limiter.limit("30/minute")(route.endpoint))
+app.include_router(home_bundle_router.router)
 from .routers import time_capsule as time_capsule_router
 # Time capsules: the member's pages and the home card read often; tucking a note in is open to people without an
 # account, so the shared page, its pictures and the note endpoint are limited per address.
