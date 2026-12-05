@@ -124,6 +124,8 @@ TITLES = {
     "capsule_note": "A note went into your time capsule",
     "know_me_played": "Someone played your taste quiz",
     "our_year_answered": "Someone answered your group board",
+    "prediction_joined": "Someone joined your Call it league",
+    "prediction_settled": "One of your calls just got its answer",
 }
 
 # What members can switch on or off for their devices: (key, label, hint, on by default, types).
@@ -156,6 +158,9 @@ TOPICS = (
      ("know_me_played",)),
     ("our_year", "Group year boards", "When someone answers a board you started for your group.", True,
      ("our_year_answered",)),
+    ("predictions", "Call it", "When an answer comes in for one of your calls, and when someone joins a league you "
+     "started.", True,
+     ("prediction_settled", "prediction_joined")),
     ("bingo", "December bingo", "When a friend who plays December bingo gets their first line or fills their "
      "whole card.", True,
      ("bingo_line", "bingo_full")),

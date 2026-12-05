@@ -3192,3 +3192,71 @@ class GroupYearAnswer(Base):
     updated_at = Column(DateTime, nullable=False, default=datetime.utcnow)
 
     board = relationship("GroupYear", back_populates="answers")
+
+
+class PredictionLeague(Base):
+    """A group playing "Call it" at /predictions (Dec 2026). New table only.
+
+    Someone makes their calls for the coming year (the biggest film, Game of the Year, the
+    Emmys and so on, from app/predictions.py) and gets a link. Friends who open it make their
+    own calls on the same league, and as the year's results come in the league keeps score.
+    Leagues started without an account have no owner: the browser that made one holds an
+    edit key, and the league lasts until ``expires_at`` (after the season's last result).
+    """
+    __tablename__ = "prediction_leagues"
+
+    id = Column(Integer, primary_key=True, index=True)
+    token = Column(String(32), nullable=False, unique=True, index=True)
+    owner_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=True, index=True)
+    # Keyed hash of the maker's browser cookie, only for capping leagues made without an account.
+    visitor = Column(String(64), nullable=True, index=True)
+    key_hash = Column(String(64), nullable=False)
+    season = Column(Integer, nullable=False, index=True)
+    name = Column(String(60), nullable=False)
+    views = Column(Integer, nullable=False, default=0)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    updated_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    expires_at = Column(DateTime, nullable=True, index=True)
+
+    ballots = relationship("PredictionBallot", cascade="all, delete-orphan", back_populates="league")
+
+
+class PredictionBallot(Base):
+    """One person's calls in a league: a name they typed, one title per question, and a free-text wild card.
+
+    ``picks`` is a JSON object of question id -> title (title, kind, year, creator, an
+    allowlisted poster URL). A member's ballot carries ``user_id``; anyone else's is changed
+    with the edit key their browser holds.
+    """
+    __tablename__ = "prediction_ballots"
+
+    id = Column(Integer, primary_key=True, index=True)
+    league_id = Column(Integer, ForeignKey("prediction_leagues.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=True, index=True)
+    visitor = Column(String(64), nullable=True)
+    key_hash = Column(String(64), nullable=False)
+    season = Column(Integer, nullable=False, index=True)
+    name = Column(String(30), nullable=False)
+    picks = Column(Text, nullable=False)
+    pick_count = Column(Integer, nullable=False, default=0)
+    wildcard = Column(String(160), nullable=True)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    updated_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+
+    league = relationship("PredictionLeague", back_populates="ballots")
+
+
+class PredictionResult(Base):
+    """The answer to one "Call it" question, entered by a site admin when it is announced.
+
+    ``answers`` is a JSON list of accepted titles (the winner, plus any other name it goes by).
+    """
+    __tablename__ = "prediction_results"
+    __table_args__ = (UniqueConstraint("season", "question", name="uq_prediction_result"),)
+
+    id = Column(Integer, primary_key=True, index=True)
+    season = Column(Integer, nullable=False)
+    question = Column(String(20), nullable=False)
+    answers = Column(Text, nullable=False)
+    note = Column(String(200), nullable=True)
+    settled_at = Column(DateTime, nullable=False, default=datetime.utcnow)
