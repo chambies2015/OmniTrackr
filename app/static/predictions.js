@@ -246,9 +246,12 @@
     const label = submit ? submit.textContent : '';
     const openCount = fields.filter(item => item.open).length;
 
+    // New calls only count open questions. Changing calls also counts the locked ones the server keeps,
+    // so three calls with one locked can still be changed.
     function freshCount() {
-      return fields.filter(item => item.open && picks[item.question]).length;
+      return fields.filter(item => picks[item.question] && (item.open || keepingLocked)).length;
     }
+    let keepingLocked = false;
 
     function ready() {
       if (!submit) return;
@@ -258,9 +261,13 @@
       if (onReady) onReady(count);
     }
 
-    function fill(source, wildcard, name) {
+    function fill(source, wildcard, name, keepLocked) {
       Object.keys(picks).forEach(key => delete picks[key]);
-      Object.assign(picks, source || {});
+      keepingLocked = Boolean(keepLocked);
+      // Calls copied from another league leave out questions that have locked: the server drops them anyway.
+      fields.forEach(item => {
+        if (source && source[item.question] && (item.open || keepingLocked)) picks[item.question] = source[item.question];
+      });
       fields.forEach(item => item.show());
       const wild = form.querySelector('[data-ci-wild]');
       if (wild && typeof wildcard === 'string') wild.value = wildcard;
@@ -523,7 +530,7 @@
         editing = { id: mine.id, key: entry ? entry.key : null };
         const person = form.querySelector('[data-ci-person]');
         person.value = mine.name;
-        ballot.fill(mine.picks || {}, mine.wildcard || '');
+        ballot.fill(mine.picks || {}, mine.wildcard || '', '', true);
         formTitle.textContent = 'Change your calls';
         cancel.hidden = false;
         layout();
@@ -534,6 +541,7 @@
     });
     if (cancel) cancel.addEventListener('click', () => {
       editing = null;
+      ballot.fill({}, '', '', false);
       cancel.hidden = true;
       formTitle.textContent = 'Make your calls to play';
       layout();

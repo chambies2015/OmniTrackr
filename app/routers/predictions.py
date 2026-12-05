@@ -22,8 +22,8 @@ router = APIRouter(tags=["predictions"])
 SHORT = top_nine.KIND_SHORT
 SEARCH_WORDS = {"movie": "a film", "tv": "a show", "game": "a game", "album": "an album", "book": "a book",
                 "anime": "an anime"}
-CSS_VERSION = "20261205-predictions-1"
-JS_VERSION = "20261205-predictions-1"
+CSS_VERSION = "20261205-predictions-2"
+JS_VERSION = "20261205-predictions-2"
 SITE = "https://omnitrackr.xyz"
 SEASON = predictions.SEASON
 DESCRIPTION = (f"Call the {SEASON} media year before it happens: the biggest film, Game of the Year, the Emmys, the "

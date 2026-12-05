@@ -23,8 +23,10 @@ import json
 import secrets
 import threading
 import time
+import unicodedata
 from datetime import date, datetime, timedelta
 from typing import Optional
+from zoneinfo import ZoneInfo
 
 from sqlalchemy.orm import Session
 
@@ -47,8 +49,8 @@ CONSENSUS_SECONDS = 600
 NOTE_JOINED = "prediction_joined"
 NOTE_SETTLED = "prediction_settled"
 
-# Picks lock at the end of the day in California, which is 8 am UTC the next morning.
-LOCK_HOUR_UTC = 8
+# Picks lock at the end of the day in California: 8 am UTC the next morning in winter, 7 am in summer.
+LOCK_ZONE = ZoneInfo("America/Los_Angeles")
 
 # id, question, format, how it is settled, last day to call it
 QUESTIONS = (
@@ -101,8 +103,9 @@ def _now() -> datetime:
 # ---------------------------------------------------------------- dates
 
 def lock_at(question_id: str) -> datetime:
-    day = date.fromisoformat(QUESTION_BY_ID[question_id][4])
-    return datetime(day.year, day.month, day.day) + timedelta(days=1, hours=LOCK_HOUR_UTC)
+    day = date.fromisoformat(QUESTION_BY_ID[question_id][4]) + timedelta(days=1)
+    midnight = datetime(day.year, day.month, day.day, tzinfo=LOCK_ZONE)
+    return midnight.astimezone(ZoneInfo("UTC")).replace(tzinfo=None)
 
 
 def is_open(question_id: str, now: Optional[datetime] = None) -> bool:
@@ -170,8 +173,17 @@ def _allowed(texts) -> None:
 
 
 def identity(title: str) -> str:
-    """Two titles are the same call when their slugs match, so case, accents and punctuation don't count."""
-    return title_pages.slugify(title or "")
+    """Two titles are the same call when their slugs match, so case, accents and punctuation don't count.
+
+    A title with no Latin letters or digits (鬼滅の刃, Секрет) slugs to "title", which made every such call the
+    same call: they grouped together on the board and all of them scored if an answer had no Latin name. Those
+    compare by their own letters instead."""
+    text = title or ""
+    slug = title_pages.slugify(text)
+    if slug != "title" or "title" in text.casefold():
+        return slug
+    letters = "".join(ch for ch in unicodedata.normalize("NFKC", text).casefold() if ch.isalnum())
+    return f"u-{letters}" if letters else ""
 
 
 def valid_token(token) -> bool:
@@ -391,7 +403,7 @@ def _typed_tile(raw, kind: str) -> Optional[dict]:
     if not isinstance(raw, dict):
         return None
     title = _clean(raw.get("title"), top_nine.MAX_TITLE)
-    if not title or identity(title) == "title" and "title" not in title.lower():
+    if not title or not identity(title):
         return None
     return {"title": title, "kind": kind, "year": None, "slug": None, "creator": None, "image": None}
 
@@ -416,7 +428,10 @@ def clean_picks(raw, existing: Optional[dict] = None, now: Optional[datetime] = 
             picks[question] = tile
     still_open = len(open_questions(now))
     fresh = sum(1 for question in picks if is_open(question, now))
-    if fresh < min(MIN_CALLS, still_open):
+    # Changing calls counts the locked ones it keeps: someone with three calls, one of them locked, could
+    # otherwise never change the other two (or their name) again.
+    counted = len(picks) if existing else fresh
+    if counted < min(MIN_CALLS, still_open):
         raise PredictionError(f"Make at least {min(MIN_CALLS, still_open)} calls. You can skip the rest.")
     _allowed([part for tile in picks.values() for part in (tile["title"], tile.get("creator") or "")])
     return picks
@@ -727,35 +742,58 @@ def _clear_consensus() -> None:
         _consensus.update(at=0.0, data=None)
 
 
+def _catalog_marks(db: Session) -> set:
+    """(kind, identity) of every title with a page on the site, so the hub can tell a real title from typed words."""
+    try:
+        from . import title_search
+        return {(entry.get("kind"), identity(entry.get("title") or "")) for entry in title_search.index(db)}
+    except Exception:
+        db.rollback()
+        return set()
+
+
 def consensus(db: Session) -> dict:
     """question id -> {"total", "top": [(tile, count)]} across every league this season, counted once per
-    member (their latest ballot) and once per guest ballot. Only questions with CONSENSUS_MIN calls."""
+    member (their latest ballot) and once per guest browser. Only questions with CONSENSUS_MIN calls.
+
+    The hub is public and guests need no account, so typed words only make the top three once a member has
+    called them too (or they are a title the site knows). Otherwise one person with a few fresh browsers could
+    put anything they liked at the top of the page."""
     with _consensus_lock:
         if _consensus["data"] is not None and time.monotonic() - _consensus["at"] < CONSENSUS_SECONDS:
             return _consensus["data"]
     rows = (db.query(models.PredictionBallot)
             .filter(models.PredictionBallot.season == SEASON)
             .order_by(models.PredictionBallot.updated_at.desc()).limit(5000).all())
-    seen_members = set()
+    seen = set()
     tallies: dict = {question: {} for question in QUESTION_IDS}
     for ballot in rows:
-        if ballot.user_id is not None:
-            if ballot.user_id in seen_members:
+        who = ("member", ballot.user_id) if ballot.user_id is not None else (
+            ("guest", ballot.visitor) if ballot.visitor else None)
+        if who is not None:
+            if who in seen:
                 continue
-            seen_members.add(ballot.user_id)
+            seen.add(who)
         for question, tile in picks_of(ballot).items():
             mark = identity(tile["title"])
-            entry = tallies[question].setdefault(mark, {"tile": tile, "count": 0})
+            entry = tallies[question].setdefault(mark, {"tile": tile, "count": 0, "member": False})
             entry["count"] += 1
+            entry["member"] = entry["member"] or ballot.user_id is not None
             if not entry["tile"].get("image") and tile.get("image"):
                 entry["tile"] = tile
+    known = None
     data = {}
     for question, marks in tallies.items():
         total = sum(entry["count"] for entry in marks.values())
         if total < CONSENSUS_MIN:
             continue
-        top = sorted(marks.values(), key=lambda entry: (-entry["count"], entry["tile"]["title"].casefold()))[:3]
-        data[question] = {"total": total, "top": [(entry["tile"], entry["count"]) for entry in top]}
+        if known is None:
+            known = _catalog_marks(db)
+        kind = QUESTION_BY_ID[question][2]
+        shown = [(mark, entry) for mark, entry in marks.items() if entry["member"] or (kind, mark) in known]
+        top = sorted(shown, key=lambda pair: (-pair[1]["count"], pair[1]["tile"]["title"].casefold()))[:3]
+        if top:
+            data[question] = {"total": total, "top": [(entry["tile"], entry["count"]) for _mark, entry in top]}
     with _consensus_lock:
         _consensus.update(at=time.monotonic(), data=data)
     return data
