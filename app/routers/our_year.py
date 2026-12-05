@@ -23,7 +23,7 @@ SHORT = top_nine.KIND_SHORT
 SEARCH_WORDS = {"movie": "a film", "tv": "a show", "game": "a game", "album": "an album", "book": "a book",
                 "anime": "an anime"}
 CSS_VERSION = "20261205-our-year-1"
-JS_VERSION = "20261205-our-year-1"
+JS_VERSION = "20261205-our-year-2"
 SITE = "https://omnitrackr.xyz"
 POSTER_SECONDS = 8.0
 DESCRIPTION = ("Start a board for your group chat: everyone answers the same questions about their year with one film, "
@@ -484,7 +484,8 @@ def shared_board(token: str, request: Request, user=Depends(get_optional_current
     content = (
         f'<article class="oy-page" id="ourYearBoard" data-token="{_e(board.token)}" data-owner="{"true" if owner else "false"}" '
         f'data-signed-in="{"true" if signed_in else "false"}" data-answered="{"true" if mine is not None else "false"}" '
-        f'data-people="{people}" data-closed="{"true" if board.closed else "false"}">'
+        f'data-people="{people}" data-closed="{"true" if board.closed else "false"}" '
+        f'data-full="{"true" if state["full"] else "false"}">'
         f'<header class="hero oy-hero"><p class="eyebrow">OUR YEAR · {_e(board.year)}</p><h1>{_e(board.name)}</h1>'
         f'<p class="oy-by">Started by {by} · <span data-oy-count-line>{_e(count_line)}</span></p>'
         f'{closed_note}{full_note}</header>'
