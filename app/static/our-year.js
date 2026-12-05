@@ -12,6 +12,7 @@
   const MIN_PROMPTS = 3;
   const MAX_PROMPTS = 8;
   const MIN_PICKS = 2;
+  const GUEST_DAYS = 60;
   const KINDS = {
     movie: 'Film', tv: 'Show', anime: 'Anime', game: 'Game', album: 'Album', book: 'Book',
     manga: 'Manga', podcast: 'Podcast', audiobook: 'Audiobook',
@@ -170,6 +171,9 @@
         rows = [];
       }
     } else {
+      // A board started without an account is gone after GUEST_DAYS; don't keep listing it.
+      const cutoff = Date.now() - GUEST_DAYS * 86400000;
+      forget(BOARDS_KEY, item => Number.isFinite(item.at) && item.at < cutoff);
       const seen = new Set();
       readList(BOARDS_KEY).concat(readList(ANSWERS_KEY)).reverse().forEach(item => {
         if (seen.has(item.token)) return;
@@ -336,6 +340,8 @@
     const signedIn = root.dataset.signedIn === 'true';
     const owner = root.dataset.owner === 'true';
     const closed = root.dataset.closed === 'true';
+    // Full: no room for a new answer, though someone who already answered can still change theirs.
+    const full = root.dataset.full === 'true';
     const people = Number(root.dataset.people) || 0;
     const path = `/our-year/${token}`;
     const form = root.querySelector('[data-oy-answer]');
@@ -376,7 +382,7 @@
     }
 
     function layout() {
-      if (form) form.hidden = closed || (answered && !editing);
+      if (form) form.hidden = closed || (answered && !editing) || (full && !answered);
       if (you) you.hidden = !answered || Boolean(editing);
       if (cta) cta.hidden = signedIn || !answered;
       const gated = !answered && !isOwner && people > 0 && !peeked();
@@ -390,6 +396,23 @@
 
     ready();
     layout();
+
+    // A guest's answer is only remembered in this browser. If the person who started the board
+    // took it off (or it was taken back from another tab), the browser still has the key; without
+    // this check the page said "You answered" and hid the form, so they couldn't answer again.
+    if (!signedIn && answerEntry) {
+      send('POST', `/api/our-year/${token}/me`, { key: answerEntry.key, answer_id: answerEntry.id })
+        .then(data => {
+          if (data && data.mine) {
+            if (youName) youName.textContent = data.mine.name || '';
+            return;
+          }
+          forget(ANSWERS_KEY, item => item.token === token);
+          answered = false;
+          layout();
+        })
+        .catch(() => { /* offline or rate limited: keep what the browser remembers */ });
+    }
 
     const peek = root.querySelector('[data-oy-peek]');
     if (peek) peek.addEventListener('click', () => {
