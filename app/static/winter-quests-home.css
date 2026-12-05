@@ -1,0 +1,62 @@
+/* Winter quests on the member home (winter-quests-home.js): the week's three quests as a short checklist with
+   stamps, and the season's total. Card surface, kicker, title and buttons come from member-look.css. */
+.wq-home__head { align-items: flex-start; display: flex; gap: 16px; justify-content: space-between; }
+.wq-home__copy { flex: 1 1 auto; min-width: 0; }
+.wq-home__tally {
+  align-items: center;
+  background: linear-gradient(160deg, #163556, #0c1f35);
+  border-radius: 14px;
+  color: #ffc768;
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  font-size: 1.6rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  line-height: 1;
+  margin: 0;
+  padding: 10px 14px 8px;
+}
+.wq-home__tally small { color: #bfe3ff; font-size: .68rem; font-weight: 700; letter-spacing: .06em; margin-top: 4px; text-transform: uppercase; }
+.wq-home__list { display: grid; gap: 6px; list-style: none; margin: 12px 0 4px; padding: 0; }
+.wq-home__list[hidden] { display: none; }
+.wq-home__quest {
+  align-items: center;
+  border: 1px solid var(--home-line, rgba(28, 20, 68, .1));
+  border-left: 4px solid #7cc4ff;
+  border-radius: 12px;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 22px 1fr auto auto;
+  padding: 8px 10px;
+}
+.wq-home__quest--t2 { border-left-color: #a78bfa; }
+.wq-home__quest--t3 { border-left-color: #f5b041; }
+.wq-home__tick {
+  align-items: center;
+  border: 2px solid var(--home-line, rgba(28, 20, 68, .18));
+  border-radius: 50%;
+  display: flex;
+  font-size: .75rem;
+  font-weight: 800;
+  height: 20px;
+  justify-content: center;
+  width: 20px;
+}
+.wq-home__quest.is-done .wq-home__tick { background: #34d399; border-color: #34d399; color: #062b1d; }
+.wq-home__quest.is-done .wq-home__label { opacity: .75; text-decoration: line-through; }
+.wq-home__quest.is-new { animation: wq-home-pop .6s ease-out 1; box-shadow: 0 0 0 3px rgba(52, 211, 153, .25); }
+.wq-home__label { font-weight: 600; min-width: 0; }
+.wq-home__count { color: var(--muted, #6b6880); font-size: .8rem; white-space: nowrap; }
+.wq-home__stamps { display: flex; gap: 3px; }
+.wq-home__stamp { background: #f5b041; border-radius: 3px; height: 10px; transform: rotate(-8deg); width: 10px; }
+.wq-home__status { color: var(--muted, #6b6880); font-size: .85rem; margin: 6px 0 0; min-height: 0; }
+.wq-home__status:empty { display: none; }
+.wq-home .wq-sr { clip: rect(0 0 0 0); height: 1px; overflow: hidden; position: absolute; white-space: nowrap; width: 1px; }
+@keyframes wq-home-pop { 0% { transform: scale(.96); } 70% { transform: scale(1.02); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .wq-home__quest.is-new { animation: none; } }
+@media (max-width: 520px) {
+  .wq-home__tally { font-size: 1.3rem; padding: 8px 10px 6px; }
+  .wq-home__quest { grid-template-columns: 20px 1fr auto; }
+  .wq-home__count { display: none; }
+}

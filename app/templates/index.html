@@ -109,6 +109,7 @@
   <link rel="stylesheet" href="/static/pick-swap-home.css?v=20261123-swap-1">
   <link rel="stylesheet" href="/static/yearbook-home.css?v=20261125-yearbook-1">
   <link rel="stylesheet" href="/static/bingo-home.css?v=20261128-bingo-1">
+  <link rel="stylesheet" href="/static/winter-quests-home.css?v=20261205-winter-1">
   <link rel="stylesheet" href="/static/time-capsule-home.css?v=20261203-capsule-1">
   <link rel="stylesheet" href="/static/know-me-home.css?v=20261204-knowme-1">
   <link rel="stylesheet" href="/static/weekly-preview.css?v=20261118-peek-1">
@@ -730,6 +731,21 @@
             </div>
             <ol id="bingoHomeGrid" class="bingo-home__grid" aria-hidden="true" hidden></ol>
           </div>
+        </section>
+        <!-- Winter quests: from the week before Christmas to early March, this week's three quests and the stamps
+             so far, or the Monday reminder before the first week (winter-quests-home.js, app/winter_quests.py). -->
+        <section id="winterQuestsHome" class="wq-home" aria-labelledby="winterQuestsHomeTitle" hidden>
+          <div class="wq-home__head">
+            <div class="wq-home__copy">
+              <p id="winterQuestsHomeEyebrow" class="home-card__eyebrow">Winter quests</p>
+              <h2 id="winterQuestsHomeTitle">Winter quests</h2>
+              <p id="winterQuestsHomeLine" class="home-card__summary"></p>
+            </div>
+            <p class="wq-home__tally" aria-hidden="true"><span id="winterQuestsHomeStamps">0</span><small>stamps</small></p>
+          </div>
+          <ol id="winterQuestsHomeList" class="wq-home__list"></ol>
+          <div id="winterQuestsHomeActions" class="home-card__actions"></div>
+          <p id="winterQuestsHomeStatus" class="wq-home__status" role="status" aria-live="polite"></p>
         </section>
         <!-- Break planner: before a holiday it offers to plan the days off; with a plan it shows today's part of
              it with ticks, and after the break how it went (break-home.js, app/break_plan.py). -->
@@ -2865,7 +2881,7 @@
     </form>
   </dialog>
   <!-- Starts the home cards' requests before the scripts below run (static/home-prefetch.js). -->
-  <script src="/static/home-prefetch.js?v=20261205-bundle-1"></script>
+  <script src="/static/home-prefetch.js?v=20261205-winter-1"></script>
   <script src="./credentials.js"></script>
   <script src="./auth.js?v=20261205-predictions-1"></script>
   <script src="/static/import-studio.js?v=20261204-progress-1"></script>
@@ -2879,7 +2895,7 @@
   <script src="/static/picked-for-you.js?v=20261103-picks-1"></script>
   <script src="/static/home-hero.js?v=20261122-member-look-1"></script>
   <script src="/static/home-today.js?v=20261123-friends-1"></script>
-  <script src="/static/home-layout.js?v=20261204-knowme-1"></script>
+  <script src="/static/home-layout.js?v=20261205-winter-1"></script>
   <script src="/static/for-you.js?v=20261120-streamline-1"></script>
   <script src="/static/review-inbox.js?v=20261106-sweep-1"></script>
   <script src="/static/title-links.js?v=20261122-streaming-1"></script>
@@ -2916,6 +2932,7 @@
   <script src="/static/pick-swap-home.js?v=20261123-swap-1" defer></script>
   <script src="/static/yearbook-home.js?v=20261125-yearbook-1" defer></script>
   <script src="/static/bingo-home.js?v=20261128-bingo-1" defer></script>
+  <script src="/static/winter-quests-home.js?v=20261205-winter-1" defer></script>
   <script src="/static/time-capsule-home.js?v=20261203-capsule-1" defer></script>
   <script src="/static/know-me-home.js?v=20261204-knowme-1" defer></script>
   <script src="/static/year-in-review-entry.js?v=20261126-fill-1" defer></script>

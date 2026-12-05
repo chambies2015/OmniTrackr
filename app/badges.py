@@ -90,6 +90,9 @@ TRACKS = (
     {"key": "bingo", "name": "Bingo", "emoji": "🎱", "metric": "bingo_lines", "targets": (1, 4, 12),
      "counts": "lines on one December bingo card", "one": "line on a December bingo card",
      "next": "Make {n} more bingo {noun}", "noun": ("line", "lines"), "shelf": None},
+    {"key": "trailblazer", "name": "Trailblazer", "emoji": "❄️", "metric": "winter_stamps", "targets": (10, 30, 52),
+     "counts": "stamps on one winter's quests", "one": "stamp on the winter quests",
+     "next": "Earn {n} more winter {noun}", "noun": ("stamp", "stamps"), "shelf": None},
     {"key": "essentials", "name": "Essentials", "emoji": "🏛️", "metric": "essentials", "targets": (10, 50, 200),
      "counts": "titles from the Essential 100 lists finished", "one": "title from the Essential 100 lists finished",
      "next": "Finish {n} more essential {noun}", "noun": ("title", "titles"), "shelf": None},
@@ -105,6 +108,7 @@ TOTAL_LEVELS = len(TRACKS) * len(TIERS)
 LINKS = {
     "goals": "/#goals", "challenger": "/#challenge", "recruiter": "/#invite-friends", "company": "/#invite-friends",
     "advent": "/holidays/advent-calendar", "bingo": "/holidays/bingo", "steady": "/#your-week", "essentials": "/essentials",
+    "trailblazer": "/winter-quests",
     "ranker": "/#rankings",
 }
 NEXT_COUNT = 3
@@ -146,6 +150,8 @@ def counts(db: Session, user: models.User) -> dict:
     result["advent_doors"] = most_doors(db, user.id)
     from .bingo import best_lines
     result["bingo_lines"] = best_lines(db, user.id)
+    from .winter_quests import most_stamps
+    result["winter_stamps"] = most_stamps(db, user.id)
     from .essentials import finished_count
     result["essentials"] = finished_count(db, user.id)
     from .rankings import ranked_total
