@@ -1110,7 +1110,7 @@ LIST = {
         ("Peabody Awards", "https://peabodyawards.com/"),
         ("The Pulitzer Prizes (Audio Reporting)", "https://www.pulitzer.org/"),
         ("British Podcast Awards", "https://www.britishpodcastawards.com/"),
-        ("The Ambies", "https://en.wikipedia.org/wiki/The_Ambies"),
+        ("The Ambies", "https://theambies.com/"),
         ("The Guardian: TV and radio", "https://www.theguardian.com/tv-and-radio"),
         ("Vulture", "https://www.vulture.com/"),
         ("Apple Podcasts", "https://podcasts.apple.com/"),

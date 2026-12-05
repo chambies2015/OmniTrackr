@@ -378,7 +378,7 @@ GUIDES = {
         "sources": [
             {"key": "yang", "label": "A24: After Yang", "url": "https://a24films.com/films/after-yang", "supports": "Distributor's film page with the director and premise of the family and their android companion."},
             {"key": "abstract", "label": "Netflix: Abstract: The Art of Design", "url": "https://www.netflix.com/title/80057883", "supports": "Series listing and format as a documentary series profiling individual designers; availability varies by region."},
-            {"key": "airports", "label": "Brian Eno shop: Ambient 1: Music for Airports", "url": "https://shop.brian-eno.net/collections/music/products/ambient-1-music-for-airports-vinyl-2lp", "supports": "Official release identification for the album."},
+            {"key": "airports", "label": "Wikipedia: Ambient 1: Music for Airports", "url": "https://en.wikipedia.org/wiki/Ambient_1:_Music_for_Airports", "supports": "Release year, recording history and track list for the album."},
             {"key": "braiding-sweetgrass", "label": "Milkweed Editions: Braiding Sweetgrass", "url": "https://milkweed.org/book/braiding-sweetgrass", "supports": "Publisher's description of the book, its author, and its blend of botany and Indigenous knowledge."},
         ],
     },
@@ -847,7 +847,7 @@ GUIDES = {
         ],
         "sources": [
             {"key": "jiro", "label": "Magnolia Pictures: Jiro Dreams of Sushi", "url": "https://www.magpictures.com/jirodreamsofsushi/", "supports": "Distributor's official film site about the documentary and its subject, Jiro Ono."},
-            {"key": "pottery-throw-down", "label": "BBC Programmes: The Great Pottery Throw Down", "url": "https://www.bbc.co.uk/programmes/b09qy65b", "supports": "Broadcaster's programme page for the series' original BBC run; later series aired on Channel 4."},
+            {"key": "pottery-throw-down", "label": "Wikipedia: The Great Pottery Throw Down", "url": "https://en.wikipedia.org/wiki/The_Great_Pottery_Throw_Down", "supports": "The series' history, from its original BBC run to the later series on Channel 4."},
             {"key": "chicory", "label": "Chicory: A Colorful Tale official site", "url": "https://www.chicorygame.com/", "supports": "Developer's description of the painting adventure game."},
             {"key": "creative-act", "label": "Penguin Random House: The Creative Act", "url": "https://www.penguinrandomhouse.com/books/717356/the-creative-act-by-rick-rubin/", "supports": "Publisher's page identifying the book and its author."},
         ],
@@ -943,7 +943,7 @@ GUIDES = {
             {"key": "arrival", "label": "Paramount Movies: Arrival", "url": "https://www.paramountmovies.com/movies/arrival", "supports": "Studio's official film page."},
             {"key": "scavengers-reign", "label": "Warner Bros. Discovery: Scavengers Reign series order", "url": "https://press.wbd.com/ca/media-release/hbo-max/hbo-max-orders-adult-animated-sci-fi-drama-scavengers-reign-series", "supports": "Official announcement and premise of the stranded freighter crew on a hostile planet."},
             {"key": "citizen-sleeper", "label": "Fellow Traveller: Citizen Sleeper", "url": "https://www.fellowtraveller.games/citizen-sleeper", "supports": "Publisher's page describing the narrative game and its space-station setting."},
-            {"key": "left-hand-darkness", "label": "Ursula K. Le Guin: The Left Hand of Darkness", "url": "https://www.ursulakleguin.com/the-left-hand-of-darkness", "supports": "Author's book page identifying the novel and its place in her work."},
+            {"key": "left-hand-darkness", "label": "Penguin Random House: The Left Hand of Darkness", "url": "https://www.penguinrandomhouse.com/books/342990/the-left-hand-of-darkness-by-ursula-k-le-guin/", "supports": "Publisher's page for the novel, with its author, first publication and current edition."},
         ],
     },
 }
