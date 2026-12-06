@@ -16,9 +16,12 @@ have, so the templates don't each repeat them:
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
+import threading
+from collections import OrderedDict
 from dataclasses import dataclass
 from datetime import date, datetime
 from html import escape, unescape
@@ -388,14 +391,49 @@ def _related(page: ReaderPage, lead: str) -> str:
             '      </section>\n    ')
 
 
+# The layout is worked out from the page's own text alone, so a page served again unchanged
+# reuses it (the changelog spent most of its time here). Stylesheets are still read on
+# every call, in inline_styles, so an edited stylesheet shows at once.
+_LAYOUT_CHARS = 6 * 1024 * 1024
+_layouts: "OrderedDict[tuple, str]" = OrderedDict()
+_layouts_size = 0
+_layouts_lock = threading.Lock()
+
+
+def clear_layout_cache() -> None:
+    global _layouts_size
+    with _layouts_lock:
+        _layouts.clear()
+        _layouts_size = 0
+
+
 def enhance(html: str, template_name: str, page: ReaderPage | None = None) -> str:
     """Add the shared layout. ``page`` describes a page drawn from a shared template."""
+    global _layouts_size
     page = page or PAGES.get(template_name)
     if page is None:
         return html
     found = _MAIN.search(html)
     if not found:
         return html
+    key = (hashlib.blake2b(html.encode("utf-8", "surrogatepass"), digest_size=20).digest(), len(html), template_name, page)
+    with _layouts_lock:
+        laid_out = _layouts.get(key)
+        if laid_out is not None:
+            _layouts.move_to_end(key)
+    if laid_out is None:
+        laid_out = _layout(html, found, template_name, page)
+        with _layouts_lock:
+            if key not in _layouts and len(laid_out) <= _LAYOUT_CHARS // 4:
+                _layouts[key] = laid_out
+                _layouts_size += len(laid_out)
+                while _layouts_size > _LAYOUT_CHARS and _layouts:
+                    _, dropped = _layouts.popitem(last=False)
+                    _layouts_size -= len(dropped)
+    return inline_styles(laid_out)
+
+
+def _layout(html: str, found: re.Match, template_name: str, page: ReaderPage) -> str:
     opening, body, closing = found.groups()
 
     # A page's own related paragraph stays as the lead-in to the cards: it often links
@@ -481,4 +519,4 @@ def enhance(html: str, template_name: str, page: ReaderPage | None = None) -> st
     html = html.replace("</head>", head_extra + "</head>", 1)
     # Marks the pages whose styles know both themes; other reader-layout pages stay dark.
     html = html.replace('<html lang="en">', '<html lang="en" data-reader>', 1)
-    return inline_styles(html)
+    return html

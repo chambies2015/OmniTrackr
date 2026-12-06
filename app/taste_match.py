@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from typing import Any, Iterable, Optional
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from . import models
@@ -199,11 +200,55 @@ def match(db: Session, viewer: models.User, friend: models.User) -> dict:
     return result
 
 
+def _score_libraries(db: Session, categories_by_user: dict[int, Iterable[str]]) -> dict[int, dict[str, dict[str, dict]]]:
+    """libraries() cut down to what scoring reads (year and rating), for the friends list.
+
+    The dashboard asks for every friend's score on each visit, which reads up to a hundred
+    whole libraries. Selecting four columns as plain tuples and skipping the display fields
+    (cover, creator, labels) keeps the same rows, picked by the same rule, at a fraction of
+    the cost. Titles repeat across friends, so each one is normalized once per call."""
+    result: dict[int, dict[str, dict[str, dict]]] = {user_id: {} for user_id in categories_by_user}
+    keys: dict[str, str] = {}
+    for category in LIBRARY:
+        user_ids = [user_id for user_id, categories in categories_by_user.items() if category in categories]
+        if not user_ids:
+            continue
+        for user_id in user_ids:
+            result[user_id][category] = {}
+        model = LIBRARY[category][0]
+        games = category == "video-games"
+        when = model.release_date if games else model.year
+        for start in range(0, len(user_ids), 500):
+            chunk = user_ids[start:start + 500]
+            found = db.execute(select(model.user_id, model.title, model.rating, when)
+                               .where(model.user_id.in_(chunk)).order_by(model.user_id, model.id))
+            for user_id, title, rating, raw_year in found:
+                key = keys.get(title)
+                if key is None:
+                    key = keys[title] = normalize_title(title)
+                if not key:
+                    continue
+                rows = result[user_id][category]
+                held = rows.get(key)
+                if held is not None and not (held["rating"] is None and rating is not None):
+                    continue
+                if games:
+                    year = raw_year.year if raw_year else None
+                else:
+                    year = raw_year if isinstance(raw_year, int) and raw_year > 0 else None
+                rows[key] = {"year": year, "rating": rating}
+    return {user_id: {category: result[user_id][category] for category in categories if category in result[user_id]}
+            for user_id, categories in categories_by_user.items()}
+
+
 def friend_scores(db: Session, viewer: models.User, friends: list[models.User]) -> list[dict]:
     """A compact score for each friend, for the friends list."""
-    mine = library(db, viewer.id, LIBRARY)
     friends = friends[:FRIENDS_LIMIT]
-    theirs = libraries(db, {friend.id: shared_categories(friend) for friend in friends})
+    wanted = {friend.id: shared_categories(friend) for friend in friends}
+    wanted.pop(viewer.id, None)
+    found = _score_libraries(db, {viewer.id: list(LIBRARY), **wanted})
+    mine = found[viewer.id]
+    theirs = {friend.id: found.get(friend.id) or {} for friend in friends}
     scores = []
     for friend in friends:
         # Only the score: the favourites lists in compare() read the viewer's whole library

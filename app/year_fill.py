@@ -198,9 +198,23 @@ def _dated(db: Session, user_id: int, category: str) -> set[int]:
     return {item_id for (item_id,) in entries} | {item_id for (item_id,) in moments}
 
 
+def _dated_by_category(db: Session, user_id: int) -> dict[str, set[int]]:
+    """_dated() for every category at once: two queries instead of two per shelf."""
+    found: dict[str, set[int]] = {}
+    entries = db.query(models.ActivityEntry.category, models.ActivityEntry.item_id).filter(
+        models.ActivityEntry.user_id == user_id, models.ActivityEntry.action == "completed",
+        models.ActivityEntry.item_id.isnot(None)).distinct()
+    moments = db.query(models.CompletionMoment.category, models.CompletionMoment.item_id).filter(
+        models.CompletionMoment.user_id == user_id).distinct()
+    for category, item_id in list(entries) + list(moments):
+        found.setdefault(category, set()).add(item_id)
+    return found
+
+
 def _undated_ids(db: Session, user_id: int, year: int) -> list[tuple[str, int]]:
     """(category, id) of finished titles with no finish date, the newest rows of each shelf first."""
     answered = _answered(db, user_id, year)
+    dated: Optional[dict[str, set[int]]] = None
     found: list[tuple[str, int]] = []
     for category, (model, done_field, _label, _button) in categories().items():
         ids = [item_id for (item_id,) in db.query(model.id).filter(
@@ -208,7 +222,9 @@ def _undated_ids(db: Session, user_id: int, year: int) -> list[tuple[str, int]]:
             model.title.isnot(None), func.trim(model.title) != "").all()]
         if not ids:
             continue
-        skip = _dated(db, user_id, category) | answered.get(category, set())
+        if dated is None:
+            dated = _dated_by_category(db, user_id)
+        skip = dated.get(category, set()) | answered.get(category, set())
         found.extend((category, item_id) for item_id in ids if item_id not in skip)
     found.sort(key=lambda ref: ref[1], reverse=True)
     return found

@@ -66,6 +66,15 @@ def fresh_guide_lists():
 
 
 @pytest.fixture(autouse=True)
+def fresh_page_caches():
+    """Parsed pages are kept by their text; a test that patches the layout code must not get an earlier test's copy."""
+    from app import csp, reader_pages
+    csp.clear_transform_cache()
+    reader_pages.clear_layout_cache()
+    yield
+
+
+@pytest.fixture(autouse=True)
 def fresh_title_charts():
     """Member charts and the title slug index live per process; each test starts from its own database."""
     from app import memories, people_to_follow, picked_for_you, title_charts, title_metadata, title_pages, tonight_polls, trending, weekly_preview
