@@ -420,8 +420,12 @@ def keys_of(row: models.WinterTrailWeek) -> list[str]:
     return [key for key in (row.quests or "").split(",") if key]
 
 
-def sync(db: Session, user_id: int, trail: models.WinterTrail, now: datetime) -> dict[date, models.WinterTrailWeek]:
-    """Count every season week up to this one that isn't settled yet; make rows for weeks never opened."""
+def sync(db: Session, user_id: int, trail: models.WinterTrail, now: datetime,
+         measured: Optional[dict] = None) -> dict[date, models.WinterTrailWeek]:
+    """Count every season week up to this one that isn't settled yet; make rows for weeks never opened.
+
+    ``measured`` (optional) gets {week_start: counts} for each week counted, so the card can show "1 of 2"
+    without reading the same week twice."""
     season = trail.season
     today = local_today(now, trail.tz_minutes)
     rows = _weeks(db, user_id, season)
@@ -450,7 +454,10 @@ def sync(db: Session, user_id: int, trail: models.WinterTrail, now: datetime) ->
                     continue
             rows[week_start] = row
         keys = keys_of(row)
-        mask = (row.done_mask or 0) | done_mask(keys, measure(db, user_id, week_start, trail.tz_minutes, keys))
+        counts = measure(db, user_id, week_start, trail.tz_minutes, keys)
+        if measured is not None:
+            measured[week_start] = counts
+        mask = (row.done_mask or 0) | done_mask(keys, counts)
         if mask != (row.done_mask or 0):
             newly = bin(mask & ~(row.done_mask or 0)).count("1")
             row.done_mask = mask
@@ -528,7 +535,8 @@ def build(db: Session, user: models.User, tz: Optional[int] = None, now: Optiona
                     line=f"Three small quests every Monday, starting {_day_label(SEASONS[season]['start'])}. "
                          "They fill in from what you log.")
         return data
-    rows = sync(db, user.id, trail, now)
+    measured: dict[date, dict[str, int]] = {}
+    rows = sync(db, user.id, trail, now, measured)
     this_monday = monday_of(day)
     trail_rows = []
     for week_start in season_weeks(season):
@@ -551,7 +559,9 @@ def build(db: Session, user: models.User, tz: Optional[int] = None, now: Optiona
     row = rows.get(this_monday)
     number = week_number(season, this_monday)
     keys = keys_of(row) if row else []
-    counts = measure(db, user.id, this_monday, trail.tz_minutes, keys) if row else {}
+    counts = measured.get(this_monday)
+    if counts is None:
+        counts = measure(db, user.id, this_monday, trail.tz_minutes, keys) if row else {}
     quests = _quest_rows(row, counts) if row else []
     done = sum(1 for quest in quests if quest["done"])
     name, blurb = week_name(season, number)
@@ -562,7 +572,9 @@ def build(db: Session, user: models.User, tz: Optional[int] = None, now: Optiona
                  "days_left": days_left, "stamps": int(row.stamps or 0) if row else 0},
         "quests": quests,
         "done": done,
-        "can_swap": bool(row) and not row.swapped and any(not quest["done"] for quest in quests),
+        # A week already settled (a time zone change put the member back in last week) can't take a swap:
+        # settled weeks are never counted again, so the new quest could never fill in.
+        "can_swap": bool(row) and not row.swapped and not row.settled and any(not quest["done"] for quest in quests),
         "bonus": SWEEP_BONUS,
     })
     if done == len(quests) and quests:
@@ -615,7 +627,7 @@ def swap(db: Session, user: models.User, position: int, now: Optional[datetime] 
     if trail is None:
         return None
     row = _current_row(db, user, trail.season, trail, now)
-    if row is None or row.swapped:
+    if row is None or row.swapped or row.settled:
         return None
     keys = keys_of(row)
     if not 0 <= position < len(keys) or (row.done_mask >> position) & 1:
@@ -626,6 +638,7 @@ def swap(db: Session, user: models.User, position: int, now: Optional[datetime] 
     keys[position] = replacement
     claimed = db.query(models.WinterTrailWeek).filter(
         models.WinterTrailWeek.id == row.id, models.WinterTrailWeek.swapped.is_(False),
+        models.WinterTrailWeek.settled.is_(False),
     ).update({"quests": ",".join(keys), "swapped": True}, synchronize_session=False)
     db.commit()
     if not claimed:
@@ -678,6 +691,9 @@ def set_reminder(db: Session, user: models.User, email: Optional[bool], push: Op
     if season is None:
         return None
     trail = ensure_trail(db, user.id, season, zone)
+    # After the last Sunday there is no Monday left to remind about; turning a reminder off still works.
+    if phase(season, local_today(now, trail.tz_minutes)) == "over" and (email or push):
+        return None
     if email is not None and bool(email) != trail.remind_email:
         trail.remind_email = bool(email)
         count("remind_email" if email else "remind_off")

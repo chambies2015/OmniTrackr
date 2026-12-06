@@ -256,6 +256,10 @@ body:not(.dark-mode) .wq-weeks__date { color: var(--wq-go); }
   .wq-week__head { align-items: flex-start; flex-direction: column; gap: 8px; }
   .wq-marker__label { font-size: 22px; }
 }
+@media (max-width: 480px) {
+  .wq-marker__label { font-size: 30px; }
+  .wq-marker:not(.wq-marker--next):not(.wq-marker--summit) .wq-marker__label { display: none; }
+}
 @media (prefers-reduced-motion: reduce) {
   .wq-trail--grow, .wq-quest--new { animation: none; }
 }
