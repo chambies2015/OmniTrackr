@@ -111,6 +111,7 @@
   <link rel="stylesheet" href="/static/bingo-home.css?v=20261128-bingo-1">
   <link rel="stylesheet" href="/static/winter-quests-home.css?v=20261205-winter-1">
   <link rel="stylesheet" href="/static/time-capsule-home.css?v=20261203-capsule-1">
+  <link rel="stylesheet" href="/static/roadmap-home.css?v=20261207-roadmap-1">
   <link rel="stylesheet" href="/static/know-me-home.css?v=20261204-knowme-1">
   <link rel="stylesheet" href="/static/weekly-preview.css?v=20261118-peek-1">
   <link rel="stylesheet" href="/static/picked-for-you.css?v=20261103-picks-1">
@@ -1115,6 +1116,19 @@
               <div id="timeCapsuleHomeActions" class="home-card__actions"></div>
             </div>
             <span class="capsule-home__seal" aria-hidden="true"></span>
+          </div>
+        </section>
+        <!-- Roadmap vote: what the member wants built next, while they have backings left, or the idea they backed
+             winning or shipping (roadmap-home.js, app/roadmap.py). -->
+        <section id="roadmapHome" class="roadmap-home" aria-labelledby="roadmapHomeTitle" hidden>
+          <div class="roadmap-home__body">
+            <div class="roadmap-home__copy">
+              <p id="roadmapHomeEyebrow" class="home-card__eyebrow">Roadmap vote</p>
+              <h2 id="roadmapHomeTitle">What should OmniTrackr build next?</h2>
+              <p id="roadmapHomeLine" class="home-card__summary"></p>
+              <div id="roadmapHomeActions" class="home-card__actions"></div>
+            </div>
+            <span class="roadmap-home__mark" aria-hidden="true"><span></span><span></span><span></span></span>
           </div>
         </section>
         <section id="badgeCase" class="badge-case" aria-labelledby="badgeCaseTitle" hidden>
@@ -2895,7 +2909,7 @@
   <script src="/static/picked-for-you.js?v=20261103-picks-1"></script>
   <script src="/static/home-hero.js?v=20261122-member-look-1"></script>
   <script src="/static/home-today.js?v=20261123-friends-1"></script>
-  <script src="/static/home-layout.js?v=20261205-winter-1"></script>
+  <script src="/static/home-layout.js?v=20261207-roadmap-1"></script>
   <script src="/static/for-you.js?v=20261120-streamline-1"></script>
   <script src="/static/review-inbox.js?v=20261106-sweep-1"></script>
   <script src="/static/title-links.js?v=20261122-streaming-1"></script>
@@ -2934,6 +2948,7 @@
   <script src="/static/bingo-home.js?v=20261128-bingo-1" defer></script>
   <script src="/static/winter-quests-home.js?v=20261205-winter-1" defer></script>
   <script src="/static/time-capsule-home.js?v=20261203-capsule-1" defer></script>
+  <script src="/static/roadmap-home.js?v=20261207-roadmap-1" defer></script>
   <script src="/static/know-me-home.js?v=20261204-knowme-1" defer></script>
   <script src="/static/year-in-review-entry.js?v=20261126-fill-1" defer></script>
   <script src="/static/guest-list.js?v=20261128-bar-clear-1"></script>

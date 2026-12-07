@@ -64,7 +64,7 @@ ANSWERS = {"kofi": "Ko-fi pressed", "perks": "Opened the supporters page", "late
 PAGE_SOURCES = {
     "ask": "Dashboard note", "email": "Weekly email", "recap": "Year in Review", "settings": "Settings → Supporter",
     "footer": "Site footer", "guide": "End of a written guide", "site": "Another OmniTrackr page",
-    "outside": "Outside link or typed in",
+    "outside": "Outside link or typed in", "roadmap": "Roadmap vote",
 }
 # Ko-fi buttons on /supporters.
 PAGE_PLACES = {
@@ -77,7 +77,7 @@ PAGE_PLACES = {
 # Nov 29 2026: "Keep this theme" under Settings → Supporter's theme preview.
 # Dec 4 2026: the Ko-fi buttons on /supporters/2027, the 2027 hosting calendar.
 KOFI_ELSEWHERE = {"guide": "End of a written guide", "gift": "Gift page", "app_try": "Theme preview in Settings",
-                  "calendar": "2027 hosting calendar"}
+                  "calendar": "2027 hosting calendar", "roadmap": "Roadmap vote"}
 SOURCE_RE = re.compile(r"^[a-z_]{1,16}$")
 
 
@@ -259,7 +259,8 @@ def copy_for(db: Session, user: models.User, moment: str, key: str, facts: Optio
     now = _now()
     facts = facts or _facts(db, user, now)
     coffee = coffee_line()
-    free = "OmniTrackr is free, with no investors and no paywall. Supporters on Ko-fi pay the server bills."
+    free = ("OmniTrackr is free, with no investors and no paywall. Supporters on Ko-fi pay the server bills, and their "
+            "vote on what gets built next counts three times.")
     try:
         value = int(key.split(":", 1)[1]) if moment in ("titles", "days", "years") else 0
     except (IndexError, ValueError):
@@ -640,4 +641,7 @@ def stats(db: Session, days: int, now: datetime) -> dict:
         "looks_used": get("look_used"),
         "calendar_seen": get("calendar_seen"),
         "calendar_picks": get("calendar_pick"),
+        "roadmap_seen": get("roadmap_seen"),
+        "roadmap_backs": get("roadmap_back"),
+        "roadmap_suggestions": get("roadmap_suggest"),
     }

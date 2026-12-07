@@ -44,6 +44,7 @@
 .support-sample--teal { --sample: 45, 212, 191; }
 .support-sample--gold { --sample: 234, 179, 8; }
 .support-sample--plain { --sample: 170, 166, 203; }
+.support-sample--vote { --sample: 45, 212, 191; }
 .support-swatches { gap: 8px; }
 .support-swatch { border-radius: 50%; display: inline-block; height: 20px; width: 20px; }
 .support-swatch--violet { background: rgb(139, 92, 246); }

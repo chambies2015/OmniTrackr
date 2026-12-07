@@ -1104,10 +1104,9 @@ class TestSecurityMiddleware:
         assert response.status_code == 200
         content = response.text
         assert "Recently shipped" in content
-        assert "Public guide library" in content
-        assert "Automated review quality and safety" in content
-        assert "Ad and privacy transparency" in content
-        assert "Security and SEO cleanup" in content
+        assert 'href="/changelog#' in content  # the newest changelog entries, not a hand-kept list
+        assert "Vote on what gets built next" in content
+        assert "How roadmap items are chosen" in content
         assert "Stability and release guardrails" in content
         assert "should not require destructive migrations" in content
         assert "Recent verification covers account flows" in content

@@ -568,3 +568,35 @@ body.site.public-reader .sample-card p + p { margin-top: 8px; }
 @media (max-width: 400px) {
   body.site h1 { hyphens: auto; overflow-wrap: break-word; }
 }
+
+/* Phone polish (Dec 7 2026). */
+/* Best of hub: the crumbs sat right on top of the eyebrow with no gap. */
+body.site .trail-guide > .hero > .guide-crumbs + .eyebrow { margin-top: 30px; }
+@media (max-width: 560px) {
+  /* Reader pages: crumbs stay on one line (they wrapped with a lone "/" under the theme button); the
+     row scrolls sideways when it is longer than the screen, and the theme button is just its icon. */
+  body.site.public-reader .reader-crumbs { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 18px), transparent); overflow-x: auto; scrollbar-width: none; }
+  body.site.public-reader .reader-crumbs::-webkit-scrollbar { display: none; }
+  body.site.public-reader .reader-crumbs ol { flex-wrap: nowrap; padding-right: 18px; }
+  body.site.public-reader .reader-crumbs li { flex: none; white-space: nowrap; }
+  body.site.public-reader .reader-crumbs li + li::before { padding: 0 8px; }
+  body.site.public-reader .reader-theme { justify-content: center; min-height: 40px; min-width: 40px; padding: 0; }
+  body.site.public-reader .reader-theme__label { clip: rect(0 0 0 0); clip-path: inset(50%); height: 1px; overflow: hidden; position: absolute; white-space: nowrap; width: 1px; }
+
+  /* Comparison table: it still scrolls sideways (the page says so), but the option name stays pinned on the
+     left while the columns move, and the caption no longer sits centred off screen. */
+  body.site.public-reader .comparison-table caption { caption-side: top; left: 0; max-width: calc(100vw - 2 * var(--site-gutter) - 2px); color: var(--site-muted); font-size: .84rem; font-weight: 600; padding: 14px 16px 8px; position: sticky; text-align: left; }
+  body.site.public-reader .comparison-table :is(thead th:first-child, tbody th) { background: var(--site-bg-2); left: 0; position: sticky !important; z-index: 1; }
+  body.site.public-reader .comparison-table thead th:first-child { background: linear-gradient(rgba(139, 92, 246, .12), rgba(139, 92, 246, .12)), var(--site-bg-2); }
+  body.site.public-reader .comparison-table tbody th { box-shadow: 1px 0 0 var(--site-border) !important; width: 112px; }
+  body.site.public-reader .comparison-table { min-width: 620px; }
+
+  /* Popular & trending, people and studio pages: three covers a row, not two the size of the screen. */
+  body.site .title-section > .title-related-grid { gap: 14px 10px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  body.site .title-section > .title-related-grid .title-related strong { font-size: .84rem; }
+  body.site .title-section > .title-related-grid .title-related small { font-size: .74rem; }
+
+  /* The Most tracked / Trending / Top rated switch: labels kept on one line. */
+  body.site .site-switch__option { padding: 8px 6px; }
+  body.site .site-switch__option strong { font-size: .86rem; white-space: nowrap; }
+}

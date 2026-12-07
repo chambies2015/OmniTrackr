@@ -15,7 +15,7 @@ import re
 from datetime import date
 from html import escape
 
-SITE_CSS_VERSION = "20261205-polish-1"
+SITE_CSS_VERSION = "20261207-phone-1"
 SITE_JS_VERSION = "20261129-speed-sweep-1"
 SITE_NAV_JS_VERSION = "20261129-lists-1"
 # Pages holding this marker (the demo) skip site-nav.js, which reads the stored
@@ -67,6 +67,7 @@ NAV_MENUS = (
         ("know-me", "How well do they know you?", "/know-me", "A quiz written from your library for family and friends"),
         ("our-year", "Our year", "/our-year", "The group chat answers the same questions about the year"),
         ("predictions", "Call it 2027", "/predictions", "Predict the year's big winners and play against friends"),
+        ("roadmap", "Roadmap vote", "/roadmap", "Back the ideas you want built next"),
         ("supporters", "Supporters", "/supporters", "The people who keep the site running"),
     )),
 )

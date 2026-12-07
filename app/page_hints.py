@@ -140,3 +140,16 @@ SPECULATION_RULES = {
         "eagerness": "moderate",
     }],
 }
+
+
+# Byline rows such as "By OmniTrackr · 6 min read · Updated December 4, 2026". On a phone the row wraps, and a
+# plain space before each dot let the dot start the next line ("· 6 min read"). A no-break space keeps every dot
+# on the end of the line before it; the words themselves are unchanged.
+_META_ROW = re.compile(r'(<p class="(?:guide-byline|reader-meta[^"]*)">)(.*?)(</p>)', re.S)
+_SPACE_BEFORE_DOT = re.compile(r' (?=(?:<span class="guide-readtime">)?·)')
+
+
+def keep_meta_dots(html: str) -> str:
+    if 'class="guide-byline"' not in html and 'class="reader-meta' not in html:
+        return html
+    return _META_ROW.sub(lambda m: m.group(1) + _SPACE_BEFORE_DOT.sub("&nbsp;", m.group(2)) + m.group(3), html)

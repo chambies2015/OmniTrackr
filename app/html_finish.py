@@ -12,13 +12,13 @@ from .guide_links import add_crosslinks
 from .image_sizes import shrink_html
 from .link_hints import nofollow_account_links
 from .page_breadcrumbs import add_breadcrumbs
-from .page_hints import SPECULATION_RULES_HEADER, add_preconnects, add_theme_color, allow_large_image_previews
+from .page_hints import SPECULATION_RULES_HEADER, add_preconnects, add_theme_color, allow_large_image_previews, keep_meta_dots
 from .publisher_data import link_publisher
 from .site_chrome import fill_join_prompt
 
 STEPS = (shrink_html, add_preconnects, add_theme_color, allow_large_image_previews, add_breadcrumbs, fill_join_prompt,
          add_crosslinks, nofollow_account_links, mark_signup_pages, mark_guest_pages, link_publisher, add_change_notes,
-         add_reading_layout)
+         add_reading_layout, keep_meta_dots)
 
 
 # Pages with the public header and footer (they load site.js) get the prefetch rules.

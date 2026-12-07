@@ -14,7 +14,8 @@ from html import escape
 from urllib.parse import urlencode
 
 from fastapi import Request
-from fastapi.exception_handlers import http_exception_handler
+from fastapi.exception_handlers import http_exception_handler, request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
@@ -145,6 +146,15 @@ async def http_error(request: Request, exc: StarletteHTTPException):
     return await http_exception_handler(request, exc)
 
 
+async def bad_address(request: Request, exc: RequestValidationError):
+    """A browser asking for a page with a malformed part in the address (/best-of/abc wants a year) gets the
+    styled 404 page, not the validator's JSON. Forms, query strings and API calls keep the 422."""
+    errors = exc.errors()
+    if errors and wants_html_page(request) and all((err.get("loc") or ("",))[0] == "path" for err in errors):
+        return _noindex(strict_html_response(not_found_page(request.url.path), status_code=404))
+    return await request_validation_exception_handler(request, exc)
+
+
 def rate_limited(request: Request, exc: RateLimitExceeded):
     response = _rate_limit_exceeded_handler(request, exc)
     if not wants_html_page(request):
@@ -177,4 +187,5 @@ async def server_error(request: Request, exc: Exception):
 def install(app) -> None:
     app.add_exception_handler(RateLimitExceeded, rate_limited)
     app.add_exception_handler(StarletteHTTPException, http_error)
+    app.add_exception_handler(RequestValidationError, bad_address)
     app.add_exception_handler(Exception, server_error)
