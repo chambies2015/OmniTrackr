@@ -16,7 +16,7 @@ from .. import bracket_card, brackets, funnel, image_sizes, tier_list
 from ..auth import AUTH_COOKIE_NAME
 from ..bracket_house import HOUSE
 from ..dependencies import get_current_user, get_db, get_optional_current_user
-from ..visitor_identity import set_visitor_cookie, visitor_identity
+from ..visitor_identity import client_address, set_visitor_cookie, visitor_identity
 from .discover import page
 
 router = APIRouter(tags=["brackets"])
@@ -54,7 +54,7 @@ def _person(request: Request) -> bool:
 def _find(db: Session, ref: str, *, lock: bool = False):
     """A bracket by its link token, or one of the site's own by its slug."""
     if ref in HOUSE:
-        return brackets.house_by_slug(db, ref)
+        return brackets.house_by_slug(db, ref, lock=lock)
     return brackets.by_token(db, ref, lock=lock)
 
 
@@ -651,10 +651,16 @@ def get_bracket(ref: str, request: Request, response: Response, user=Depends(get
 def vote_bracket(ref: str, body: VoteBody, request: Request, response: Response,
                  user=Depends(get_optional_current_user), db: Session = Depends(get_db)):
     _private(response)
-    bracket = _found(db, ref)
+    # Locked like a close, so a vote can't land in a round that closes underneath it.
+    bracket = _found(db, ref, lock=True)
     visitor, new_cookie, _ = visitor_identity(request)
     voter = brackets.voter_for(user, visitor)
     first = not brackets.my_votes(db, bracket, voter)
+    if first and user is None and not brackets.done(bracket) and not brackets.new_guest_allowed(
+            bracket.id, client_address(request)):
+        db.rollback()
+        raise HTTPException(429, "A lot of people on this connection have voted in this bracket today. "
+                                 "Sign in to vote, or try again tomorrow.")
     try:
         votes = brackets.vote(db, bracket, user, voter, body.round, body.match, body.pick)
     except brackets.BracketError as error:

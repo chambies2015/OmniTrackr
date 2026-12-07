@@ -19,7 +19,11 @@ from __future__ import annotations
 import hashlib
 import hmac
 import json
+import os
 import secrets
+import threading
+import time
+from collections import OrderedDict
 from datetime import datetime, timedelta
 from typing import Optional
 from zoneinfo import ZoneInfo
@@ -316,13 +320,15 @@ def house_closes(slug: str) -> list[datetime]:
     return out
 
 
-def house_by_slug(db: Session, slug) -> Optional[models.Bracket]:
+def house_by_slug(db: Session, slug, *, lock: bool = False) -> Optional[models.Bracket]:
     """The stored row for one of the site's brackets, made the first time anyone opens it."""
     from .bracket_house import HOUSE
     if not isinstance(slug, str) or slug not in HOUSE:
         return None
     row = db.query(models.Bracket).filter(models.Bracket.slug == slug).first()
     if row is not None:
+        if lock and db.get_bind().dialect.name != "sqlite":
+            db.refresh(row, with_for_update=True)
         return row
     house = HOUSE[slug]
     entrants = [{"title": entry["title"], "kind": entry["kind"], "year": entry.get("year"), "slug": None,
@@ -405,7 +411,8 @@ def _close_round(db: Session, bracket: models.Bracket, now: datetime) -> None:
         bracket.round_ends_at = closes[bracket.round_index] if bracket.round_index < len(closes) else now
     elif bracket.round_hours:
         # A round that ran out while nobody looked starts its clock from when it closed, not from now.
-        start = bracket.round_ends_at or now
+        # A round the maker closed early starts the next one now, so it gets its full day and no more.
+        start = min(bracket.round_ends_at, now) if bracket.round_ends_at else now
         bracket.round_ends_at = max(start, now - timedelta(hours=bracket.round_hours)) + timedelta(
             hours=bracket.round_hours)
     else:
@@ -477,6 +484,47 @@ def vote(db: Session, bracket: models.Bracket, user, voter: Optional[str], round
         # Two taps at once from the same voter: the other request already stored the vote.
         db.rollback()
     return tallies(db, bracket).get((round_index, match), [0, 0])
+
+
+# Without an account a voter is only a browser cookie, so clearing it would give a fresh vote each time.
+# Each network address can therefore bring at most NEW_GUESTS_PER_ADDRESS new guest voters into one
+# bracket a day. That is plenty for a family or a flat on one connection. Only a keyed hash of
+# (bracket, address) is kept, in this process's memory, for a day. Tests turn this off like the rate
+# limiter; the test of this guard turns it back on.
+NEW_GUESTS_PER_ADDRESS = 12
+GUEST_ADDRESS_GUARD = os.getenv("TESTING", "").lower() != "true"
+_GUEST_ADDRESS_TTL = 24 * 3600
+_GUEST_ADDRESS_MAX = 50_000
+_guest_addresses: "OrderedDict[str, tuple[float, int]]" = OrderedDict()
+_guest_lock = threading.Lock()
+
+
+def new_guest_allowed(bracket_id: int, address: str, now: Optional[float] = None) -> bool:
+    """True (and counted) while this address has brought fewer than the daily number of new guest voters."""
+    if not GUEST_ADDRESS_GUARD:
+        return True
+    from . import auth
+    now = time.time() if now is None else now
+    key = hmac.new(auth.SECRET_KEY.encode("utf-8"), f"bracket:{bracket_id}:{address}".encode("utf-8"),
+                   hashlib.sha256).hexdigest()
+    with _guest_lock:
+        while _guest_addresses:
+            oldest, (since, _) = next(iter(_guest_addresses.items()))
+            if now - since < _GUEST_ADDRESS_TTL:
+                break
+            _guest_addresses.popitem(last=False)
+        since, count = _guest_addresses.get(key, (now, 0))
+        if count >= NEW_GUESTS_PER_ADDRESS:
+            return False
+        _guest_addresses[key] = (since, count + 1)
+        while len(_guest_addresses) > _GUEST_ADDRESS_MAX:
+            _guest_addresses.popitem(last=False)
+    return True
+
+
+def clear_guest_addresses() -> None:
+    with _guest_lock:
+        _guest_addresses.clear()
 
 
 def _notify(db: Session, user_id: int, kind: str, message: str, link: str, *, one_unread: bool) -> None:
