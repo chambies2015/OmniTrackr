@@ -475,8 +475,14 @@ def best_of_index(user=Depends(get_optional_current_user), db: Session = Depends
 
 
 @router.get(best_of.BASE_PATH + "/{year}", include_in_schema=False)
-def best_of_year(year: int):
-    if year not in best_of.years():
+def best_of_year(year: str):
+    if not year.isdigit():
+        # /best-of/movies, typed or guessed: the newest edition's list for that format, when there is one.
+        slug = best_of.find(best_of.years()[0], year.lower()[:20])
+        if slug is None:
+            raise HTTPException(404, "No best-of list with that name")
+        return RedirectResponse(best_of.path(slug), status_code=301)
+    if len(year) > 6 or int(year) not in best_of.years():
         raise HTTPException(404, "No best-of lists for that year")
     # A fixed target: the hub lists every year, so nothing from the request goes into the Location header.
     return RedirectResponse(best_of.BASE_PATH, status_code=301)

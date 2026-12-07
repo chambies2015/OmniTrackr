@@ -15,7 +15,7 @@ import re
 from datetime import date
 from html import escape
 
-SITE_CSS_VERSION = "20261205-polish-1"
+SITE_CSS_VERSION = "20261207-phone-1"
 SITE_JS_VERSION = "20261129-speed-sweep-1"
 SITE_NAV_JS_VERSION = "20261129-lists-1"
 # Pages holding this marker (the demo) skip site-nav.js, which reads the stored
