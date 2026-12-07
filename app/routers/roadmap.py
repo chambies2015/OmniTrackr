@@ -15,7 +15,7 @@ from ..dependencies import get_db, get_optional_current_user
 
 router = APIRouter(tags=["public"])
 
-CSS_VERSION = "20261207-roadmap-1"
+CSS_VERSION = "20261207-rmsweep-1"
 JS_VERSION = "20261207-roadmap-1"
 
 # Messages after a form, by code, so nothing typed ends up in the address bar.
@@ -175,8 +175,12 @@ def _built_html(db: Session) -> str:
                 'being built, and again with a link once it ships.</p>')
     else:
         items = []
+        # Only an idea that a month's vote picked says it won one; the owner can also start or ship an idea
+        # straight from the ballot.
+        voted = {idea_id for (idea_id,) in db.query(models.RoadmapRound.idea_id).filter(
+            models.RoadmapRound.idea_id.in_([idea.id for idea in ideas])).all()}
         for idea in ideas:
-            when = rm.month_name(idea.round_month) if idea.round_month else ""
+            when = rm.month_name(idea.round_month) if idea.round_month and idea.id in voted else ""
             if idea.status == "building":
                 state = f'<span class="rm-state rm-state--building">Being built</span>'
                 more = f'<p class="rm-muted">Won the {_e(when)} vote.</p>' if when else ""
@@ -189,7 +193,7 @@ def _built_html(db: Session) -> str:
                          f'<p>{_e(idea.blurb)}</p>{more}</li>')
         body = f'<ul class="rm-built">{"".join(items)}</ul>'
     return ('<section class="public-section" id="built" aria-labelledby="built-heading">'
-            f'<h2 id="built-heading">Won by vote</h2>{body}</section>')
+            f'<h2 id="built-heading">Being built and shipped</h2>{body}</section>')
 
 
 def _shipped_html() -> str:
@@ -214,18 +218,24 @@ def _owner_html(db: Session, user) -> str:
                 f'{extra}<button type="submit" class="rm-btn rm-btn--quiet">{_e(label)}</button></form>')
 
     rows = []
-    for idea in rm.pending_ideas(db):
-        rows.append(f'<li><strong>{_e(idea.title)}</strong><p>{_e(idea.blurb) or "<em>No details.</em>"}</p>'
-                    f'{form(idea, "approve", "Put it on the ballot")}{form(idea, "decline", "Turn it down")}</li>')
+    pending = rm.pending_ideas(db)
+    # Members never see who suggested an idea; the owner does, to spot one person sending the same thing.
+    names = dict(db.query(models.User.id, models.User.username).filter(
+        models.User.id.in_({idea.suggested_by for idea in pending if idea.suggested_by})).all()) if pending else {}
+    for idea in pending:
+        who = names.get(idea.suggested_by)
+        by = f' <span class="rm-muted">from {_e(who)}</span>' if who else ""
+        rows.append(f'<li><strong>{_e(idea.title)}</strong>{by}<p>{_e(idea.blurb) or "<em>No details.</em>"}</p>'
+                    f'<div class="rm-owner__acts">{form(idea, "approve", "Put it on the ballot")}{form(idea, "decline", "Turn it down")}</div></li>')
     for idea in rm.built_ideas(db, limit=50):
         if idea.status == "building":
             link_input = (f'<label class="rm-muted" for="ship-{idea.id}">Link</label>'
                           f'<input id="ship-{idea.id}" name="link" maxlength="{rm.LINK_MAX}" placeholder="/changelog#...">')
             rows.append(f'<li><strong>{_e(idea.title)}</strong> is being built.'
-                        f'{form(idea, "ship", "Mark it shipped", link_input)}</li>')
+                        f'<div class="rm-owner__acts">{form(idea, "ship", "Mark it shipped", link_input)}</div></li>')
     for row in rm.open_ideas(db):
         rows.append(f'<li><strong>{_e(row["idea"].title)}</strong> is open ({_plural(row["points"], "point", "points")}).'
-                    f'{form(row["idea"], "build", "Build it now")}{form(row["idea"], "decline", "Take it off")}</li>')
+                    f'<div class="rm-owner__acts">{form(row["idea"], "build", "Build it now")}{form(row["idea"], "decline", "Take it off")}</div></li>')
     return ('<section class="public-section rm-owner" aria-labelledby="owner-heading">'
             '<h2 id="owner-heading">Owner tools</h2><p class="rm-muted">Only you see this. Members are told when an idea '
             f'they backed wins or ships.</p><ul class="rm-owner__list">{"".join(rows)}</ul></section>')
@@ -267,7 +277,7 @@ def _signed_in(user) -> Optional[RedirectResponse]:
 
 
 def _idea_id(value: str) -> Optional[int]:
-    return int(value) if value.isdigit() and len(value) < 10 else None
+    return int(value) if value.isascii() and value.isdigit() and len(value) < 10 else None
 
 
 @router.post(rm.PATH + "/back", include_in_schema=False)

@@ -94,6 +94,7 @@ TITLES = {
     "memory": "On this day",
     "year_so_far": "Your year so far",
     "new_follower": "New follower",
+    "roadmap": "Roadmap vote",
     "awards_ballot_open": "The nominees are in",
     "awards_results": "The winners are in",
     "advent_door": "A new door is open",
@@ -186,6 +187,9 @@ TOPICS = (
      ("memory",)),
     ("followers", "New followers", "When someone starts following your public profile.", False,
      ("new_follower",)),
+    ("roadmap", "Roadmap vote", "When an idea you backed or suggested wins the monthly vote, and when it ships.",
+     True,
+     ("roadmap",)),
     ("reminders", "When you've been away", "After a week without a visit, one reminder of what's waiting for you. "
      "Never more than one every two weeks, and it stops if you don't come back.", True,
      ("away_nudge",)),

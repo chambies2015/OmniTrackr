@@ -180,7 +180,7 @@ def top_nine_page(request: Request, source: str = Query("", alias="from", max_le
     year = top_nine.season_year()
     source = source if top_nine.valid_token(source) else ""
     edit = edit if top_nine.valid_token(edit) else ""
-    have = ",".join(part for part in have.split(",") if part.isdigit() and int(part) < top_nine.SLOTS)[:40]
+    have = ",".join(part for part in have.split(",") if part.isascii() and part.isdigit() and int(part) < top_nine.SLOTS)[:40]
     themes = "".join(
         f'<label class="tn-theme-pick tn-theme-pick--{theme}"><input type="radio" name="tnTheme" value="{theme}"'
         f'{" checked" if theme == top_nine.THEMES[0] else ""} data-tn-theme><span>{label}</span></label>'

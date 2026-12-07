@@ -149,7 +149,10 @@ def _weights(db: Session, user_ids) -> dict:
     now = _now()
     active = {row.user_id for row in db.query(models.Supporter).filter(models.Supporter.user_id.in_(ids)).all()
               if supporters.is_active(row, now)}
-    return {user_id: (SUPPORTER_WEIGHT if user_id in active else 1) for user_id in ids}
+    # A deactivated account's backing stops counting, and counts again if the account comes back.
+    closed = {user_id for (user_id,) in db.query(models.User.id).filter(
+        models.User.id.in_(ids), models.User.is_active.is_(False)).all()}
+    return {user_id: (0 if user_id in closed else SUPPORTER_WEIGHT if user_id in active else 1) for user_id in ids}
 
 
 @dataclass
@@ -169,7 +172,10 @@ def tally(db: Session, idea_ids, before: Optional[datetime] = None) -> Tally:
     rows = query.all()
     weights = _weights(db, (user_id for _, user_id in rows))
     for idea_id, user_id in rows:
-        result.points[idea_id] = result.points.get(idea_id, 0) + weights.get(user_id, 1)
+        weight = weights.get(user_id, 1)
+        if not weight:
+            continue
+        result.points[idea_id] = result.points.get(idea_id, 0) + weight
         result.backers[idea_id] = result.backers.get(idea_id, 0) + 1
     return result
 
@@ -200,7 +206,7 @@ def my_backing(db: Session, user) -> set:
 
 
 def weight_for(db: Session, user) -> int:
-    return _weights(db, [user.id]).get(user.id, 1) if user is not None else 1
+    return max(1, _weights(db, [user.id]).get(user.id, 1)) if user is not None else 1
 
 
 def _open_idea(db: Session, idea_id: int) -> models.RoadmapIdea:
@@ -218,12 +224,23 @@ def back(db: Session, user, idea_id: int) -> models.RoadmapIdea:
         raise RoadmapError("already")
     if len(mine) >= BACK_LIMIT:
         raise RoadmapError("full")
-    db.add(models.RoadmapVote(user_id=user.id, idea_id=idea.id, created_at=_now()))
+    vote = models.RoadmapVote(user_id=user.id, idea_id=idea.id, created_at=_now())
+    db.add(vote)
     try:
         db.commit()
     except IntegrityError:
         db.rollback()
         raise RoadmapError("already")
+    # Two presses sent at the same moment both see room for one more. Count again now that this one is
+    # written, and keep only the earliest BACK_LIMIT, so the later press is the one that goes.
+    kept = [vote_id for (vote_id,) in db.query(models.RoadmapVote.id).join(
+        models.RoadmapIdea, models.RoadmapIdea.id == models.RoadmapVote.idea_id).filter(
+        models.RoadmapVote.user_id == user.id, models.RoadmapIdea.status == "open")
+        .order_by(models.RoadmapVote.id.asc()).limit(BACK_LIMIT).all()]
+    if vote.id not in kept:
+        db.delete(vote)
+        db.commit()
+        raise RoadmapError("full")
     return idea
 
 
@@ -267,6 +284,14 @@ def suggest(db: Session, user, title: str, blurb: str) -> models.RoadmapIdea:
     idea = models.RoadmapIdea(title=title, blurb=blurb or "", status="pending", suggested_by=user.id, created_at=_now())
     db.add(idea)
     db.commit()
+    # The same race as back(): two sends at once both find nothing waiting. Keep the first.
+    waiting = (db.query(models.RoadmapIdea.id).filter(models.RoadmapIdea.suggested_by == user.id,
+                                                      models.RoadmapIdea.status == "pending")
+               .order_by(models.RoadmapIdea.id.asc()).all())
+    if len(waiting) > 1 and waiting[0][0] != idea.id:
+        db.delete(idea)
+        db.commit()
+        raise RoadmapError("waiting")
     return idea
 
 

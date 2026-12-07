@@ -33,7 +33,7 @@ def _private(response):
 def _indexes(value: Optional[str], size: int) -> list[int]:
     found = []
     for part in (value or "").split(",")[:MAX_LIST]:
-        if part.isdigit() and int(part) < size and int(part) not in found:
+        if part.isascii() and part.isdigit() and int(part) < size and int(part) not in found:
             found.append(int(part))
     return sorted(found)
 
@@ -231,7 +231,7 @@ async def check_in_answer(token: str, request: Request, db: Session = Depends(ge
     raw_item = str(form.get("item", ""))[:3]
     choice = str(form.get("choice", ""))[:16]
     size = len(data["items"])
-    if not raw_item.isdigit() or int(raw_item) >= size:
+    if not (raw_item.isascii() and raw_item.isdigit()) or int(raw_item) >= size:
         return _private(RedirectResponse(_here("?r=1"), status_code=303))
     index = int(raw_item)
     settled = _indexes(str(form.get("ok", "")), size)
@@ -240,7 +240,7 @@ async def check_in_answer(token: str, request: Request, db: Session = Depends(ge
     action, score = choice, None
     if "-" in choice:
         action, _, raw_score = choice.partition("-")
-        score = int(raw_score) if raw_score.isdigit() and 1 <= int(raw_score) <= 10 else None
+        score = int(raw_score) if raw_score.isascii() and raw_score.isdigit() and 1 <= int(raw_score) <= 10 else None
         if score is None:
             return _private(RedirectResponse(_here(f"?r=1#ci-{index}"), status_code=303))
     target = f"?saved={index}&r=1"

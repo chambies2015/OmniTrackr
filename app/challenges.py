@@ -492,7 +492,7 @@ def month_for_slug(slug: str) -> Optional[str]:
     if not isinstance(slug, str) or len(slug) > 20 or "-" not in slug:
         return None
     name, _, year = slug.rpartition("-")
-    if not year.isdigit() or len(year) != 4 or name.capitalize() not in MONTH_NAMES:
+    if not (year.isascii() and year.isdigit()) or len(year) != 4 or name.capitalize() not in MONTH_NAMES:
         return None
     return f"{year}-{MONTH_NAMES.index(name.capitalize()) + 1:02d}"
 

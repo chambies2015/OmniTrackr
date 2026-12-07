@@ -58,6 +58,10 @@ async function loadNotifications() {
           actionButtons = '<a class="notification-action-btn" href="/#on-your-services">See what you can stream</a>';
         } else if ((notif.type === 'gift_ready' || notif.type === 'gift_opened') && notif.link === '/supporters/gift#your-gifts') {
           actionButtons = '<a class="notification-action-btn" href="/supporters/gift#your-gifts">See your gifts</a>';
+        } else if (notif.type === 'roadmap' && /^\/(?![\/\\])[^\s\\"'<>]{0,199}$/.test(notif.link || '')) {
+          // A roadmap idea won or shipped: the roadmap itself, or the same-site page the owner linked when it shipped.
+          const label = notif.link === '/roadmap#built' ? 'See the roadmap' : 'See it';
+          actionButtons = `<a class="notification-action-btn" href="${escapeHtml(notif.link)}">${label}</a>`;
         }
 
         return `
