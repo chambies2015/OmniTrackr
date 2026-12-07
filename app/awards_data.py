@@ -129,6 +129,100 @@ def _track(name: str, detail: str) -> dict:
     return {"name": name, "detail": detail}
 
 
+def _film(title: str, detail: str = "") -> dict:
+    return {"name": title, "detail": detail, "kind": "movie"}
+
+
+def _in_film(person: str, film: str) -> dict:
+    """A performer or director, credited with the film they are nominated for."""
+    return {"name": person, "detail": film, "kind": "movie", "title": film}
+
+
+def _show(title: str) -> dict:
+    return {"name": title, "kind": "tv"}
+
+
+# The 84th Golden Globes ballot: the film and series awards from the December 7, 2026 announcement, plus the
+# podcast award. Typed from the AP list on PBS NewsHour and checked against AV Club's and TVLine's on December 7.
+# Release years are left off: several of these films only played festivals in 2026.
+_GLOBES_2027 = [
+    {"name": "Motion Picture, Drama", "nominees": [
+        _film("All of a Sudden"), _film("Club Kid"), _film("Fjord"), _film("La Bola Negra"), _film("The Odyssey"),
+        _film("Possible Love")]},
+    {"name": "Motion Picture, Musical or Comedy", "nominees": [
+        _film("The Debut"), _film("I Play Rocky"), _film("The Invite"), _film("Obsession"),
+        _film("Project Hail Mary"), _film("Wild Horse Nine")]},
+    {"name": "Director", "nominees": [
+        _in_film("Javier Calvo and Javier Ambrossi", "La Bola Negra"),
+        _in_film("Jesse Eisenberg", "The Debut"),
+        _in_film("Alejandro G. Iñárritu", "Digger"),
+        _in_film("Martin McDonagh", "Wild Horse Nine"),
+        _in_film("Christopher Nolan", "The Odyssey"),
+        _in_film("Olivia Wilde", "The Invite")]},
+    {"name": "Actress, Drama", "nominees": [
+        _in_film("Emily Blunt", "Disclosure Day"),
+        _in_film("Jeon Do-yeon", "Possible Love"),
+        _in_film("Virginie Efira", "All of a Sudden"),
+        _in_film("Sandra Hüller", "Rose"),
+        _in_film("Renate Reinsve", "Fjord"),
+        _in_film("Léa Seydoux", "Gentle Monster")]},
+    {"name": "Actor, Drama", "nominees": [
+        _in_film("Matt Damon", "The Odyssey"),
+        _in_film("Pedro Pascal", "Behemoth!"),
+        _in_film("Robert Pattinson", "Primetime"),
+        _in_film("Andrew Scott", "Elsinore"),
+        _in_film("Sebastian Stan", "Fjord"),
+        _in_film("John Turturro", "The Only Living Pickpocket in New York")]},
+    {"name": "Actress, Musical or Comedy", "nominees": [
+        _in_film("Olivia Colman", "Wicker"),
+        _in_film("Hannah Einbinder", "Teenage Sex and Death at Camp Miasma"),
+        _in_film("Julianne Moore", "The Debut"),
+        _in_film("Inde Navarrette", "Obsession"),
+        _in_film("Olivia Wilde", "The Invite"),
+        _in_film("Zendaya", "The Drama")]},
+    {"name": "Actor, Musical or Comedy", "nominees": [
+        _in_film("Yura Borisov", "Artificial"),
+        _in_film("Tom Cruise", "Digger"),
+        _in_film("Ryan Gosling", "Project Hail Mary"),
+        _in_film("Anthony Ippolito", "I Play Rocky"),
+        _in_film("John Malkovich", "Wild Horse Nine"),
+        _in_film("Seth Rogen", "The Invite")]},
+    {"name": "Screenplay", "nominees": [
+        _film("La Bola Negra", "Javier Calvo, Javier Ambrossi and Alberto Conejero"),
+        _film("Possible Love", "Lee Chang-dong and Oh Jung-mi"),
+        _film("The Debut", "Jesse Eisenberg"),
+        _film("All of a Sudden", "Ryusuke Hamaguchi"),
+        _film("The Invite", "Will McCormack and Rashida Jones"),
+        _film("Wild Horse Nine", "Martin McDonagh")]},
+    {"name": "Animated Film", "nominees": [
+        _film("Coyote vs. Acme"), _film("Iron Boy"), _film("Ray Gunn"), _film("Tangles"), _film("Toy Story 5"),
+        _film("Wildwood")]},
+    {"name": "Non-English Language Film", "nominees": [
+        _film("All of a Sudden", "France"), _film("Fatherland", "Poland"),
+        _film("Fjord", "France, Norway and Romania"), _film("La Bola Negra", "Spain"), _film("Minotaur", "France"),
+        _film("Possible Love", "South Korea")]},
+    {"name": "Cinematic and Box Office Achievement",
+     "blurb": "For the year's biggest hits, so this one has eight nominees instead of six.",
+     "nominees": [
+         _film("Backrooms"), _film("Godzilla Minus Zero"), _film("Michael"), _film("Obsession"),
+         _film("The Odyssey"), _film("Spider-Man: Brand New Day"), _film("Toy Story 5"),
+         _film("You Can See Everything")]},
+    {"name": "TV Series, Drama", "nominees": [
+        _show("Carrie"), _show("The Diplomat"), _show("Furious"), _show("A Knight of the Seven Kingdoms"),
+        _show("The Pitt"), _show("Slow Horses")]},
+    {"name": "TV Series, Musical or Comedy", "nominees": [
+        _show("The Bear"), _show("Hacks"), _show("Margo's Got Money Troubles"),
+        _show("Only Murders in the Building"), _show("Spider-Noir"), _show("Widow's Bay")]},
+    {"name": "Limited Series, Anthology Series or TV Film", "nominees": [
+        _show("Bait"), _show("Beef"), _show("DTF St. Louis"), _show("East of Eden"), _show("Half Man"),
+        _show("Love Story: John F. Kennedy Jr. & Carolyn Bessette")]},
+    {"name": "Podcast", "nominees": [
+        {"name": "Conan O'Brien Needs a Friend"}, {"name": "Good Hang with Amy Poehler"},
+        {"name": "Las Culturistas with Matt Rogers and Bowen Yang"}, {"name": "The Mel Robbins Podcast"},
+        {"name": "SmartLess"}, {"name": "This American Life"}]},
+]
+
+
 _CLAIR = "Clair Obscur: Expedition 33"
 
 # The 69th Grammy Awards ballot: the four general awards, eight genre album categories and the video game
@@ -660,20 +754,21 @@ SHOWS = {
         "format": "Film and TV",
         "title": "Golden Globes 2027: date, nominations and your ballot",
         "search_title": "Golden Globes 2027: date, nominations, how to watch and a ballot",
-        "description": ("The 84th Golden Globes are on January 10, 2027. When nominations come out, who votes, "
-                        "what changed this year, where to watch and a free ballot to pick the winners."),
+        "description": ("The 84th Golden Globes are on January 10, 2027. The nominees in 15 film, TV and podcast "
+                        "categories, who votes, what changed this year, where to watch and a free ballot."),
         "lead": ("The 84th Golden Globes are on Sunday, January 10, 2027 at the Beverly Hilton, live on CBS and "
-                 "Paramount+. Nominations come out on Monday, December 7, and the ballot here opens once the list "
-                 "is checked and loaded."),
+                 "Paramount+. Nominations came out on Monday, December 7, and Christopher Nolan's The Odyssey is "
+                 "up for best drama, director and Matt Damon's performance. The ballot below is open: pick a winner "
+                 "in each of 15 categories and see your score after the show."),
         "published": "2026-11-12",
-        "reviewed": "2026-11-23",
+        "reviewed": "2026-12-07",
         "ceremony_day": "2027-01-10",
         "ceremony_at": "2027-01-11T00:00:00",
         "lock_label": "Sunday, January 10 at 4 p.m. Pacific",
         "watch": "CBS, streaming on Paramount+",
         "nominees_day": "2026-12-07",
         "nominees_label": "December 7, 2026",
-        "nominees_note": "Nominations are announced on Monday, December 7, 2026.",
+        "nominees_note": "Nominations were announced on Monday, December 7, 2026.",
         "dates": (
             ("TV and podcast nomination ballots sent", "November 16, 2026"),
             ("Film nomination ballots sent", "November 24, 2026"),
@@ -746,7 +841,7 @@ SHOWS = {
                 "Achievement award, for the year's biggest hits, is on the timetable again.",
             )),
         ),
-        "categories": [],
+        "categories": _GLOBES_2027,
         "last_year": {
             "heading": "Last year: the 83rd Golden Globes",
             "intro": (
@@ -790,8 +885,10 @@ SHOWS = {
         "faq": (
             ("When are the Golden Globes in 2027?",
              "Sunday, January 10, 2027, at the Beverly Hilton, live on CBS and Paramount+."),
-            ("When are the 2027 Golden Globe nominations?",
-             "Monday, December 7, 2026."),
+            ("When were the 2027 Golden Globe nominations?",
+             "Monday, December 7, 2026. The ballot on this page covers 15 of the categories: both best pictures, "
+             "director, the four film lead acting awards, screenplay, animated and non-English language film, box "
+             "office achievement, the three TV series awards and podcast."),
             ("Who votes for the Golden Globes?",
              "About 300 entertainment journalists from around the world. The count for the 2024 ceremony was 310 "
              "voters from 76 countries."),
@@ -799,6 +896,8 @@ SHOWS = {
              "Yes, until the ceremony starts on January 10. After that the ballot locks."),
         ),
         "sources": (
+            ("PBS NewsHour: the full list of 2027 nominees", "https://www.pbs.org/newshour/arts/heres-the-full-list-of-nominees-for-the-2027-golden-globes"),
+            ("AV Club: all of the 2027 nominees", "https://www.avclub.com/golden-globes-2027-full-list-of-nominees"),
             ("AwardsWatch: 2027 Golden Globes key dates", "https://awardswatch.com/2027-golden-globes-reveal-key-dates-adds-ai-rules-expands-podcast-pool/"),
             ("83rd Golden Globe Awards (Wikipedia)", "https://en.wikipedia.org/wiki/83rd_Golden_Globe_Awards"),
             ("Golden Globe Awards (Wikipedia)", "https://en.wikipedia.org/wiki/Golden_Globe_Awards"),
