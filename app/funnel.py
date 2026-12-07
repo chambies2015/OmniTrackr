@@ -319,6 +319,20 @@ GUEST = (
     ("predictions_signup_clicked", "Call it: Keep my calls pressed after joining"),
     ("predictions_claimed", "Call it: leagues or calls moved into a new account"),
     ("predictions_kept", "Call it: a member put their calls in their library"),
+    ("bracket_started", "Bracket: a first title added in the maker"),
+    ("bracket_made", "Bracket: a bracket made and its link handed out"),
+    ("bracket_remixed", "Bracket: a bracket made from someone else's titles"),
+    ("bracket_shared", "Bracket: a link copied or shared"),
+    ("bracket_saved", "Bracket: the picture saved"),
+    ("bracket_link_opened", "Bracket: a link opened by a visitor without an account"),
+    ("bracket_voted", "Bracket: a member's first vote in someone's bracket"),
+    ("bracket_voted_guest", "Bracket: a first vote from someone without an account"),
+    ("bracket_house_voted", "Bracket: a first vote in one of the site's own brackets"),
+    ("bracket_round_closed", "Bracket: a maker closed a round"),
+    ("bracket_finished", "Bracket: a maker closed the final"),
+    ("bracket_remix_clicked", "Bracket: Start from these pressed on a bracket"),
+    ("bracket_signup_clicked", "Bracket: sign-up pressed on a bracket"),
+    ("bracket_claimed", "Bracket: brackets made before sign-up moved into a new account"),
     ("collection_link_opened", "Lists: a share link opened by a visitor without an account"),
     ("collection_title_saved", "Lists: a title added to a library from someone's list"),
     ("collection_signup_clicked", "Lists: sign-up pressed from someone's list"),
@@ -451,7 +465,8 @@ CLIENT_EVENTS = {name for name, _ in EMAIL_FORM + EMAIL_SNAGS + EMAIL_RETURN + A
                  "know_me_sample_started", "know_me_sample_finished", "know_me_signup_clicked",
                  "our_year_started", "our_year_shared", "our_year_peeked", "our_year_saved", "our_year_signup_clicked",
                  "predictions_started", "predictions_shared", "predictions_peeked", "predictions_saved",
-                 "predictions_signup_clicked"}
+                 "predictions_signup_clicked", "bracket_started", "bracket_shared", "bracket_saved",
+                 "bracket_remix_clicked", "bracket_signup_clicked"}
 
 
 def record(event: str, request=None) -> bool:
