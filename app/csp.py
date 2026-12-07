@@ -1,9 +1,13 @@
 """
 Helpers for serving HTML with a strict nonce-based Content Security Policy.
 """
+from collections import OrderedDict
+import hashlib
 from html import escape
 from html.parser import HTMLParser
+import re
 import secrets
+import threading
 
 from fastapi.responses import HTMLResponse
 
@@ -76,6 +80,8 @@ def build_ad_csp(nonce: str) -> str:
 
 
 AD_LOADER_TAG = '<script src="/static/ad-loader.js"'
+# What secrets.token_urlsafe gives; any other nonce is parsed in directly, never swapped in.
+_URL_SAFE = re.compile(r"[A-Za-z0-9_-]+")
 
 
 def _safe_style_declarations(style: str) -> str | None:
@@ -224,8 +230,7 @@ class _CSPHTMLTransformer(HTMLParser):
             self.style_block_inserted = True
 
 
-def transform_html_for_csp(html: str, nonce: str, add_nonces: bool = True, extract_styles: bool = True,
-                           nonce_external_scripts: bool = False) -> str:
+def _transform(html: str, nonce: str, add_nonces: bool, extract_styles: bool, nonce_external_scripts: bool) -> str:
     transformer = _CSPHTMLTransformer(
         nonce, add_nonces=add_nonces, extract_styles=extract_styles,
         nonce_external_scripts=nonce_external_scripts,
@@ -233,6 +238,57 @@ def transform_html_for_csp(html: str, nonce: str, add_nonces: bool = True, extra
     transformer.feed(html)
     transformer.close()
     return "".join(transformer.output)
+
+
+# Every HTML response is parsed once to give its inline scripts and styles a fresh
+# nonce. Most pages are the same text on every request (guides, trackers, the
+# changelog), and parsing a long one took tens of milliseconds each time. So the
+# parse is done once with a stand-in nonce and kept; each request then swaps its own
+# nonce in for the stand-in. The nonce is only ever written as-is into attribute
+# values (it is URL-safe text, which escaping leaves alone), so the swapped copy is
+# exactly what parsing with the real nonce gives.
+_STAND_IN = "cspnonce" + secrets.token_hex(16)
+_CACHE_CHARS = 8 * 1024 * 1024
+_CACHE_ENTRY_LIMIT = 2 * 1024 * 1024
+_cache: "OrderedDict[tuple, str]" = OrderedDict()
+_cache_size = 0
+_cache_lock = threading.Lock()
+
+
+def clear_transform_cache() -> None:
+    global _cache_size
+    with _cache_lock:
+        _cache.clear()
+        _cache_size = 0
+
+
+def transform_html_for_csp(html: str, nonce: str, add_nonces: bool = True, extract_styles: bool = True,
+                           nonce_external_scripts: bool = False) -> str:
+    flags = (bool(add_nonces), bool(extract_styles), bool(nonce_external_scripts))
+    if len(html) > _CACHE_ENTRY_LIMIT or _STAND_IN in html or not _URL_SAFE.fullmatch(nonce or ""):
+        return _transform(html, nonce, *flags)
+    key = (hashlib.blake2b(html.encode("utf-8", "surrogatepass"), digest_size=20).digest(), len(html), flags)
+    with _cache_lock:
+        cached = _cache.get(key)
+        if cached is not None:
+            _cache.move_to_end(key)
+    if cached is None:
+        cached = _transform(html, _STAND_IN, *flags)
+        _remember(key, cached)
+    return cached.replace(_STAND_IN, nonce)
+
+
+def _remember(key: tuple, value: str) -> None:
+    global _cache_size
+    size = len(value)
+    with _cache_lock:
+        if key in _cache:
+            return
+        _cache[key] = value
+        _cache_size += size
+        while _cache_size > _CACHE_CHARS and _cache:
+            _, dropped = _cache.popitem(last=False)
+            _cache_size -= len(dropped)
 
 
 def add_nonce_to_inline_tags(html: str, nonce: str) -> str:
