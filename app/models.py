@@ -3305,3 +3305,50 @@ class WinterTrailWeek(Base):
     settled = Column(Boolean, nullable=False, default=False)
     reminded_at = Column(DateTime, nullable=True)
     created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+
+
+class RoadmapIdea(Base):
+    """An idea on the /roadmap vote (Dec 2026). New table only.
+
+    Ideas come from the site (``key`` set, written in app/roadmap.py) or from a member's suggestion
+    (``suggested_by``, waiting as ``pending`` until the site owner lets it on the ballot). Status runs
+    pending -> open -> building -> shipped, or ends at declined. ``round_month`` ("2026-12") is the vote
+    an idea won.
+    """
+    __tablename__ = "roadmap_ideas"
+
+    id = Column(Integer, primary_key=True, index=True)
+    key = Column(String(40), nullable=True, unique=True)
+    title = Column(String(80), nullable=False)
+    blurb = Column(Text, nullable=False)
+    status = Column(String(12), nullable=False, default="open", index=True)
+    suggested_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
+    round_month = Column(String(7), nullable=True)
+    shipped_link = Column(String(200), nullable=True)
+    shipped_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+
+
+class RoadmapVote(Base):
+    """A member backing one roadmap idea. Weight is not stored: a supporter's backing counts more
+    while their perks are on (see app/roadmap.py)."""
+    __tablename__ = "roadmap_votes"
+    __table_args__ = (UniqueConstraint("user_id", "idea_id", name="uq_roadmap_vote"),)
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    idea_id = Column(Integer, ForeignKey("roadmap_ideas.id", ondelete="CASCADE"), nullable=False, index=True)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+
+
+class RoadmapRound(Base):
+    """The result of one month's roadmap vote, written once when the month is over. ``idea_id`` is
+    NULL when nobody backed anything that month."""
+    __tablename__ = "roadmap_rounds"
+
+    id = Column(Integer, primary_key=True, index=True)
+    month = Column(String(7), nullable=False, unique=True)
+    idea_id = Column(Integer, ForeignKey("roadmap_ideas.id", ondelete="SET NULL"), nullable=True)
+    points = Column(Integer, nullable=False, default=0)
+    backers = Column(Integer, nullable=False, default=0)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)

@@ -1,0 +1,10 @@
+/* Roadmap vote card on the member home (roadmap-home.js). Uses the home card building blocks in member-look.css. */
+.roadmap-home__body { align-items: center; display: flex; gap: 16px; justify-content: space-between; }
+.roadmap-home__copy { min-width: 0; }
+.roadmap-home__mark { align-items: flex-end; display: inline-flex; flex: none; gap: 5px; height: 52px; padding: 4px; }
+.roadmap-home__mark span { background: linear-gradient(180deg, var(--primary, #8b5cf6), color-mix(in srgb, var(--primary, #8b5cf6) 40%, transparent)); border-radius: 6px 6px 3px 3px; display: block; width: 12px; }
+.roadmap-home__mark span:nth-child(1) { height: 45%; opacity: .55; }
+.roadmap-home__mark span:nth-child(2) { height: 100%; }
+.roadmap-home__mark span:nth-child(3) { height: 70%; opacity: .75; }
+.roadmap-home[data-status="won"] .roadmap-home__mark span { background: linear-gradient(180deg, #f59e0b, rgba(245, 158, 11, .35)); }
+@media (max-width: 480px) { .roadmap-home__mark { display: none; } }
