@@ -1884,6 +1884,30 @@ for route in predictions_router.router.routes:
             break
 app.include_router(predictions_router.router)
 
+from .routers import brackets as brackets_router
+# Brackets (Dec 2026): anyone with a link can vote without an account, so making one has a daily cap and
+# voting is limited per address. The site's own brackets take the most votes, hence the higher vote limit.
+BRACKET_LIMITS = {
+    "/api/bracket": {"POST": "10/minute;30/day"},
+    "/api/bracket/mine": {"GET": "30/minute"},
+    "/api/bracket/claim": {"POST": "10/minute"},
+    "/api/bracket/{ref}": {"GET": "60/minute", "DELETE": "10/minute"},
+    "/api/bracket/{ref}/vote": {"POST": "60/minute;600/day"},
+    "/api/bracket/{ref}/close": {"POST": "20/minute"},
+    "/bracket": {"GET": "60/minute"},
+    "/bracket/b/{token}": {"GET": "60/minute"},
+    "/bracket/{slug}": {"GET": "60/minute"},
+    "/bracket/b/{token}/card.png": {"GET": "30/minute"},
+    "/bracket/{slug}/card.png": {"GET": "30/minute"},
+}
+for route in brackets_router.router.routes:
+    rate = BRACKET_LIMITS.get(getattr(route, "path", None), {})
+    for method in getattr(route, "methods", set()) or set():
+        if method in rate:
+            bind_rate_limited_endpoint(route, limiter.limit(rate[method])(route.endpoint))
+            break
+app.include_router(brackets_router.router)
+
 from .routers import daily as daily_router
 rate_limited_daily_guess = limiter.limit("120/minute")(daily_router.daily_guess)
 rate_limited_daily_add = limiter.limit("30/minute")(daily_router.daily_add)

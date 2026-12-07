@@ -128,6 +128,8 @@ TITLES = {
     "our_year_answered": "Someone answered your group board",
     "prediction_joined": "Someone joined your Call it league",
     "prediction_settled": "One of your calls just got its answer",
+    "bracket_voted": "Someone voted in your bracket",
+    "bracket_won": "A bracket you voted in is decided",
     "weekly_question_new": "A new weekly question",
     "weekly_question_friend": "A friend answered the weekly question",
     "weekly_question_nod": "Someone liked your answer",
@@ -166,6 +168,9 @@ TOPICS = (
     ("predictions", "Call it", "When an answer comes in for one of your calls, and when someone joins a league you "
      "started.", True,
      ("prediction_settled", "prediction_joined")),
+    ("brackets", "Brackets", "When someone votes in a bracket you made, and when a bracket you voted in is "
+     "decided.", True,
+     ("bracket_voted", "bracket_won")),
     ("weekly_question", "The weekly question", "Monday's new question (only if you answered one of the last few), "
      "a friend answering after you, and likes on your answer.", True,
      ("weekly_question_new", "weekly_question_friend", "weekly_question_nod")),
