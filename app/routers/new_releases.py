@@ -24,7 +24,7 @@ from .discover import page
 from .if_you_liked import CSS_VERSION as LIKED_CSS_VERSION, GUEST_LIST_JS, JS_VERSION as LIKED_JS_VERSION, _details, _save_button
 
 router = APIRouter(tags=["new-releases"])
-CSS_VERSION = "20261101-releases-1"
+CSS_VERSION = "20261207-phone-1"
 SITE = "https://omnitrackr.xyz"
 HUB_TITLE = "Release guides: the new movies, shows, games, anime and books worth your time"
 HUB_DESCRIPTION = ("Month-by-month guides to new releases across movies, TV, games, anime and books, "
@@ -281,9 +281,30 @@ HUB_WAIT = (
 )
 
 
+def _hub_art(entry: dict, details: dict) -> str:
+    """The card's cover: the guide's first two posters fanned, or its first pick drawn in its format's colour."""
+    covers = []
+    for item in new_releases.picks(entry):
+        found = new_releases.pool_entry(item)
+        image = title_pages._safe_image(details.get(found["id"], {}).get("image")) if found else None
+        if image and image not in covers:
+            covers.append(image)
+        if len(covers) == 2:
+            break
+    if covers:
+        imgs = "".join(f'<img src="{_e(url)}" alt="" width="56" height="84" loading="lazy" decoding="async" '
+                       'referrerpolicy="no-referrer">' for url in covers)
+        return f'<span class="yl-card__art nr-hub-art nr-hub-art--covers">{imgs}</span>'
+    first = (new_releases.picks(entry) or [{}])[0]
+    return (f'<span class="yl-card__art nr-hub-art"><span class="yl-card__initial nr-hub-art__drawn" '
+            f'data-kind="{_e(first.get("kind", ""))}" aria-hidden="true">'
+            f'{_e(entry.get("hub_label", entry["period"])[:1])}</span></span>')
+
+
 @router.get(new_releases.BASE_PATH, include_in_schema=False)
-def release_guides_index():
+def release_guides_index(db: Session = Depends(get_db)):
     today = _today()
+    details = _details(db)
     live = new_releases.published(today)
     current = new_releases.current(today)
     cards = []
@@ -304,7 +325,7 @@ def release_guides_index():
         noun = new_releases.focus_words(entry)[1]
         cards.append(
             f'<li><a class="yl-card bo-card" href="{_e(new_releases.path(slug))}">'
-            f'<span class="yl-card__art"><span class="yl-card__initial" aria-hidden="true">{_e(entry.get("hub_label", entry["period"])[:1])}</span></span>'
+            f'{_hub_art(entry, details)}'
             f'<span class="yl-card__text"><span class="nr-card__label">{_e(label)}</span><strong>{_e(entry["name"])}</strong>'
             f'<span>{len(new_releases.picks(entry))} {_e(noun)}, including {_e(titles)}</span></span></a></li>'
         )

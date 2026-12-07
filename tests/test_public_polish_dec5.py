@@ -38,7 +38,7 @@ def test_sample_library_uses_the_reader_masthead(client):
 
 def test_terms_meta_row_keeps_its_date(client):
     html = client.get("/terms").text
-    assert re.search(r'<p class="reader-meta reader-meta--policy">Last Updated: [A-Z][a-z]+ \d{1,2}, \d{4} · \d+ min read</p>', html)
+    assert re.search(r'<p class="reader-meta reader-meta--policy">Last Updated: [A-Z][a-z]+ \d{1,2}, \d{4}&nbsp;· \d+ min read</p>', html)  # no-break space: keep_meta_dots
 
 
 def test_polish_css_and_versions():

@@ -78,7 +78,7 @@ def test_live_guides_get_the_layout(client):
 def test_monthly_edition_has_a_byline_and_contents(client):
     html = client.get("/discover/monthly/november-2026").text
     assert '<article class="trail-guide trail-edition">' in html
-    assert '<p class="guide-byline">By <a href="/about">OmniTrackr</a> · Updated <time datetime="2026-11-04">' in html
+    assert '<p class="guide-byline">By <a href="/about">OmniTrackr</a>&nbsp;· Updated <time datetime="2026-11-04">' in html  # no-break space: keep_meta_dots
     for target in ("essay", "start-here", "picks", "take-away", "save-picks"):
         assert f'<a href="#{target}">' in html
         assert f'id="{target}"' in html

@@ -69,11 +69,11 @@ def test_a_page_keeps_its_own_related_paragraph_above_the_cards(client):
 def test_reading_line_is_drawn_by_the_server(client):
     html = client.get("/movie-tracker").text
     header = html[html.index('<header class="content-header">'):html.index("</header>", html.index('<header class="content-header">'))]
-    assert re.search(r'<p class="reader-meta reader-meta--byline">By <a href="/about">OmniTrackr</a> · \d+ min read · Updated <time datetime="2026-11-17">November 17, 2026</time></p>', header)
+    assert re.search(r'<p class="reader-meta reader-meta--byline">By <a href="/about">OmniTrackr</a>&nbsp;· \d+ min read&nbsp;· Updated <time datetime="2026-11-17">November 17, 2026</time></p>', header)
     # Policy pages keep their own "Last Updated" line, with the reading time on the same row.
     privacy = client.get("/privacy").text
     # Any date: the Privacy page gets a new one whenever a section is added (Dec 5 2026 broke a fixed one).
-    assert re.search(r'<p class="reader-meta reader-meta--policy">Last Updated: [A-Z][a-z]+ \d{1,2}, 20\d\d · \d+ min read</p>', privacy)
+    assert re.search(r'<p class="reader-meta reader-meta--policy">Last Updated: [A-Z][a-z]+ \d{1,2}, 20\d\d&nbsp;· \d+ min read</p>', privacy)
     assert "<p>Last Updated:" not in privacy
 
 
