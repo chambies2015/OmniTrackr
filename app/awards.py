@@ -147,9 +147,9 @@ PENDING_WORDS = {
 
 
 # Once a show has started (is_locked), its own lead and description read wrong: "are on Thursday,
-# December 10", "the ballot below is open". From the lock on, the page uses these. The Globes and Oscars
-# words leave the ballot out, because their nominees weren't in the data when this was written and the
-# ballot section below says for itself whether there was one.
+# December 10", "the ballot below is open". From the lock on, the page uses these. The Oscars words leave
+# the ballot out, because its nominees weren't in the data when this was written and the ballot section
+# below says for itself whether there was one.
 AFTER_WORDS = {
     "the-game-awards-2026": {
         "lead": ("The Game Awards 2026 were on Thursday, December 10 at the Peacock Theater in Los Angeles. Grand "
@@ -160,9 +160,10 @@ AFTER_WORDS = {
     },
     "golden-globes-2027": {
         "lead": ("The 84th Golden Globes were on Sunday, January 10, 2027 at the Beverly Hilton, on CBS and "
-                 "Paramount+. Nominations came out on Monday, December 7."),
-        "description": ("The 84th Golden Globes were on January 10, 2027. Who votes, how the categories split, what "
-                        "changed this year and what the Globes say about the Oscars."),
+                 "Paramount+. Nominations came out on Monday, December 7, with The Odyssey up for best drama. "
+                 "Ballots here locked when the show began, and the winners are marked category by category below."),
+        "description": ("The 84th Golden Globes were on January 10, 2027. The nominees and winners in 15 film, TV and "
+                        "podcast categories, who votes and what the Globes say about the Oscars."),
     },
     "grammys-2027": {
         "lead": ("The 69th Grammy Awards were on Sunday, February 7, 2027 at Crypto.com Arena in Los Angeles, on ABC "
