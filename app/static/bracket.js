@@ -354,7 +354,8 @@
           source: source || null,
         });
         if (data.key) remember({ token: data.token, key: data.key, name: nameInput.value.trim() });
-        window.location.assign(`${data.path}?made=1`);
+        if (!TOKEN.test(data.token || '')) throw new Error('That didn\'t work. Try again in a moment.');
+        window.location.assign(`/bracket/b/${encodeURIComponent(data.token)}?made=1`);
       } catch (error) {
         makeButton.disabled = false;
         say(status, error.message, true);
@@ -400,19 +401,20 @@
           rows = [];
         }
       } else {
-        rows = readLinks().map(item => ({ path: `/bracket/b/${item.token}`, name: item.name || 'Your bracket' }));
+        rows = readLinks().map(item => ({ token: item.token, name: item.name || 'Your bracket' }));
       }
       list.replaceChildren();
-      rows.forEach(row => {
+      rows.filter(row => TOKEN.test(row.token || '')).forEach(row => {
         const item = el('li', 'bk-mine__item');
         const link = el('a', '', row.name || 'Your bracket');
-        link.href = row.path;
+        // Built from a checked token only, so nothing stored in the browser can become a link elsewhere.
+        link.href = `/bracket/b/${encodeURIComponent(row.token)}`;
         item.append(link);
         const note = row.champion ? `Won by ${row.champion}` : (row.round_name || (row.size ? `${row.size} titles` : ''));
         if (note) item.append(el('span', 'muted', note));
         list.append(item);
       });
-      box.hidden = rows.length === 0;
+      box.hidden = list.children.length === 0;
     }
 
     if (root.dataset.from) {
