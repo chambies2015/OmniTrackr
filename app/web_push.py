@@ -128,6 +128,8 @@ TITLES = {
     "our_year_answered": "Someone answered your group board",
     "prediction_joined": "Someone joined your Call it league",
     "prediction_settled": "One of your calls just got its answer",
+    "bracket_voted": "Someone voted in your bracket",
+    "bracket_won": "A bracket you voted in is decided",
 }
 
 # What members can switch on or off for their devices: (key, label, hint, on by default, types).
@@ -163,6 +165,9 @@ TOPICS = (
     ("predictions", "Call it", "When an answer comes in for one of your calls, and when someone joins a league you "
      "started.", True,
      ("prediction_settled", "prediction_joined")),
+    ("brackets", "Brackets", "When someone votes in a bracket you made, and when a bracket you voted in is "
+     "decided.", True,
+     ("bracket_voted", "bracket_won")),
     ("bingo", "December bingo", "When a friend who plays December bingo gets their first line or fills their "
      "whole card.", True,
      ("bingo_line", "bingo_full")),
