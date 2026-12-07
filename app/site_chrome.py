@@ -58,6 +58,7 @@ NAV_MENUS = (
     ("community", "Community", (
         ("reviews", "Member reviews", "/reviews", "Thoughtful reviews written by members"),
         ("discussions", "Discussions", "/discussions", "Talk about what you're watching, playing and reading"),
+        ("weekly-question", "The weekly question", "/weekly-question", "A new question every Monday, answered from your library"),
         ("collections", "Collections", "/collections/explore", "Themed lists people put together"),
         ("lists", "Shared lists & clubs", "/lists", "Plan what to watch or read with friends"),
         ("together", "Watch together", "/together", "A show or book with friends at the same weekly pace"),
@@ -127,6 +128,7 @@ FOOTER_GROUPS = (
     ("Community", (
         ("Member reviews", "/reviews"),
         ("Discussions", "/discussions"),
+        ("The weekly question", "/weekly-question"),
         ("Collections", "/collections/explore"),
         ("Shared lists & clubs", "/lists"),
         ("Watch together", "/together"),
