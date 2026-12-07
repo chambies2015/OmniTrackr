@@ -3305,3 +3305,58 @@ class WinterTrailWeek(Base):
     settled = Column(Boolean, nullable=False, default=False)
     reminded_at = Column(DateTime, nullable=True)
     created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+
+
+class Bracket(Base):
+    """A head-to-head bracket at /bracket (Dec 2026). New table only.
+
+    Someone picks 4, 8 or 16 titles and sends the link to a group chat. Everyone who opens
+    it votes on each matchup of the open round, with or without an account; when the round
+    closes (the maker closes it, or its timer runs out) the winners move on, until one title
+    is left. ``entrants`` is a JSON list of titles in seed order (title, kind, year, creator,
+    an allowlisted poster URL) and ``winners`` a JSON list per closed round of the winning
+    entrant indexes, so a bracket never reads anyone's library.
+
+    The site's own brackets (``slug`` set, no owner, no key) run on dates written in
+    app/brackets.py. Brackets made without an account have no owner: the browser that made
+    one holds an edit key, and the bracket stops working at ``expires_at``.
+    """
+    __tablename__ = "brackets"
+
+    id = Column(Integer, primary_key=True, index=True)
+    token = Column(String(32), nullable=False, unique=True, index=True)
+    slug = Column(String(60), nullable=True, unique=True)
+    owner_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=True, index=True)
+    # Keyed hash of the maker's browser cookie, only for capping brackets made without an account.
+    visitor = Column(String(64), nullable=True, index=True)
+    key_hash = Column(String(64), nullable=False)
+    name = Column(String(80), nullable=False)
+    size = Column(Integer, nullable=False)
+    entrants = Column(Text, nullable=False)
+    winners = Column(Text, nullable=False, default="[]")
+    round_index = Column(Integer, nullable=False, default=0)
+    # Hours each round stays open, or NULL when the maker closes rounds by hand.
+    round_hours = Column(Integer, nullable=True)
+    round_ends_at = Column(DateTime, nullable=True)
+    views = Column(Integer, nullable=False, default=0)
+    source_id = Column(Integer, nullable=True)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    updated_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    finished_at = Column(DateTime, nullable=True)
+    expires_at = Column(DateTime, nullable=True, index=True)
+
+
+class BracketVote(Base):
+    """One vote on one matchup of a bracket. ``voter`` is "u<user id>" for a member, or "v" and
+    the keyed hash of a browser cookie for anyone else, so nothing about a guest is kept."""
+    __tablename__ = "bracket_votes"
+    __table_args__ = (UniqueConstraint("bracket_id", "round_index", "match", "voter", name="uq_bracket_vote"),)
+
+    id = Column(Integer, primary_key=True, index=True)
+    bracket_id = Column(Integer, ForeignKey("brackets.id", ondelete="CASCADE"), nullable=False, index=True)
+    round_index = Column(Integer, nullable=False)
+    match = Column(Integer, nullable=False)
+    pick = Column(Integer, nullable=False)
+    voter = Column(String(80), nullable=False)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=True, index=True)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)

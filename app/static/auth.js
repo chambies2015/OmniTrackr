@@ -88,6 +88,8 @@ function validateDiscoverAuthReturn(value) {
     if (/^\/our-year(?:\/[A-Za-z0-9_-]{16,32})?$/.test(value)) return value;
     // Call it: the hub, or a league (where calls made before signing up are kept).
     if (/^\/predictions(?:\/[A-Za-z0-9_-]{16,32})?$/.test(value)) return value;
+    // Brackets: the maker, someone's bracket link, or one of the site's own brackets (where you voted before signing up).
+    if (/^\/bracket(?:\/b\/[A-Za-z0-9_-]{16,32}|\/[a-z0-9-]{1,60})?$/.test(value)) return value;
     // A supporter gift someone sent (opened once signed in), or the page for buying one.
     const gift = value.match(/^\/(?:gift\/[A-Z2-9]{4}-[A-Z2-9]{4}-[A-Z2-9]{4}|supporters\/gift)$/);
     if (gift && gift[0] === value) return value;

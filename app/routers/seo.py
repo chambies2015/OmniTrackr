@@ -70,6 +70,7 @@ CORE_SITEMAP_PATHS = (
     ("/know-me", "monthly", "0.6"),
     ("/tier-list", "monthly", "0.7"),
     ("/top-nine", "monthly", "0.7"),
+    ("/bracket", "monthly", "0.7"),
     ("/binge-calculator", "monthly", "0.7"),
     ("/if-you-liked", "monthly", "0.75"),
     ("/best-of", "weekly", "0.75"),
@@ -344,6 +345,11 @@ def _database_parts(db: Session) -> list[str]:
             f"<lastmod>{guide['reviewed']}</lastmod>"
             "<changefreq>monthly</changefreq><priority>0.7</priority></url>"
         )
+    # The site's own brackets: written pages anyone can vote in.
+    from ..bracket_house import HOUSE as HOUSE_BRACKETS
+    for slug in HOUSE_BRACKETS:
+        sitemap_parts.append(f"<url><loc>{base_url}/bracket/{slug}</loc><changefreq>daily</changefreq>"
+                             "<priority>0.7</priority></url>")
     # "In order" guides: hand-written, complete pages.
     from .. import in_order
     from ..in_order_guides import GUIDES as ORDER_GUIDES
@@ -728,6 +734,7 @@ Best-of-the-year lists at {base_url}/best-of pick the best new movies, TV shows,
 OmniTrackr Daily at {base_url}/daily is a free daily guessing game: one movie, TV show, anime, game, book or album a day, guessed from six clues, with past puzzles, answers and editors' notes at {base_url}/daily/archive.
 The tier list maker at {base_url}/tier-list ranks movies, TV shows, anime, games, books or albums from S to D in the browser and saves the board as an image; boards are never stored on the server.
 The top nine maker at {base_url}/top-nine turns the nine films, shows, games, albums, books and other titles someone loved most in a year into a 3x3 grid, with a 1080x1440 picture for a feed post, a 1080x1920 story picture and a link where friends tap the squares they have seen too. It works without an account.
+The bracket maker at {base_url}/bracket lets anyone put 4, 8 or 16 films, shows, games, albums or books head to head and send the link to a group; everyone votes on each matchup, round by round, until one title is left. The site runs its own brackets with written notes on every entrant, such as {base_url}/bracket/christmas-movies.
 The binge calculator at {base_url}/binge-calculator works out how many hours a TV show, anime, film series, book series, audiobook or game takes, and either the finish date at a chosen pace or the daily time needed to finish by a chosen date. "How long does it take" guides (for example {base_url}/binge-calculator/breaking-bad and {base_url}/binge-calculator/harry-potter) give hand-checked lengths season by season, book by book or film by film, with what the total leaves out. The break planner at {base_url}/break fills days off (Thanksgiving weekend, Christmas to New Year's, the US long weekends or any dates up to sixteen days) from a member's own library, day by day, with how much time each day has; its guide explains how to plan a long weekend of shows, films, books and games, and visitors can try it on a sample list.
 
 Automatically qualified member collections are browsable at {base_url}/collections/explore. Share-ready collections that miss the stricter discovery checks remain available only by direct link and stay outside the search index. Gallery collections are only listed in the sitemap and open to search engines once their owner has written about 150 words across the introduction and the notes. Version-bound reports can temporarily unlist a collection without deleting it.
