@@ -128,6 +128,9 @@ TITLES = {
     "our_year_answered": "Someone answered your group board",
     "prediction_joined": "Someone joined your Call it league",
     "prediction_settled": "One of your calls just got its answer",
+    "weekly_question_new": "A new weekly question",
+    "weekly_question_friend": "A friend answered the weekly question",
+    "weekly_question_nod": "Someone liked your answer",
 }
 
 # What members can switch on or off for their devices: (key, label, hint, on by default, types).
@@ -163,6 +166,9 @@ TOPICS = (
     ("predictions", "Call it", "When an answer comes in for one of your calls, and when someone joins a league you "
      "started.", True,
      ("prediction_settled", "prediction_joined")),
+    ("weekly_question", "The weekly question", "Monday's new question (only if you answered one of the last few), "
+     "a friend answering after you, and likes on your answer.", True,
+     ("weekly_question_new", "weekly_question_friend", "weekly_question_nod")),
     ("bingo", "December bingo", "When a friend who plays December bingo gets their first line or fills their "
      "whole card.", True,
      ("bingo_line", "bingo_full")),
@@ -799,8 +805,15 @@ def _hourly_jobs(session_factory) -> dict:
             db.rollback()
             logger.exception("Advent calendar reminders failed")
             doors = 0
+        try:
+            from . import weekly_question
+            questions = weekly_question.send_monday_bells(db)["sent"]
+        except Exception:
+            db.rollback()
+            logger.exception("Weekly question bells failed")
+            questions = 0
         return {"club_reminders": nudged, "caught_up": held["members"], "memories": remembered, "away": away,
-                "year_so_far": so_far, "awards": ballots, "advent": doors}
+                "year_so_far": so_far, "awards": ballots, "advent": doors, "weekly_question": questions}
     finally:
         db.close()
 

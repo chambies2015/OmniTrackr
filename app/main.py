@@ -1249,6 +1249,25 @@ for route in know_me_router.router.routes:
         if (path, method) in KNOW_ME_LIMITS:
             bind_rate_limited_endpoint(route, limiter.limit(KNOW_ME_LIMITS[(path, method)])(route.endpoint))
 app.include_router(know_me_router.router)
+from .routers import weekly_question as weekly_question_router
+# The weekly question: members only; answering and likes are writes, the library search is typed into.
+WEEKLY_QUESTION_LIMITS = {
+    ("/api/weekly-question", "GET"): "30/minute",
+    ("/api/weekly-question", "POST"): "12/minute",
+    ("/api/weekly-question", "DELETE"): "10/minute",
+    ("/api/weekly-question/library", "GET"): "60/minute",
+    ("/api/weekly-question/answers/{answer_id}/like", "PUT"): "60/minute",
+    ("/api/weekly-question/answers/{answer_id}/like", "DELETE"): "60/minute",
+    ("/api/weekly-question/home", "GET"): "30/minute",
+    ("/weekly-question", "GET"): "60/minute",
+    ("/weekly-question/{week}", "GET"): "60/minute",
+}
+for route in weekly_question_router.router.routes:
+    path = getattr(route, "path", None)
+    for method in getattr(route, "methods", None) or ():
+        if (path, method) in WEEKLY_QUESTION_LIMITS:
+            bind_rate_limited_endpoint(route, limiter.limit(WEEKLY_QUESTION_LIMITS[(path, method)])(route.endpoint))
+app.include_router(weekly_question_router.router)
 from .routers import year_fill as year_fill_router
 # Fill in your year: answers come one tap at a time; the emailed page works without signing in, so it is
 # limited per address like the check-in page.

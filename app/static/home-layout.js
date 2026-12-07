@@ -243,7 +243,7 @@
     '#homeNews': 'homeNews', '#advent': 'adventCard', '#on-your-services': 'onYourServices', '#together': 'togetherHome',
     '#swap': 'swapHome', '#break': 'breakHome', '#yearbook': 'yearbookHome', '#bingo': 'bingoHome',
     '#time-capsule': 'timeCapsuleHome', '#know-me': 'knowMeHome', '#winter-quests': 'winterQuestsHome',
-    '#roadmap': 'roadmapHome',
+    '#roadmap': 'roadmapHome', '#weekly-question': 'weeklyQuestionHome',
   };
   // Shown now and then under their own rules (first week only, a few times a year): never tucked.
   const ALWAYS = new Set(['weekOne', 'stayPosted', 'supportAsk']);
@@ -330,6 +330,8 @@
     if (id === 'timeCapsuleHome') return unit.dataset.status === 'new';
     // Roadmap vote: an idea the member backed just won or shipped, or the month's vote closes within a week.
     if (id === 'roadmapHome') return ['won', 'closing'].includes(unit.dataset.status);
+    // The weekly question: not answered yet this week, or friends answered since the member last looked.
+    if (id === 'weeklyQuestionHome') return ['new', 'news'].includes(unit.dataset.status);
     // Taste quiz: someone put a score on the member's board since they last looked.
     if (id === 'knowMeHome') return unit.dataset.status === 'new';
     // December bingo: a card the member started stays in view through December (the offer to start one waits its turn).

@@ -1,0 +1,15 @@
+/* The weekly question card on the member home (weekly-question-home.js). Uses the home card building blocks in
+   member-look.css for the eyebrow, line and buttons; this adds the big question mark. */
+.wq-home__body { align-items: center; display: flex; gap: 16px; justify-content: space-between; }
+.wq-home__copy { min-width: 0; }
+#weeklyQuestionHomeTitle { line-height: 1.25; text-wrap: balance; }
+.wq-home__mark {
+  align-items: center; background: linear-gradient(145deg, #ffb347, #ff6f91); border-radius: 18px;
+  box-shadow: 0 6px 16px rgba(255, 111, 145, .28); color: #2a1030; display: flex; flex: 0 0 auto;
+  font: 800 2.1rem/1 Georgia, "Times New Roman", serif; height: 56px; justify-content: center; transform: rotate(-6deg);
+  width: 56px;
+}
+#weeklyQuestionHome[data-status="done"] .wq-home__mark { background: linear-gradient(145deg, #59d4b8, #6c8dff); transform: rotate(4deg); }
+@media (max-width: 480px) {
+  .wq-home__mark { border-radius: 14px; font-size: 1.6rem; height: 42px; width: 42px; }
+}
