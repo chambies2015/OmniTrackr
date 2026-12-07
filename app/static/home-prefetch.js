@@ -94,6 +94,7 @@
     ['library-recommenders', '/library/recommenders?category=movies'],
     ['time-capsule', '/api/time-capsule/home'],
     ['know-me', '/api/know-me/home'],
+    ['weekly-question', '/api/weekly-question/home'],
     ['yearbook', '/api/yearbook/home'],
     ['next-up-suggestions', '/next-up/suggestions'],
   ];

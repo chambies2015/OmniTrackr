@@ -3407,3 +3407,43 @@ class RoadmapRound(Base):
     points = Column(Integer, nullable=False, default=0)
     backers = Column(Integer, nullable=False, default=0)
     created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+
+
+class WeeklyQuestionAnswer(Base):
+    """A member's answer to one week's question (Dec 2026, app/weekly_question.py). One per member per week.
+
+    New table only. The title is a copy of the library row as it was when they answered (``category`` and
+    ``item_id`` say which row), so a later edit or delete in the library leaves the answer as it was. ``visibility``
+    is "friends" (their friends see it with their name) or "members" (any signed-in member does). ``seen_at`` is
+    when the member last looked at the week's answers, for the home card's "new from friends" line.
+    """
+    __tablename__ = "weekly_question_answers"
+    __table_args__ = (UniqueConstraint("user_id", "week_start", name="uq_weekly_question_answer"),)
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    week_start = Column(Date, nullable=False, index=True)
+    question_key = Column(String(40), nullable=False, default="")
+    category = Column(String(20), nullable=False)
+    item_id = Column(Integer, nullable=True)
+    title = Column(String(200), nullable=False)
+    year = Column(Integer, nullable=True)
+    creator = Column(String(120), nullable=True)
+    image = Column(String(500), nullable=True)
+    note = Column(String(200), nullable=False, default="")
+    visibility = Column(String(10), nullable=False, default="friends")
+    nods = Column(Integer, nullable=False, default=0)
+    seen_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    updated_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+
+
+class WeeklyQuestionNod(Base):
+    """One member saying "good one" to someone else's weekly answer. Gone with the answer or either member."""
+    __tablename__ = "weekly_question_nods"
+    __table_args__ = (UniqueConstraint("answer_id", "user_id", name="uq_weekly_question_nod"),)
+
+    id = Column(Integer, primary_key=True, index=True)
+    answer_id = Column(Integer, ForeignKey("weekly_question_answers.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)

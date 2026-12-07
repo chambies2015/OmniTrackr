@@ -113,6 +113,7 @@
   <link rel="stylesheet" href="/static/time-capsule-home.css?v=20261203-capsule-1">
   <link rel="stylesheet" href="/static/roadmap-home.css?v=20261207-roadmap-1">
   <link rel="stylesheet" href="/static/know-me-home.css?v=20261204-knowme-1">
+  <link rel="stylesheet" href="/static/weekly-question-home.css?v=20261207-wq-1">
   <link rel="stylesheet" href="/static/weekly-preview.css?v=20261118-peek-1">
   <link rel="stylesheet" href="/static/picked-for-you.css?v=20261103-picks-1">
   <link rel="stylesheet" href="/static/review-inbox.css?v=20261104-review-inbox-1">
@@ -883,6 +884,19 @@
           <p id="rankDuelStatus" class="rank-status" role="status" aria-live="polite"></p>
         </section>
         <p class="home-board__group" data-home-group="friends" hidden>With friends</p>
+        <!-- The weekly question: this week's question until the member answers, then friends' answers that came in
+             since they last looked (weekly-question-home.js, app/weekly_question.py). -->
+        <section id="weeklyQuestionHome" class="wq-home" aria-labelledby="weeklyQuestionHomeTitle" hidden>
+          <div class="wq-home__body">
+            <div class="wq-home__copy">
+              <p id="weeklyQuestionHomeEyebrow" class="home-card__eyebrow">The weekly question</p>
+              <h2 id="weeklyQuestionHomeTitle">This week's question</h2>
+              <p id="weeklyQuestionHomeLine" class="home-card__summary"></p>
+              <div id="weeklyQuestionHomeActions" class="home-card__actions"></div>
+            </div>
+            <span class="wq-home__mark" aria-hidden="true">?</span>
+          </div>
+        </section>
         <!-- Watch together: plans the member shares with friends, where everyone is this week, and a button
              that moves them one episode or chapter on (together-home.js). Only shown with a plan running. -->
         <section id="togetherHome" class="together-home" aria-labelledby="togetherHomeTitle" hidden>
@@ -2895,9 +2909,9 @@
     </form>
   </dialog>
   <!-- Starts the home cards' requests before the scripts below run (static/home-prefetch.js). -->
-  <script src="/static/home-prefetch.js?v=20261205-wqsweep-1"></script>
+  <script src="/static/home-prefetch.js?v=20261207-weekly-q-1"></script>
   <script src="./credentials.js"></script>
-  <script src="./auth.js?v=20261207-bracket-1"></script>
+  <script src="./auth.js?v=20261207-weekly-q-1"></script>
   <script src="/static/import-studio.js?v=20261204-progress-1"></script>
   <script src="/static/progress.js?v=20261030-audiobooks-1"></script>
   <script src="/static/episodes.js?v=20261116-stay-1"></script>
@@ -2909,7 +2923,7 @@
   <script src="/static/picked-for-you.js?v=20261103-picks-1"></script>
   <script src="/static/home-hero.js?v=20261122-member-look-1"></script>
   <script src="/static/home-today.js?v=20261123-friends-1"></script>
-  <script src="/static/home-layout.js?v=20261207-roadmap-1"></script>
+  <script src="/static/home-layout.js?v=20261207-weekly-q-1"></script>
   <script src="/static/for-you.js?v=20261120-streamline-1"></script>
   <script src="/static/review-inbox.js?v=20261106-sweep-1"></script>
   <script src="/static/title-links.js?v=20261122-streaming-1"></script>
@@ -2950,6 +2964,7 @@
   <script src="/static/time-capsule-home.js?v=20261203-capsule-1" defer></script>
   <script src="/static/roadmap-home.js?v=20261207-roadmap-1" defer></script>
   <script src="/static/know-me-home.js?v=20261204-knowme-1" defer></script>
+  <script src="/static/weekly-question-home.js?v=20261207-wq-1" defer></script>
   <script src="/static/year-in-review-entry.js?v=20261126-fill-1" defer></script>
   <script src="/static/guest-list.js?v=20261128-bar-clear-1"></script>
   <script src="/static/taste-quiz.js?v=20261030-audiobooks-1" defer></script>
