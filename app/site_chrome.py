@@ -66,6 +66,7 @@ NAV_MENUS = (
         ("know-me", "How well do they know you?", "/know-me", "A quiz written from your library for family and friends"),
         ("our-year", "Our year", "/our-year", "The group chat answers the same questions about the year"),
         ("predictions", "Call it 2027", "/predictions", "Predict the year's big winners and play against friends"),
+        ("roadmap", "Roadmap vote", "/roadmap", "Back the ideas you want built next"),
         ("supporters", "Supporters", "/supporters", "The people who keep the site running"),
     )),
 )

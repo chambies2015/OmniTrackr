@@ -1696,6 +1696,22 @@ for route in hosting_calendar_router.router.routes:
             bind_rate_limited_endpoint(route, limiter.limit(limit)(route.endpoint))
 app.include_router(hosting_calendar_router.router)
 
+from .routers import roadmap as roadmap_router
+# The roadmap vote: a backing or a suggestion is one row per press.
+ROADMAP_LIMITS = {
+    ("/roadmap/back", "POST"): "30/minute",
+    ("/roadmap/unback", "POST"): "30/minute",
+    ("/roadmap/suggest", "POST"): "5/minute",
+    ("/roadmap/owner", "POST"): "60/minute",
+    ("/api/roadmap/home", "GET"): "60/minute",
+}
+for route in roadmap_router.router.routes:
+    for method in getattr(route, "methods", set()) or ():
+        limit = ROADMAP_LIMITS.get((getattr(route, "path", None), method))
+        if limit:
+            bind_rate_limited_endpoint(route, limiter.limit(limit)(route.endpoint))
+app.include_router(roadmap_router.router)
+
 from .routers import advent_calendar as advent_calendar_router
 # The card loads with the dashboard; a door opens with one tap.
 ADVENT_LIMITS = {
@@ -2363,14 +2379,6 @@ async def demo_page(request: Request):
 @app.get("/media-tracking", tags=["public"])
 async def media_tracking_page(request: Request):
     response = strict_template_response("media_tracking.html", request)
-    if response:
-        return response
-    raise HTTPException(status_code=404, detail="Page not found")
-
-
-@app.get("/roadmap", tags=["public"])
-async def roadmap_page(request: Request):
-    response = strict_template_response("roadmap.html", request)
     if response:
         return response
     raise HTTPException(status_code=404, detail="Page not found")
