@@ -843,7 +843,7 @@ def left_out(plan: models.BreakPlan) -> list[tuple[str, int]]:
     found = []
     for entry in raw if isinstance(raw, list) else []:
         category, _, item_id = str(entry).partition(":")
-        if category in CATEGORIES and item_id.isdigit():
+        if category in CATEGORIES and item_id.isascii() and item_id.isdigit():
             found.append((category, int(item_id)))
     return found
 

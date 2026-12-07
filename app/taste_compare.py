@@ -213,7 +213,7 @@ def _entries(db: Session, owner: models.User, ids: Iterable[str]) -> dict[str, t
     wanted: dict[str, set[int]] = {}
     for card_id in ids:
         category, _, raw = str(card_id).partition(":")
-        if category in allowed and raw.isdigit() and len(raw) <= 10:
+        if category in allowed and raw.isascii() and raw.isdigit() and len(raw) <= 10:
             wanted.setdefault(category, set()).add(int(raw))
     found = {}
     for category, entry_ids in wanted.items():

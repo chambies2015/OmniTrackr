@@ -70,8 +70,9 @@
 .public-reader .rm-owner { border-top: 2px dashed var(--site-border-strong); padding-top: 12px; }
 .public-reader .public-section ul.rm-owner__list { display: grid; gap: 10px; list-style: none; padding: 0; }
 .public-reader .rm-owner__list li { background: var(--site-surface); border-radius: 12px; padding: 10px 12px; }
-.public-reader .rm-form--owner { margin: 6px 8px 0 0; }
-.public-reader .rm-form--owner input { background: var(--reader-card); border: 1px solid var(--site-border-strong); border-radius: 8px; color: var(--site-text); font: inherit; padding: 6px 8px; }
+.public-reader .rm-owner__acts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; margin-top: 8px; }
+.public-reader .rm-form--owner { flex-wrap: wrap; margin: 0; max-width: 100%; }
+.public-reader .rm-form--owner input { background: var(--reader-card); border: 1px solid var(--site-border-strong); border-radius: 8px; color: var(--site-text); font: inherit; padding: 6px 8px; min-width: 0; flex: 1 1 140px; }
 @media (max-width: 560px) {
   .public-reader .rm-idea { padding: 14px; }
   .public-reader .rm-idea__foot { align-items: stretch; flex-direction: column; }

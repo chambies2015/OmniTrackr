@@ -476,7 +476,7 @@ def best_of_index(user=Depends(get_optional_current_user), db: Session = Depends
 
 @router.get(best_of.BASE_PATH + "/{year}", include_in_schema=False)
 def best_of_year(year: str):
-    if not year.isdigit():
+    if not (year.isascii() and year.isdigit()):
         # /best-of/movies, typed or guessed: the newest edition's list for that format, when there is one.
         slug = best_of.find(best_of.years()[0], year.lower()[:20])
         if slug is None:

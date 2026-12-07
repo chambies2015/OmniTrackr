@@ -645,7 +645,7 @@ async def token_answer(token: str, request: Request, db: Session = Depends(get_d
     if pick:
         return _token_big_answer(db, user, data, pick, choice)
     size = len(data["items"])
-    if not raw_item.isdigit() or int(raw_item) >= size:
+    if not (raw_item.isascii() and raw_item.isdigit()) or int(raw_item) >= size:
         return _private(RedirectResponse(_here("?r=1"), status_code=303))
     index = int(raw_item)
     category, item_id = data["items"][index]
@@ -658,7 +658,7 @@ async def token_answer(token: str, request: Request, db: Session = Depends(get_d
     answer, month = choice, None
     if choice.startswith("month-"):
         raw = choice[len("month-"):]
-        if not raw.isdigit():
+        if not (raw.isascii() and raw.isdigit()):
             return _private(RedirectResponse(target, status_code=303))
         answer, month = "month", int(raw)
     if answer not in year_fill.ANSWERS:
@@ -693,7 +693,7 @@ def _token_big_answer(db: Session, user: models.User, data: dict, pick: str, cho
     answer, month = choice, None
     if choice.startswith("month-"):
         raw = choice[len("month-"):]
-        if not raw.isdigit():
+        if not (raw.isascii() and raw.isdigit()):
             return _private(RedirectResponse(target, status_code=303))
         answer, month = "month", int(raw)
     if answer not in year_catchup.ANSWERS:
