@@ -747,6 +747,11 @@ class RecommendationRequest(Base):
     status = Column(String, nullable=False, default="open", index=True)
     expires_at = Column(DateTime, nullable=False, index=True)
     created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    # The member's one "Recommend me something" link (Dec 2026): it never expires and only
+    # fills up while too many replies wait unanswered. Every older postcard reads FALSE.
+    standing = Column(Boolean, nullable=False, default=False)
+    # Shown as a button on the member's public profile (standing link only).
+    on_profile = Column(Boolean, nullable=False, default=False)
 
     owner = relationship("User", back_populates="recommendation_requests")
     submissions = relationship("RecommendationSubmission", back_populates="request", cascade="all, delete-orphan")
@@ -766,6 +771,10 @@ class RecommendationSubmission(Base):
     reason = Column(String, nullable=False)
     status = Column(String, nullable=False, default="pending", index=True)
     accepted_item_id = Column(Integer, nullable=True)
+    # Picked from the title search on the guest page (Dec 2026); typed titles leave them empty.
+    year = Column(Integer, nullable=True)
+    creator = Column(String, nullable=True)
+    image = Column(String, nullable=True)
     created_at = Column(DateTime, nullable=False, default=datetime.utcnow, index=True)
 
     request = relationship("RecommendationRequest", back_populates="submissions")
