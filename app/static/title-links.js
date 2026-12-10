@@ -227,13 +227,19 @@
       const cell = row.cells && row.cells[1];
       if (!button || !cell || cell.querySelector('a.title-page-link, input')) return;
       const title = button.dataset[titleKey];
-      if (!title || cell.textContent.trim() !== title.trim()) return;
+      // TV and anime rows keep their episode buttons in the title cell, so only the
+      // cell's own text is the title. Comparing the whole cell skipped every show with
+      // an episode row, about half a TV library.
+      const words = Array.from(cell.childNodes).filter(node => node.nodeType === 3);
+      const text = words.map(node => node.textContent).join('');
+      if (!title || !words.length || text.trim() !== title.trim()) return;
       const link = document.createElement('a');
       link.className = 'title-page-link';
       link.href = titlePath(kind, title, button.dataset[yearKey]);
-      link.textContent = cell.textContent;
+      link.textContent = text.trim();
       link.title = 'Trailer, details and reviews';
-      cell.replaceChildren(link);
+      words[0].replaceWith(link);
+      words.slice(1).forEach(node => node.remove());
     });
   }
 

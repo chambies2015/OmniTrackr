@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from ..integer_bounds import PositiveDatabaseId
 from .. import episodes, image_sizes, models, schemas, streaming_services, title_origins
 from ..dependencies import get_current_user, get_db
+from ..progress import serialize_checkpoint
 
 router = APIRouter(prefix="/library", tags=["library"])
 # category: model, response schema, label, completion field, category-search fields
@@ -110,6 +111,9 @@ def search_library(
                             "status": status, "score": score, "image": _search_image(cover)})
     matches.sort(key=lambda item: (item["score"], item["title"].lower(), item["tab"], item["id"]))
     return [{key: value for key, value in item.items() if key != "score"} for item in matches[:8]]
+
+
+CHECKPOINT_ROWS = {"books", "manga", "podcasts", "audiobooks"}
 
 
 @router.get("/page/{category}")
@@ -213,11 +217,25 @@ def library_page(
         found = episodes.progress_map(db, current_user.id, category, items)
         for row in rows:
             row["episode_progress"] = found.get(row["id"])
+    if category in CHECKPOINT_ROWS and rows:
+        # Where the member stopped, so a book in progress shows "Last read · Page 120" and an
+        # Update button on its row (TV and anime rows already show their episode buttons).
+        checkpoint = models.ProgressCheckpoint
+        saved = {entry.item_id: entry for entry in db.query(checkpoint).filter(
+            checkpoint.user_id == current_user.id,
+            checkpoint.category == category,
+            checkpoint.item_id.in_([row["id"] for row in rows]),
+            checkpoint.unit.is_not(None),
+        ).all()}
+        for row in rows:
+            row["progress"] = serialize_checkpoint(saved.get(row["id"]))
     labels = tags_for(db, current_user.id, category, [row["id"] for row in rows])
     origins = title_origins.origins_for(db, current_user.id, category, [row["id"] for row in rows])
     for row in rows:
         row["tags"] = labels.get(row["id"], [])
         row["origin"] = origins.get(row["id"])
+        # A lighter copy of the cover for the rows; poster_url/cover_art_url stay as stored.
+        row["cover_thumb"] = image_sizes.library_cover(row.get("poster_url") or row.get("cover_art_url"))
     return {"items": rows, "total": total, "offset": offset, "limit": limit}
 
 

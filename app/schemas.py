@@ -1384,6 +1384,8 @@ class NextUpSuggestion(BaseModel):
     title: str
     category_label: str
     image: Optional[str] = None
+    # A lighter copy of the cover for the small suggestion tile; `image` stays the stored cover.
+    image_small: Optional[str] = None
 
 
 class NextUpFinished(BaseModel):

@@ -292,7 +292,10 @@
     const nextUp = cell.querySelector('[data-action="add-next-up"]');
     if (!nextUp) return;
     const titleCell = row && row.cells && row.cells[1];
-    const title = titleCell ? titleCell.textContent.trim() : '';
+    // The title cell can also hold the episode row or the title page link; only the title counts.
+    const link = titleCell && titleCell.querySelector(':scope > a.title-page-link');
+    const title = !titleCell ? '' : (link ? link.textContent
+      : Array.from(titleCell.childNodes).filter(node => node.nodeType === 3).map(node => node.textContent).join('')).trim();
     const recommend = el('button', 'action-btn', 'Recommend');
     recommend.type = 'button';
     recommend.dataset.friendRecOpen = '';

@@ -40,7 +40,7 @@ def test_home_summary_counts_each_format_and_the_latest_covers(authenticated_cli
     # Newest first, only real http(s) covers, never another member's titles.
     assert [item["title"] for item in data["recent"]] == ["Project Hail Mary", "Arrival"]
     assert data["recent"][0] == {"id": data["recent"][0]["id"], "category": "books", "title": "Project Hail Mary",
-                                 "image": "https://example.com/phm.jpg"}
+                                 "image": "https://example.com/phm.jpg", "image_small": None}
 
 
 def test_home_summary_is_private_to_the_member(client):

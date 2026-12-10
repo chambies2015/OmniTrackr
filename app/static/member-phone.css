@@ -316,3 +316,56 @@ body.app-shell .modal-overlay { box-sizing: border-box; }
   /* Journal: "Import your diary with its dates". */
   body.app-shell .activity-diary__link { margin-block: -10px; padding-block: 10px; }
 }
+
+/* ---------- Library on phones (Dec 10 2026) ---------- */
+/* On List cards the rating button and the "year · seasons" line share one line instead
+   of two, so a card is closer to the cover's height. Shelf covers are too narrow for both. */
+@media (max-width: 760px) {
+  body.app-shell:not(.library-view-shelf) .library-section:not(#lv) .library-table.mobile-library tbody tr:not(:has(input, textarea, select)) td.library-cell[data-card-field="rating"] {
+    align-items: baseline;
+    column-gap: 8px;
+    display: flex;
+    flex-wrap: wrap;
+    min-width: 0;
+    row-gap: 0;
+  }
+  body.app-shell:not(.library-view-shelf) .library-section:not(#lv) .library-table.mobile-library tbody tr:not(:has(input, textarea, select)) td.library-cell[data-card-field="rating"] .library-card-meta {
+    flex: 0 1 auto;
+    margin: 0;
+    min-width: 0;
+    padding: 0;
+  }
+  body.app-shell:not(.library-view-shelf) .library-section:not(#lv) .library-table.mobile-library tbody tr:not(:has(input, textarea, select)) td.library-cell[data-card-field="rating"] .library-card-meta:not(:empty)::before {
+    content: "·";
+    margin-right: 8px;
+    opacity: .7;
+  }
+  /* +E1 and Episodes look 32px tall; the tap reaches 40 without moving anything. */
+  body.app-shell .library-table .episode-actions button { position: relative; }
+  body.app-shell .library-table .episode-actions button::after {
+    content: "";
+    inset: -4px 0;
+    position: absolute;
+  }
+}
+
+/* Books, manga, podcasts and audiobooks in progress: "Last read · Page 120" and Update. */
+body.app-shell .library-table .library-progress-row { align-items: center; display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 6px; }
+body.app-shell .library-table .library-progress-row .progress-checkpoint { color: var(--fg-secondary); font-size: .8rem; font-weight: 500; }
+body.app-shell .library-table .library-progress-row .progress-update {
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+  font: inherit;
+  font-size: .78rem;
+  font-weight: 600;
+  line-height: 1.2;
+  min-height: 32px;
+  padding: 5px 12px;
+  position: relative;
+}
+body.app-shell .library-table .library-progress-row .progress-update::after { content: ""; inset: -4px 0; position: absolute; }
+body.app-shell .library-table .library-progress-row .progress-update:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+@media (min-width: 1025px) {
+  body.app-shell:not(.library-view-shelf) .library-table .library-progress-row { margin-top: 4px; }
+}

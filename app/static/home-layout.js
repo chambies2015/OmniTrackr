@@ -51,13 +51,19 @@
     };
     if (!image) { letter(); return; }
     const img = el('img');
-    img.src = image;
+    // A lighter copy first (image_small); the stored cover if that copy fails, then the letter.
+    const small = typeof item.image_small === 'string' && /^https:\/\//.test(item.image_small) ? item.image_small : '';
+    img.src = small || image;
     img.alt = '';
     img.decoding = 'async';
     img.referrerPolicy = 'no-referrer';
     img.width = 96;
     img.height = 144;
-    img.addEventListener('error', () => { img.remove(); letter(); }, { once: true });
+    img.addEventListener('error', function failed() {
+      if (small && img.getAttribute('src') === small) { img.src = image; return; }
+      img.removeEventListener('error', failed);
+      img.remove(); letter();
+    });
     holder.appendChild(img);
   }
 
