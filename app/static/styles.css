@@ -1126,6 +1126,9 @@ body {
 .recme-state { color: var(--fg-secondary); font-size: .84rem; margin: 10px 0 0; }
 .recme-state strong { color: var(--fg); }
 .postcard-reply__body { display: flex; gap: 14px; align-items: flex-start; }
+/* A long title, name or note with no spaces pushed the inbox to 2400px on a phone. */
+.postcard-reply__text { flex: 1 1 auto; min-width: 0; }
+.postcard-request, .postcard-reply, .postcard-invitation { min-width: 0; overflow-wrap: anywhere; }
 .postcard-reply__cover { flex: none; width: 64px; height: 92px; border-radius: 8px; object-fit: cover; background: linear-gradient(160deg, rgba(139,92,246,.45), rgba(15,118,110,.35)); }
 .postcard-reply__body h4 { margin-top: 4px; }
 .postcard-reply__creator { margin: 0; color: var(--fg-secondary); font-size: .84rem; }
