@@ -87,6 +87,7 @@
     ['backlog-draw', `/api/backlog-draw?today=${today}`],
     ['your-week', `/api/your-week?tz=${tz}`],
     ['rankings', '/api/rankings/card'],
+    ['recommend-me', '/api/recommend-me/home'],
     ['taste-match', '/api/taste-match/friends'],
     ['supporter', '/api/supporter'],
     ['library-tags', '/library/tags?category=movies'],

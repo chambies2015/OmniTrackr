@@ -207,8 +207,9 @@
       send.disabled = true;
       say('Sending…');
       try {
+        // Same-origin, so a member sending a pick hears later if it was taken.
         const response = await fetch(`/recommendations/public/${encodeURIComponent(token)}`, {
-          method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
+          method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload),
         });
         const data = await response.json().catch(() => ({}));
         if (!response.ok) {
