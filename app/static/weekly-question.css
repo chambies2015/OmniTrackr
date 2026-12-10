@@ -36,7 +36,7 @@
 
 /* ---------------------------------------------------------------- covers */
 .wq-cover {
-  aspect-ratio: 2 / 3; background: var(--site-bg-3); border-radius: 10px; display: block; flex: 0 0 auto; overflow: hidden;
+  align-self: flex-start; aspect-ratio: 2 / 3; background: var(--site-bg-3); border-radius: 10px; display: block; flex: 0 0 auto; overflow: hidden;
   width: 64px;
 }
 .wq-cover img { display: block; height: 100%; object-fit: cover; width: 100%; }
@@ -110,7 +110,10 @@
   padding: 14px;
 }
 .wq-answer--me { border-color: rgba(255, 111, 145, .45); }
-.wq-answer__body { display: grid; gap: 2px; min-width: 0; }
+.wq-answer__body { display: grid; flex: 1 1 auto; gap: 2px; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+/* Titles, names and notes can be one long unbroken word; without this they push the page sideways on a phone. */
+.wq-answer__who, .wq-answer__title, .wq-chosen__title, .wq-tally__title, .wq-past__q, .wq-past__a, .wq-friends,
+.wq-hero h1 { overflow-wrap: anywhere; }
 .wq-answer__by { align-items: center; display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
 .wq-answer__who { color: var(--site-text); font-weight: 800; text-decoration: none; }
 a.wq-answer__who:hover { text-decoration: underline; }

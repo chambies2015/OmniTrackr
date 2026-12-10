@@ -293,19 +293,29 @@ def clean_note(value) -> str:
     return text
 
 
-def mine(db: Session, user_id: int, monday: date) -> Optional[models.WeeklyQuestionAnswer]:
-    return db.query(models.WeeklyQuestionAnswer).filter(
-        models.WeeklyQuestionAnswer.user_id == user_id, models.WeeklyQuestionAnswer.week_start == monday).first()
+def mine(db: Session, user_id: int, monday: date, *, lock: bool = False) -> Optional[models.WeeklyQuestionAnswer]:
+    query = db.query(models.WeeklyQuestionAnswer).filter(
+        models.WeeklyQuestionAnswer.user_id == user_id, models.WeeklyQuestionAnswer.week_start == monday)
+    if lock:
+        # Changing the title clears its likes; holding the row stops a like landing in between (Postgres only).
+        query = query.with_for_update()
+    return query.first()
 
 
 def answer(db: Session, user, category: str, item_id: int, note=None, visibility: str = "friends",
-           now: Optional[datetime] = None) -> tuple[models.WeeklyQuestionAnswer, bool]:
-    """Save this week's answer (or change it). Returns (answer, first time this week)."""
+           now: Optional[datetime] = None, week: Optional[str] = None) -> tuple[models.WeeklyQuestionAnswer, bool]:
+    """Save this week's answer (or change it). Returns (answer, first time this week).
+
+    ``week`` is the Monday the page was drawn for. If a new question went up while the page sat open, the pick was
+    made for last week's question, so it's refused rather than saved as an answer to one the member hasn't read.
+    """
     now = now or _now()
     monday = week_of(now)
     question = question_for(monday)
     if question is None:
         raise AnswerError("The first question goes up on " + nice_day(EPOCH) + ".", 409)
+    if week is not None and week != monday.isoformat():
+        raise AnswerError("A new question went up while this page was open. Reload to see it.", 409)
     if category not in CATEGORIES:
         raise AnswerError("Pick a title from your library.")
     if visibility not in VISIBILITY:
@@ -316,7 +326,7 @@ def answer(db: Session, user, category: str, item_id: int, note=None, visibility
         raise AnswerError("That title isn't in your library anymore.", 404)
     card = _card(category, row)
     text = clean_note(note)
-    existing = mine(db, user.id, monday)
+    existing = mine(db, user.id, monday, lock=True)
     first = existing is None
     if existing is None:
         existing = models.WeeklyQuestionAnswer(user_id=user.id, week_start=monday, created_at=now, seen_at=now)
@@ -347,9 +357,12 @@ def answer(db: Session, user, category: str, item_id: int, note=None, visibility
 
 
 def remove(db: Session, user_id: int, now: Optional[datetime] = None) -> bool:
-    row = mine(db, user_id, week_of(now))
+    row = mine(db, user_id, week_of(now), lock=True)
     if row is None:
         return False
+    # Postgres drops the likes with the answer; SQLite doesn't enforce the cascade, so say it here too.
+    db.query(models.WeeklyQuestionNod).filter(models.WeeklyQuestionNod.answer_id == row.id).delete(
+        synchronize_session=False)
     db.delete(row)
     db.flush()
     return True
@@ -390,7 +403,9 @@ def _visible_to(viewer_id: int, row: models.WeeklyQuestionAnswer, friends: set[i
 def nod(db: Session, user, answer_id: int, on: bool, now: Optional[datetime] = None) -> int:
     """Like or unlike someone else's answer. Returns the new count."""
     now = now or _now()
-    row = db.get(models.WeeklyQuestionAnswer, answer_id)
+    # Hold the answer row so two likes at once can't both count before the other lands and store a short count.
+    row = db.query(models.WeeklyQuestionAnswer).filter(
+        models.WeeklyQuestionAnswer.id == answer_id).with_for_update().first()
     if row is None:
         raise AnswerError("That answer isn't there anymore.", 404)
     owner = db.get(models.User, row.user_id)
@@ -464,7 +479,7 @@ def week(db: Session, viewer, monday: date, now: Optional[datetime] = None) -> d
     own = next((row for row, _ in rows if row.user_id == viewer_id), None)
     open_to_viewer = viewer_id is not None and (own is not None or not current)
     # Who said what, for the viewer.
-    answers = []
+    answers, visible = [], []
     if open_to_viewer:
         visible = [(row, name) for row, name in rows if _visible_to(viewer_id, row, friends)]
         liked = set()
@@ -493,7 +508,8 @@ def week(db: Session, viewer, monday: date, now: Optional[datetime] = None) -> d
         "open": open_to_viewer, "mine": _public(own, viewer.username, friend=False, me=True, liked=False) if own else None,
         "mine_ref": {"category": own.category, "item_id": own.item_id, "title": own.title} if own else None,
         "answers": answers, "tally": shared if open_to_viewer else [],
-        "hidden": max(0, len(rows) - len(answers)) if open_to_viewer else 0,
+        # Only the ones kept from the viewer; answers past SHOWN_LIMIT are open to them, just not drawn.
+        "hidden": max(0, len(rows) - len(visible)) if open_to_viewer else 0,
     }
 
 
@@ -539,8 +555,10 @@ def home(db: Session, user, now: Optional[datetime] = None) -> dict:
         return {"show": False}
     own = mine(db, user.id, monday)
     friends = _friend_ids(db, user.id)
-    count = db.query(func.count(models.WeeklyQuestionAnswer.id)).filter(
-        models.WeeklyQuestionAnswer.week_start == monday).scalar() or 0
+    count = (db.query(func.count(models.WeeklyQuestionAnswer.id))
+             .join(models.User, models.User.id == models.WeeklyQuestionAnswer.user_id)
+             .filter(models.WeeklyQuestionAnswer.week_start == monday, models.User.is_active == True)  # noqa: E712
+             .scalar() or 0)
     friend_rows = []
     if friends:
         friend_rows = (db.query(models.WeeklyQuestionAnswer.created_at, models.User.username)
