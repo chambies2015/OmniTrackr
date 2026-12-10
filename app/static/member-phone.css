@@ -330,7 +330,9 @@ body.app-shell .modal-overlay { box-sizing: border-box; }
     row-gap: 0;
   }
   body.app-shell:not(.library-view-shelf) .library-section:not(#lv) .library-table.mobile-library tbody tr:not(:has(input, textarea, select)) td.library-cell[data-card-field="rating"] .library-card-meta {
-    flex: 0 1 auto;
+    /* A 0-ish basis lets the meta shrink and ellipsize beside Rate; with auto it wrapped onto its own
+       line under Rate whenever the text was wider than what was left, and that line opened with "·". */
+    flex: 1 1 5em;
     margin: 0;
     min-width: 0;
     padding: 0;
