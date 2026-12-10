@@ -97,6 +97,11 @@
     bar.hidden = !parts.length;
   }
 
+  // home_summary sends image_small, a lighter copy of the stored cover, when the host has one.
+  function lighter(item) {
+    return typeof item.image_small === 'string' && /^https:\/\//.test(item.image_small) ? item.image_small : '';
+  }
+
   function renderCovers(recent) {
     const wall = $('homeHeroCovers');
     if (!wall) return;
@@ -113,15 +118,20 @@
       button.setAttribute('aria-label', `Open ${item.title}`);
       button.title = item.title;
       const img = el('img');
-      img.src = item.image;
+      const small = lighter(item);
+      img.src = small || item.image;
       img.alt = '';
       img.loading = index < 4 ? 'eager' : 'lazy';
       img.decoding = 'async';
       img.referrerPolicy = 'no-referrer';
       img.width = 120;
       img.height = 180;
-      // A cover that fails to load drops out instead of leaving a broken box.
-      img.addEventListener('error', () => button.remove(), { once: true });
+      // A lighter copy that fails gets the stored cover; a cover that fails drops out instead of leaving a broken box.
+      img.addEventListener('error', function failed() {
+        if (small && img.getAttribute('src') === small) { img.src = item.image; return; }
+        img.removeEventListener('error', failed);
+        button.remove();
+      });
       button.appendChild(img);
       wall.appendChild(button);
     });
@@ -142,7 +152,9 @@
       wash.addEventListener('error', () => wash.remove());
       section.prepend(wash);
     }
-    if (wash.getAttribute('src') !== first.image) wash.src = first.image;
+    // Blurred, so the lighter copy looks the same and skips a 300 KB original.
+    const washSrc = lighter(first) || first.image;
+    if (wash.getAttribute('src') !== washSrc) wash.src = washSrc;
   }
 
   // Library tabs get a quiet count; the stat line sits under each library heading.

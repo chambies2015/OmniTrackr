@@ -21,8 +21,8 @@ from ..integer_bounds import PositiveDatabaseId
 from .discover import page
 
 router = APIRouter(tags=["weekly-question"])
-CSS_VERSION = "20261207-wq-1"
-JS_VERSION = "20261207-wq-1"
+CSS_VERSION = "20261210-wq-2"
+JS_VERSION = "20261210-wq-2"
 TITLE = "The weekly question"
 DESCRIPTION = ("A new question every Monday about the films, shows, books and games you love. Answer with something "
                "from your OmniTrackr library, then see what your friends picked.")
@@ -62,6 +62,7 @@ class Answering(BaseModel):
     item_id: PositiveDatabaseId
     note: Optional[str] = Field(None, max_length=wq.NOTE_MAX * 3)
     visibility: str = Field("friends", max_length=10)
+    week: Optional[str] = Field(None, max_length=10)   # the Monday the page was drawn for; older pages leave it out
 
 
 # ------------------------------------------------------------------ pieces
@@ -176,7 +177,8 @@ def _picker(data: dict, choices: list[dict], *, editing: bool) -> str:
         f'<h2 id="wqPickTitle">{title}</h2>'
         '<p class="wq-hint">Pick one title from your library. Not in there yet? '
         '<a href="/app">Add it to your library</a> first, then come back.</p>'
-        + _json_block("wqChoices", {"choices": choices, "current": data.get("mine_ref") if editing else None})
+        + _json_block("wqChoices", {"choices": choices, "current": data.get("mine_ref") if editing else None,
+                                       "week": data["question"]["week"]})
         + '<form class="wq-form" data-wq-form novalidate>'
         '<label class="wq-label" for="wqSearch">Search your library</label>'
         '<input id="wqSearch" class="wq-input" type="search" maxlength="80" autocomplete="off" '
@@ -336,7 +338,8 @@ def save_answer(body: Answering, request: Request, response: Response, user=Depe
                 db: Session = Depends(get_db)):
     _private(response)
     try:
-        row, first = wq.answer(db, user, body.category, int(body.item_id), body.note, body.visibility)
+        row, first = wq.answer(db, user, body.category, int(body.item_id), body.note, body.visibility,
+                               week=body.week)
     except wq.AnswerError as error:
         _fail(error)
     earlier = db.query(wq.models.WeeklyQuestionAnswer.id).filter(

@@ -169,7 +169,8 @@
         await api('/api/weekly-question', {
           method: 'POST',
           body: { category: chosen.category, item_id: chosen.item_id, note: form.querySelector('[data-wq-note]').value,
-            visibility: who ? who.value : 'friends' },
+            visibility: who ? who.value : 'friends',
+            week: typeof start.week === 'string' ? start.week : undefined },
         });
         window.location.reload();
       } catch (error) {

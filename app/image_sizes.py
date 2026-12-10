@@ -171,6 +171,33 @@ def phone_copy(url: Optional[str]) -> Optional[str]:
     return None
 
 
+_TMDB_ANY_POSTER = re.compile(r"^(https://image\.tmdb\.org/t/p/)(?:w342|w500|w780|original)(/[A-Za-z0-9]+\.(?:jpe?g|png))$", re.I)
+# Covers in the signed-in library and home cards are drawn at this many CSS pixels or fewer.
+LIBRARY_SMALL_MAX = 64
+
+
+def library_cover(url: Optional[str], *, small: bool = False) -> Optional[str]:
+    """A lighter copy of a member's own cover for their library, or None to keep the stored URL.
+
+    The library on a phone draws covers about 170 CSS pixels wide on the Shelf and 60 in the
+    List, but rows store whatever the lookup returned: a TVmaze original is 2000 by 3000 pixels
+    and about 320 KB, so one 50-title shelf pulled 5 MB of posters. The stored URL never
+    changes; the dashboard puts the original back if a copy fails to load. `small` is for
+    covers drawn at LIBRARY_SMALL_MAX pixels or less (home Continue rows, Do this next).
+    """
+    if not isinstance(url, str) or not url.startswith("https://") or len(url) > 1000:
+        return None
+    if small:
+        match = _TMDB_ANY_POSTER.match(url)
+        if match:
+            return f"{match.group(1)}w185{match.group(2)}"
+        shrunk = sized(url, SMALL_THUMB_WIDTH, display_width=MAL_SMALL_MAX)
+        if shrunk != url:
+            return shrunk
+    copy = phone_copy(url)
+    return copy if copy and copy != url else None
+
+
 def _tag_width(tag: str) -> int:
     classes = (_CLASS.search(tag).group(1) if _CLASS.search(tag) else "").lower()
     if "backdrop" in classes:

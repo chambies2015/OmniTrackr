@@ -938,16 +938,20 @@ function pulseCover(item) {
   const image = typeof item.image === 'string' && /^https?:\/\//.test(item.image) ? item.image : '';
   if (image) {
     const img = document.createElement('img');
-    img.src = image;
+    // A lighter copy first (image_small); the stored cover if that copy fails, then the letter.
+    const small = typeof item.image_small === 'string' && /^https:\/\//.test(item.image_small) ? item.image_small : '';
+    img.src = small || image;
     img.alt = '';
     img.loading = 'lazy';
     img.decoding = 'async';
     img.referrerPolicy = 'no-referrer';
-    img.addEventListener('error', () => {
+    img.addEventListener('error', function failed() {
+      if (small && img.getAttribute('src') === small) { img.src = image; return; }
+      img.removeEventListener('error', failed);
       img.remove();
       cover.className += ' library-pulse__item-cover--letter';
       cover.textContent = (String(item.title || '').match(/[\p{L}\p{N}]/u) || ['?'])[0].toUpperCase();
-    }, { once: true });
+    });
     cover.appendChild(img);
   } else {
     cover.className += ' library-pulse__item-cover--letter';
@@ -1525,7 +1529,9 @@ function renderNextUpSuggestions() {
     const cover = document.createElement(entry.image ? 'img' : 'span');
     cover.className = 'next-up-queue__suggestion-cover';
     if (entry.image) {
-      cover.src = entry.image;
+      const small = typeof entry.image_small === 'string' && /^https:\/\//.test(entry.image_small) ? entry.image_small : '';
+      cover.src = small || entry.image;
+      if (small) cover.addEventListener('error', () => { if (cover.getAttribute('src') === small) cover.src = entry.image; }, { once: true });
       cover.alt = '';
       cover.loading = 'lazy';
       cover.decoding = 'async';

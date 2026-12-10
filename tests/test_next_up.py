@@ -51,6 +51,7 @@ class TestNextUpQueue:
             "status_label": "Not watched",
             "prompts": [],
             "image": None,
+            "image_small": None,
         }]
 
     def test_queue_requires_authentication(self, client):
@@ -190,7 +191,7 @@ class TestQueueSuggestions:
         assert suggestions.status_code == 200
         assert suggestions.json() == [{
             "category": "movies", "item_id": unfinished["id"], "title": test_movie_data["title"],
-            "category_label": "Movie", "image": None,
+            "category_label": "Movie", "image": None, "image_small": None,
         }]
 
     def test_suggestions_take_turns_between_formats(self, authenticated_client, test_movie_data, test_book_data):

@@ -22,7 +22,7 @@ def _block(css: str, media: str, marker: str) -> str:
 
 
 def test_stylesheet_version_and_place_in_the_bundle():
-    assert INDEX.count("/static/member-phone.css?v=20261123-phone-1") == 1
+    assert INDEX.count("/static/member-phone.css?v=20261210-library-1") == 1
     _, _, hrefs = dashboard_assets.stylesheet_bundle()
     assert hrefs[-2].startswith("/static/member-phone.css?v=")
     assert hrefs[-1].startswith("/static/a11y.css?v=")

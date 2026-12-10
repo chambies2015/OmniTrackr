@@ -11,7 +11,7 @@ from datetime import datetime
 from sqlalchemy import case, func
 from sqlalchemy.orm import Session
 
-from . import models, year_in_review
+from . import image_sizes, models, year_in_review
 from .user_columns import VISIBLE, ensure_loaded
 from .title_pages import COMPLETE_FIELD, IMAGE_FIELD, LIBRARY_TO_KIND, _safe_image
 
@@ -75,7 +75,8 @@ def build(db: Session, user: models.User, *, now: datetime | None = None) -> dic
             if safe:
                 recent.append({
                     "id": item_id, "category": key, "title": title or "Untitled",
-                    "image": safe, "_added": added_at or datetime.min,
+                    "image": safe, "image_small": image_sizes.library_cover(safe),
+                    "_added": added_at or datetime.min,
                 })
 
     recent.sort(key=lambda item: item["_added"], reverse=True)
