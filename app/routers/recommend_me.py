@@ -24,7 +24,7 @@ from .tier_list import _person
 
 router = APIRouter(tags=["recommend-me"])
 SITE = "https://omnitrackr.xyz"
-CSS_VERSION = "20261210-recommend-1"
+CSS_VERSION = "20261210-sweep-1"
 JS_VERSION = "20261210-recommend-1"
 # Library category -> the title search's kind (the same keys as title_pages.KINDS).
 CATEGORY_KIND = dict(title_pages.LIBRARY_TO_KIND)

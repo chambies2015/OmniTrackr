@@ -21,3 +21,28 @@ def test_lighter_covers_only_come_from_the_known_hosts():
         assert image_sizes.library_cover(url, small=True) is None
     assert image_sizes.library_cover("https://image.tmdb.org/t/p/original/a.jpg", small=True) == \
         "https://image.tmdb.org/t/p/w185/a.jpg"
+
+
+def test_recommend_page_and_inbox_wrap_long_unbroken_words():
+    rm = (ROOT / "app/static/recommend-me.css").read_text()
+    assert ".rm-card h2, .rm-card h3, .rm-card p { overflow-wrap: anywhere; }" in rm
+    styles = (ROOT / "app/static/styles.css").read_text()
+    assert ".postcard-reply__text { flex: 1 1 auto; min-width: 0; }" in styles
+    index = (ROOT / "app/templates/index.html").read_text()
+    # styles.css changed with Recommend me, so its tag has to move or returning members keep the old file.
+    assert "./styles.css?v=20261210-sweep-1" in index
+
+
+def test_an_invisible_guest_name_is_blank(authenticated_client, client):
+    from fastapi.testclient import TestClient
+    from app.main import app
+    link = authenticated_client.put("/recommendations/standing", json={}).json()["link"]
+    token = link["share_path"].rsplit("/", 1)[-1]
+    with TestClient(app) as guest:
+        for name in ("​", "​⁠﻿"):
+            response = guest.post(f"/recommendations/public/{token}",
+                                  json={"guest_name": name, "category": "movies", "title": "Arrival"})
+            assert response.status_code == 422
+        ok = guest.post(f"/recommendations/public/{token}",
+                        json={"guest_name": "👩‍💻", "category": "movies", "title": "Arrival"})
+        assert ok.status_code == 201
