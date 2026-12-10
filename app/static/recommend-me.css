@@ -163,6 +163,8 @@
 
 /* ---- after sending */
 .rm-thanks { border-color: rgba(45, 212, 191, .35); }
+/* "Sent to <name>": a long username with no spaces pushed a 320px phone 90px sideways. */
+.rm-card h2, .rm-card h3, .rm-card p { overflow-wrap: anywhere; }
 .rm-thanks:focus { outline: none; }
 .rm-thanks__pick { align-items: center; display: flex; gap: 14px; margin: 6px 0 14px; }
 .rm-thanks__pick .rm-cover { height: 96px; width: 66px; }

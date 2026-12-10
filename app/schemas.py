@@ -2,6 +2,7 @@
 Pydantic models (schemas) for the OmniTrackr API.
 These define the shape of data accepted/returned by the API.
 """
+import unicodedata
 from typing import Optional, List, Literal
 from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -1432,7 +1433,9 @@ class RecommendationSubmissionCreate(BaseModel):
     @field_validator("guest_name", "title")
     @classmethod
     def not_blank(cls, value: str) -> str:
-        if not value:
+        # Zero-width and other invisible format characters alone count as blank: the owner's bell
+        # would otherwise read " recommended Arrival" from nobody.
+        if not value or not any(unicodedata.category(char) != "Cf" for char in value):
             raise ValueError("Can't be blank")
         return value
 
