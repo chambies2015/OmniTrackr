@@ -1138,6 +1138,24 @@ function openInviteFromHash(attempt = 0) {
 }
 openInviteFromHash();
 
+// /#recommend-me (sign-up from someone's recommend link, the profile's "Recommend me" pages): open the
+// Recommend me tab, where the member's own link is made.
+function openRecommendMeFromHash(attempt = 0) {
+  if (window.location.hash !== '#recommend-me') return;
+  if (!(typeof hasStoredAuth === 'function' && hasStoredAuth()) || !document.getElementById('recommendations-tab')) {
+    if (attempt < 10) window.setTimeout(() => openRecommendMeFromHash(attempt + 1), 500);
+    return;
+  }
+  switchTab('recommendations');
+  try {
+    window.history.replaceState(window.history.state, '', `${window.location.pathname}${window.location.search}`);
+  } catch (error) {
+    // Keeping the hash is harmless.
+  }
+}
+openRecommendMeFromHash();
+window.addEventListener?.('hashchange', () => openRecommendMeFromHash());
+
 window.closeFriendRequestModal = function () {
   document.getElementById('friendRequestModal').style.display = 'none';
   document.getElementById('friendRequestForm').reset();

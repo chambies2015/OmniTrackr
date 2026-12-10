@@ -98,6 +98,8 @@ function validateDiscoverAuthReturn(value) {
     if (breakPlan && breakPlan[0] === value) return value;
     // The weekly question, this week's or a past week's answers.
     if (/^\/weekly-question(?:\/20\d\d-\d\d-\d\d)?$/.test(value)) return value;
+    // Recommend me: someone's link (where a pick was just sent), or the member's own link in the app.
+    if (/^\/(?:recommend\/[A-Za-z0-9_-]{16,64}|#recommend-me)$/.test(value)) return value;
     // The roadmap vote, where "Log in to back it" starts.
     if (/^\/roadmap(?:#vote)?$/.test(value)) return value;
     const collection = value.match(/^\/collections\/public\/([1-9]\d{0,9})\/save$/);

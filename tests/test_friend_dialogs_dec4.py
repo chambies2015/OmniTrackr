@@ -8,7 +8,7 @@ FRIEND = (ROOT / "app/static/dashboard/lazy/friend-profile.js").read_text(encodi
 
 
 def test_stylesheet_version_bumped():
-    assert INDEX.count("/static/member-look.css?v=20261204-shelves-1") == 1
+    assert INDEX.count("/static/member-look.css?v=20261210-recommend-1") == 1
 
 
 def test_secondary_buttons_outlined_app_wide():
