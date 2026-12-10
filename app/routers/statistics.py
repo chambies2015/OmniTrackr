@@ -13,7 +13,7 @@ from ..tasteprint import build_tasteprint
 from ..time_spent import estimate as estimate_time_spent
 from ..progress import get_checkpoint_map, serialize_checkpoint
 from .next_up import NOW_LABELS
-from .. import home_summary
+from .. import home_summary, image_sizes
 from ..title_pages import IMAGE_FIELD, LIBRARY_TO_KIND, _safe_image
 
 router = APIRouter(prefix="/statistics", tags=["statistics"])
@@ -72,6 +72,7 @@ def _count_rated_items(db: Session, model, user_id: int) -> int:
 
 def _pulse_item(item, category: dict, prompts: list[str]) -> dict:
     """Serialize only the small, current-user fields needed by the dashboard pulse."""
+    image = _safe_image(getattr(item, IMAGE_FIELD[LIBRARY_TO_KIND[category["key"]]], None))
     return {
         "id": item.id,
         "title": item.title,
@@ -80,7 +81,9 @@ def _pulse_item(item, category: dict, prompts: list[str]) -> dict:
         "status_label": category["status_label"],
         "prompts": prompts,
         # The member's own cover, so Continue can show it. Empty when they never set one.
-        "image": _safe_image(getattr(item, IMAGE_FIELD[LIBRARY_TO_KIND[category["key"]]], None)),
+        "image": image,
+        # Continue rows and Do this next draw the cover at 44 to 64 pixels.
+        "image_small": image_sizes.library_cover(image, small=True),
     }
 
 

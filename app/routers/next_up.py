@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from ..integer_bounds import PositiveDatabaseId
 from ..user_columns import VISIBLE, ensure_loaded
-from .. import episodes, models, schemas, title_pages
+from .. import episodes, image_sizes, models, schemas, title_pages
 from ..progress import lock_progress_owner
 from ..dependencies import get_current_user, get_db
 from ..progress import get_checkpoint_map, serialize_checkpoint
@@ -181,6 +181,8 @@ def next_up_suggestions(
             "image": title_pages._safe_image(getattr(item, title_pages.IMAGE_FIELD[kind], None)),
             "_added": item.added_at or datetime.min,
         } for item in rows]
+        for entry in lane:
+            entry["image_small"] = image_sizes.library_cover(entry["image"], small=True)
         if lane:
             lanes.append(lane)
     # Fill round by round: everyone's newest first, then everyone's second newest.

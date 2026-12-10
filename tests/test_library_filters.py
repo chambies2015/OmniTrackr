@@ -83,7 +83,12 @@ def test_saved_progress_requires_owned_active_checkpoint_of_same_category(authen
     # Saved progress is independent of completion; users can keep both.
     assert read_page(authenticated_client, category, has_progress="true", completion="finished")["total"] == 1
     assert read_page(authenticated_client, category, has_progress="true", completion="unfinished")["total"] == 0
-    assert all("checkpoint" not in item and "progress" not in item for item in page["items"])
+    assert all("checkpoint" not in item for item in page["items"])
+    if category == "books":
+        # Book rows show the member's own place (Dec 10 2026); never another account's.
+        assert [item["progress"]["position"] for item in page["items"]] == [5]
+    else:
+        assert all("progress" not in item for item in page["items"])
 
 
 def test_combined_filters_search_sort_focus_and_pagination_use_full_library(authenticated_client, db_session):

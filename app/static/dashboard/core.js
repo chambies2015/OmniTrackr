@@ -383,6 +383,7 @@ async function fetchLibraryPage(url) {
     page.offset = data.offset; page.total = data.total;
     globalThis.OmniLibraryTags?.remember(category, data.items);
     globalThis.OmniTitleOrigins?.remember(category, data.items);
+    rememberLibraryCovers(data.items);
     const loadedKey = JSON.stringify([signature, data.offset]);
     page.browseOnly = page.loadedKey !== undefined && page.loadedKey !== loadedKey
       && Number(parsed.searchParams.get('offset')) === data.offset;
@@ -397,6 +398,47 @@ async function fetchLibraryPage(url) {
     }
     renderLibraryPager(category, page, false, 'Could not load titles. Use Refresh to try again.');
     return { ok: false };
+  }
+}
+
+// The library page sends a lighter copy of each stored cover (cover_thumb): a TVmaze
+// original is about 320 KB where the 210-pixel copy is about 20 KB, and a 50-title Shelf
+// used to pull 5 MB on a phone. Rows still store and open the original; a copy that fails
+// to load swaps the original back in.
+const libraryCoverThumbs = new Map();
+function rememberLibraryCovers(items) {
+  if (!Array.isArray(items)) return;
+  items.forEach(item => {
+    const full = item && (item.poster_url || item.cover_art_url);
+    const thumb = item && item.cover_thumb;
+    if (typeof full !== 'string' || typeof thumb !== 'string' || !/^https:\/\//.test(thumb)) return;
+    if (libraryCoverThumbs.size >= 2000) libraryCoverThumbs.clear();
+    libraryCoverThumbs.set(full, thumb);
+  });
+}
+// A book, manga, podcast or audiobook in progress shows where the member stopped and an
+// Update button under its title, one tap instead of ••• then Update progress. TV and anime
+// rows have their episode buttons there already. progress.js refreshes the line after a save.
+function appendLibraryProgress(cell, item, finished) {
+  const progress = globalThis.OmniProgress;
+  if (!cell || finished || !item || !item.progress || !progress) return;
+  const line = document.createElement('div');
+  line.className = 'library-progress-row';
+  progress.appendSummary(line, item);
+  progress.appendAction(line, item);
+  const button = line.querySelector('.progress-update');
+  if (button) button.textContent = 'Update';
+  cell.appendChild(line);
+}
+
+function setLibraryCover(img, url) {
+  const thumb = libraryCoverThumbs.get(url);
+  img.decoding = 'async';
+  if (thumb && thumb !== url) {
+    img.addEventListener('error', () => { if (img.getAttribute('src') !== url) img.src = url; }, { once: true });
+    img.src = thumb;
+  } else {
+    img.src = url;
   }
 }
 

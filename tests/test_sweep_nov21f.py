@@ -92,8 +92,8 @@ def test_sending_again_in_the_same_month_leaves_the_inbox_order_alone(authentica
 def test_the_dialog_tells_the_challenge_card_about_a_send_that_was_already_waiting():
     js = (STATIC / "friend-recs.js").read_text(encoding="utf-8")
     assert "if (data.sent || data.already) told('friends');" in js
-    assert titles.FRIEND_RECS_VERSION == "20261121-sweep-f-1"
-    assert "/static/friend-recs.js?v=20261121-sweep-f-1" in INDEX
+    assert titles.FRIEND_RECS_VERSION == "20261210-library-1"
+    assert "/static/friend-recs.js?v=20261210-library-1" in INDEX
 
 
 # ---------------------------------------------------------------- #292 draw step
@@ -134,7 +134,7 @@ def test_the_draw_card_brings_itself_out_from_behind_show_more():
     layout = (STATIC / "home-layout.js").read_text(encoding="utf-8")
     assert "reveal: revealFor" in layout
     assert "/static/backlog-draw.js?v=20261121-sweep-f-1" in INDEX
-    assert "/static/home-layout.js?v=20261207-weekly-q-1" in INDEX
+    assert "/static/home-layout.js?v=20261210-library-1" in INDEX
 
 
 # ---------------------------------------------------------------- #293 length limits (checked, unchanged)

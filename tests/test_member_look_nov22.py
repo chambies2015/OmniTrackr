@@ -87,7 +87,7 @@ def test_welcome_name_is_its_own_span_set_as_text():
     assert "el('span', 'home-hero__name', who)" in body
     assert "innerHTML" not in body
     assert "if (title) setGreeting(title, greeting(now, data.name), data.name);" in HOME_HERO
-    assert '<script src="/static/home-hero.js?v=20261122-member-look-1"></script>' in INDEX
+    assert '<script src="/static/home-hero.js?v=20261210-library-1"></script>' in INDEX
     # Without colours (Windows high contrast) the name falls back to plain text.
     assert "@media (forced-colors: active)" in CSS
 
