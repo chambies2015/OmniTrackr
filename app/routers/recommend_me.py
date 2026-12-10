@@ -6,6 +6,7 @@ The page is unlisted: noindex, kept out of the sitemap and masked in traffic log
 """
 from __future__ import annotations
 
+import json
 import threading
 from collections import OrderedDict
 from html import escape
@@ -17,7 +18,7 @@ from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
 from .. import funnel, models, title_pages
-from ..dependencies import get_db, get_optional_current_user
+from ..dependencies import get_current_user, get_db, get_optional_current_user
 from . import recommendations as recs
 from .discover import page
 from .tier_list import _person
@@ -124,7 +125,9 @@ def _thanks_html(owner: str, signed_in: bool) -> str:
         '<section class="rm-card rm-thanks" id="rmThanks" hidden tabindex="-1" aria-labelledby="rmThanksTitle">'
         f'<h2 id="rmThanksTitle">Sent to {_e(owner)}</h2>'
         '<div class="rm-thanks__pick" id="rmThanksPick"></div>'
-        f'<p>It waits in {_e(owner)}\'s inbox until they add it or pass on it. Nobody else sees it.</p>'
+        f'<p>It waits in {_e(owner)}\'s inbox until they add it or pass on it. Nobody else sees it.'
+        + (f' You\'ll get a note if {_e(owner)} adds it, as long as you two are friends on OmniTrackr.' if signed_in else '')
+        + '</p>'
         '<p class="rm-row"><button type="button" class="button button--ghost" id="rmAnother">Send another</button></p>'
         f'{cta}</section>')
 
@@ -193,6 +196,40 @@ def recommend_page(token: str, request: Request, user=Depends(get_optional_curre
     response = page(f"{heading} · OmniTrackr", description, path, content, indexable=False, head=_head(),
                     member=user is not None, share_image=card)
     return _private(response)
+
+
+# ---------------------------------------------------------------- the home card
+
+HOME_PICKS = 3
+
+
+@router.get("/api/recommend-me/home")
+def home_card(request: Request, user=Depends(get_current_user), db: Session = Depends(get_db)):
+    """What the home card shows: an offer to make the link, picks waiting, or nothing (stage "quiet")."""
+    postcard = recs.standing_link(db, user.id)
+    if postcard is None:
+        body = {"stage": "none"}
+    else:
+        waiting_query = db.query(models.RecommendationSubmission).join(models.RecommendationRequest).filter(
+            models.RecommendationRequest.owner_id == user.id,
+            models.RecommendationSubmission.status == "pending",
+        )
+        waiting = waiting_query.count()
+        newest = waiting_query.order_by(models.RecommendationSubmission.created_at.desc(),
+                                        models.RecommendationSubmission.id.desc()).limit(HOME_PICKS).all()
+        picks = [{
+            "title": entry.title,
+            "from": entry.guest_name,
+            "label": recs.CATEGORIES.get(entry.category, (None, "Title"))[1],
+            "kind": CATEGORY_KIND.get(entry.category, ""),
+            "image": entry.image if recs._image_ok(entry.image) else None,
+            "at": entry.created_at.isoformat() + "Z" if entry.created_at else None,
+        } for entry in newest]
+        body = {"stage": "waiting" if waiting else "quiet", "waiting": waiting, "picks": picks,
+                "share_path": f"/recommend/{postcard.public_token}", "state": recs._state(postcard)}
+    response = Response(content=json.dumps(body), media_type="application/json")
+    response.headers["Cache-Control"] = "private, no-store"
+    return response
 
 
 # ---------------------------------------------------------------- the link picture

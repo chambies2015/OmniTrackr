@@ -23,7 +23,7 @@ from sqlalchemy.orm import Session, object_session
 from ..integer_bounds import PositiveDatabaseId
 from .. import crud, funnel, models, schemas, title_pages
 from ..progress import lock_progress_owner
-from ..dependencies import get_current_user, get_db
+from ..dependencies import get_current_user, get_db, get_optional_current_user
 from ..visitor_identity import client_address
 
 router = APIRouter(prefix="/recommendations", tags=["recommendations"])
@@ -550,6 +550,24 @@ def _image_ok(image: Optional[str]) -> bool:
     return bool(image) and str(image).startswith("https://") and tier_list.image_allowed(image)
 
 
+def _tell_recommender(db: Session, owner: models.User, entry: models.RecommendationSubmission,
+                      *, created: bool, queued: bool) -> None:
+    """A member who sent the pick hears that it was taken, the same note friend recommendations send.
+    Guests have no account to tell; nobody hears about a pick that was dismissed or saved for later."""
+    if not entry.recommender_user_id or entry.recommender_user_id == owner.id:
+        return
+    sender = db.get(models.User, entry.recommender_user_id)
+    if sender is None or not sender.is_active or not crud.are_friends(db, owner.id, sender.id):
+        return
+    if queued:
+        message = f"{owner.username} added {entry.title} to their Next Up from your pick."
+    elif created:
+        message = f"{owner.username} added {entry.title} to their library from your pick."
+    else:
+        message = f"{owner.username} already had {entry.title} in their library. Thanks for the pick!"
+    db.add(models.Notification(user_id=sender.id, type="friend_recommendation_added", message=message))
+
+
 @router.post("/submissions/{submission_id}/triage")
 def triage_submission(
     submission_id: PositiveDatabaseId,
@@ -602,6 +620,7 @@ def triage_submission(
 
     entry.status = "accepted"
     entry.accepted_item_id = item.id
+    _tell_recommender(db, current_user, entry, created=created, queued=queued)
     result = {
         "status": entry.status,
         "library_changed": created,
@@ -623,6 +642,7 @@ def submit_public_recommendation(
     payload: schemas.RecommendationSubmissionCreate,
     request: Request,
     db: Session = Depends(get_db),
+    sender: Optional[models.User] = Depends(get_optional_current_user),
 ):
     # A filled invisible field indicates a basic form bot. Respond generically so
     # the trap cannot be tuned, while storing nothing and notifying nobody.
@@ -637,8 +657,11 @@ def submit_public_recommendation(
         "creator": payload.creator,
         "image": payload.image if _image_ok(payload.image) else None,
     }
+    # A member sending a pick through someone's link hears later if it was taken (see _tell_recommender).
+    sender_id = sender.id if sender is not None and sender.id != postcard.owner_id else None
     entry = _add_submission(
-        db, postcard, payload.guest_name, payload.category, payload.title, payload.reason, picked=picked,
+        db, postcard, payload.guest_name, payload.category, payload.title, payload.reason,
+        recommender_user_id=sender_id, picked=picked,
     )
     if postcard.standing:
         funnel.record("recommend_sent_guest", request)

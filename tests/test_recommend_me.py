@@ -186,3 +186,57 @@ def test_migration_is_additive_and_repeatable(db_session):
     add_recommend_me_columns()
     columns = {column.name for column in models.RecommendationSubmission.__table__.columns}
     assert {"year", "creator", "image"} <= columns
+
+
+# ---------------------------------------------------------------- home card and the note back to the sender
+
+def test_home_card_offers_the_link_then_shows_waiting_picks(authenticated_client, guest):
+    assert authenticated_client.get("/api/recommend-me/home").json() == {"stage": "none"}
+    link = make_link(authenticated_client)
+    quiet = authenticated_client.get("/api/recommend-me/home").json()
+    assert quiet["stage"] == "quiet" and quiet["waiting"] == 0 and quiet["share_path"] == link["share_path"]
+    for title in ("Arrival", "Sicario", "Prisoners", "Enemy"):
+        guest.post(f"/recommendations/public/{token_of(link)}", json=pick(title, image=COVER))
+    card = authenticated_client.get("/api/recommend-me/home")
+    assert card.headers["cache-control"] == "private, no-store"
+    body = card.json()
+    assert body["stage"] == "waiting" and body["waiting"] == 4
+    assert [entry["title"] for entry in body["picks"]] == ["Enemy", "Prisoners", "Sicario"]
+    assert body["picks"][0]["image"] == COVER and body["picks"][0]["from"] == "Sam"
+    assert guest.get("/api/recommend-me/home").status_code == 401
+
+
+def test_home_card_is_in_the_start_up_bundle():
+    from pathlib import Path
+    from app.routers import home_bundle
+    prefetch = (Path(__file__).resolve().parents[1] / "app" / "static" / "home-prefetch.js").read_text()
+    assert "/api/recommend-me/home" in home_bundle.ALLOWED_PATHS
+    assert "'/api/recommend-me/home'" in prefetch
+
+
+def test_a_member_who_sent_a_pick_hears_when_it_is_added(authenticated_client, db_session):
+    from app import crud
+    from tests.test_recommendations import create_second_user
+    owner = db_session.query(models.User).filter_by(username="testuser").one()
+    friend = create_second_user(db_session, "pickfriend")
+    stranger = create_second_user(db_session, "pickstranger")
+    crud.create_friendship(db_session, owner.id, friend.id)
+    link = make_link(authenticated_client)
+    owner_auth = authenticated_client.headers["Authorization"]
+
+    for user in (friend, stranger):
+        login = authenticated_client.post("/auth/login", data={"username": user.username, "password": "testpassword123"})
+        authenticated_client.headers = {"Authorization": f"Bearer {login.json()['access_token']}"}
+        sent = authenticated_client.post(f"/recommendations/public/{token_of(link)}",
+                                         json=pick(f"From {user.username}", guest_name=user.username))
+        assert sent.status_code == 201
+    authenticated_client.headers = {"Authorization": owner_auth}
+
+    rows = {row.guest_name: row for row in db_session.query(models.RecommendationSubmission)}
+    assert rows["pickfriend"].recommender_user_id == friend.id
+    for row in rows.values():
+        assert authenticated_client.post(f"/recommendations/submissions/{row.id}/triage",
+                                         json={"action": "library"}).status_code == 200
+    notes = db_session.query(models.Notification).filter_by(type="friend_recommendation_added").all()
+    assert [(note.user_id, note.message) for note in notes] == [
+        (friend.id, "testuser added From pickfriend to their library from your pick.")]
