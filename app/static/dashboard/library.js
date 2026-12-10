@@ -175,7 +175,7 @@ function displayMoviePoster(id, posterUrl, title = null) {
       }
     }
     const img = document.createElement('img');
-    img.src = posterUrl;
+    setLibraryCover(img, posterUrl);
     img.alt = altText;
     img.style.width = '60px';
     img.style.maxHeight = '90px';
@@ -551,7 +551,7 @@ function displayAnimePoster(id, posterUrl, title = null) {
     // Construct image via DOM methods to avoid XSS
     cell.innerHTML = '';
     const img = document.createElement('img');
-    img.src = posterUrl;
+    setLibraryCover(img, posterUrl);
     img.alt = altText;
     img.style.width = '60px';
     img.style.maxHeight = '90px';
@@ -578,7 +578,7 @@ function displayTVPoster(id, posterUrl, title = null) {
     // Construct image via DOM methods to avoid XSS
     cell.innerHTML = '';
     const img = document.createElement('img');
-    img.src = posterUrl;
+    setLibraryCover(img, posterUrl);
     img.alt = altText;
     img.style.width = '60px';
     img.style.maxHeight = '90px';
@@ -901,7 +901,7 @@ function displayVideoGamePoster(id, posterUrl, title = null) {
       }
     }
     const img = document.createElement('img');
-    img.src = posterUrl;
+    setLibraryCover(img, posterUrl);
     img.alt = altText;
     img.style.width = '60px';
     img.style.maxHeight = '90px';
@@ -1269,7 +1269,7 @@ function displayMusicPoster(id, posterUrl, title = null) {
       }
     }
     const img = document.createElement('img');
-    img.src = posterUrl;
+    setLibraryCover(img, posterUrl);
     img.alt = altText;
     img.style.width = '60px';
     img.style.maxHeight = '90px';
@@ -1642,6 +1642,7 @@ async function loadBooks() {
             <button class="action-btn delete-book-btn" data-book-id="${book.id}">Delete</button>
           </td>
         `;
+        appendLibraryProgress(tr.cells[1], { ...book, category: 'books' }, book.read);
         tbody.appendChild(tr);
 
         if (book.cover_art_url) {
@@ -1669,7 +1670,7 @@ function displayBookPoster(id, posterUrl, title = null) {
       }
     }
     const img = document.createElement('img');
-    img.src = posterUrl;
+    setLibraryCover(img, posterUrl);
     img.alt = altText;
     img.style.width = '60px';
     img.style.maxHeight = '90px';
@@ -1962,6 +1963,7 @@ async function loadManga() {
             <button class="action-btn delete-manga-btn" data-manga-id="${manga.id}">Delete</button>
           </td>
         `;
+        appendLibraryProgress(tr.cells[1], { ...manga, category: 'manga' }, manga.read);
         tbody.appendChild(tr);
         if (manga.cover_art_url) displayMangaPoster(manga.id, manga.cover_art_url, manga.title);
       });
@@ -1976,7 +1978,7 @@ function displayMangaPoster(id, posterUrl, title = null) {
   if (!cell || !posterUrl) return;
   const altText = title ? `${title} manga cover art` : 'Manga cover art';
   const img = document.createElement('img');
-  img.src = posterUrl;
+  setLibraryCover(img, posterUrl);
   img.alt = altText;
   img.style.width = '60px';
   img.style.maxHeight = '90px';
@@ -2129,6 +2131,7 @@ async function loadPodcasts() {
             <button class="action-btn delete-podcast-btn" data-podcast-id="${podcast.id}">Delete</button>
           </td>
         `;
+        appendLibraryProgress(tr.cells[1], { ...podcast, category: 'podcasts' }, podcast.listened);
         tbody.appendChild(tr);
         if (podcast.cover_art_url) displayPodcastPoster(podcast.id, podcast.cover_art_url, podcast.title);
       });
@@ -2143,7 +2146,7 @@ function displayPodcastPoster(id, posterUrl, title = null) {
   if (!cell || !posterUrl) return;
   const altText = title ? `${title} podcast cover art` : 'Podcast cover art';
   const img = document.createElement('img');
-  img.src = posterUrl;
+  setLibraryCover(img, posterUrl);
   img.alt = altText;
   img.style.width = '60px';
   img.style.maxHeight = '90px';
@@ -2304,6 +2307,7 @@ async function loadAudiobooks() {
             <button class="action-btn delete-audiobook-btn" data-audiobook-id="${audiobook.id}">Delete</button>
           </td>
         `;
+        appendLibraryProgress(tr.cells[1], { ...audiobook, category: 'audiobooks' }, audiobook.listened);
         tbody.appendChild(tr);
         if (audiobook.cover_art_url) displayAudiobookPoster(audiobook.id, audiobook.cover_art_url, audiobook.title);
       });
@@ -2318,7 +2322,7 @@ function displayAudiobookPoster(id, posterUrl, title = null) {
   if (!cell || !posterUrl) return;
   const altText = title ? `${title} audiobook cover art` : 'Audiobook cover art';
   const img = document.createElement('img');
-  img.src = posterUrl;
+  setLibraryCover(img, posterUrl);
   img.alt = altText;
   img.style.width = '60px';
   img.style.maxHeight = '90px';
