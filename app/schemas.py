@@ -2,6 +2,7 @@
 Pydantic models (schemas) for the OmniTrackr API.
 These define the shape of data accepted/returned by the API.
 """
+import unicodedata
 from typing import Optional, List, Literal
 from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -1432,13 +1433,33 @@ class RecommendationSubmissionCreate(BaseModel):
     guest_name: str = Field(..., min_length=1, max_length=50)
     category: str
     title: str = Field(..., min_length=1, max_length=200)
-    reason: str = Field(..., min_length=20, max_length=500)
+    # A note is welcome but no longer required (Dec 2026): a title alone is still a pick.
+    reason: str = Field("", max_length=500)
     website: Optional[str] = Field(None, max_length=200, description="Spam-trap field; leave blank")
+    # Filled when the title came from the search on the page; checked again on the server.
+    year: Optional[int] = Field(None, ge=1000, le=2200)
+    creator: Optional[str] = Field(None, max_length=120)
+    image: Optional[str] = Field(None, max_length=600)
 
     @field_validator("guest_name", "title", "reason")
     @classmethod
     def clean_text(cls, value: str) -> str:
         return " ".join(value.split())
+
+    @field_validator("guest_name", "title")
+    @classmethod
+    def not_blank(cls, value: str) -> str:
+        # Zero-width and other invisible format characters alone count as blank: the owner's bell
+        # would otherwise read " recommended Arrival" from nobody.
+        if not value or not any(unicodedata.category(char) != "Cf" for char in value):
+            raise ValueError("Can't be blank")
+        return value
+
+    @field_validator("creator")
+    @classmethod
+    def clean_creator(cls, value: Optional[str]) -> Optional[str]:
+        value = " ".join((value or "").split())
+        return value or None
 
     @field_validator("category")
     @classmethod
@@ -1452,11 +1473,31 @@ class RecommendationSubmissionCreate(BaseModel):
 class RecommendationFriendSubmissionCreate(BaseModel):
     category: str
     title: str = Field(..., min_length=1, max_length=200)
-    reason: str = Field(..., min_length=20, max_length=500)
+    reason: str = Field("", max_length=500)
 
     _clean_title = field_validator("title")(RecommendationSubmissionCreate.clean_text.__func__)
     _clean_reason = field_validator("reason")(RecommendationSubmissionCreate.clean_text.__func__)
     _validate_category = field_validator("category")(RecommendationSubmissionCreate.validate_category.__func__)
+
+
+class RecommendMeUpdate(BaseModel):
+    """Changes to a member's standing "Recommend me something" link; anything left out stays as it is."""
+    prompt: Optional[str] = Field(None, min_length=10, max_length=280)
+    categories: Optional[List[str]] = Field(None, min_length=1, max_length=len(RECOMMENDATION_CATEGORIES))
+    on_profile: Optional[bool] = None
+    open: Optional[bool] = None
+
+    @field_validator("prompt")
+    @classmethod
+    def clean_prompt(cls, value: Optional[str]) -> Optional[str]:
+        return " ".join(value.split()) if value else value
+
+    @field_validator("categories")
+    @classmethod
+    def validate_categories(cls, value):
+        if value is None:
+            return value
+        return RecommendationRequestCreate.validate_categories.__func__(cls, value)
 
 
 class RecommendationInviteCreate(BaseModel):

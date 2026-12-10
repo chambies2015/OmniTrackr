@@ -1,0 +1,34 @@
+/* Recommend me card on the member home (recommend-me-home.js). The eyebrow, line and buttons come from the home
+   card building blocks in member-look.css; this adds the fanned covers of the newest picks. */
+.recme-home__body { align-items: center; display: flex; gap: 16px; justify-content: space-between; }
+.recme-home__copy { min-width: 0; }
+.recme-home__status { color: var(--fg-secondary); font-size: .84rem; margin: 8px 0 0; min-height: 0; }
+.recme-home__status:empty { display: none; }
+.recme-home__covers { display: flex; flex: 0 0 auto; padding-right: 6px; }
+.recme-home__covers:empty { display: none; }
+.recme-home__cover {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--chip, #8b5cf6) 60%, #1b1838), #14112a);
+  border: 2px solid var(--card-bg, #15122b);
+  border-radius: 8px;
+  box-shadow: 0 6px 14px rgba(12, 8, 30, .35);
+  display: block;
+  height: 64px;
+  object-fit: cover;
+  width: 44px;
+}
+.recme-home__cover + .recme-home__cover { margin-left: -14px; }
+.recme-home__cover:nth-child(1) { transform: rotate(-7deg); }
+.recme-home__cover:nth-child(2) { transform: translateY(-4px); z-index: 1; }
+.recme-home__cover:nth-child(3) { transform: rotate(7deg); }
+.recme-home__cover[data-kind="movie"] { --chip: #f472b6; }
+.recme-home__cover[data-kind="tv"] { --chip: #60a5fa; }
+.recme-home__cover[data-kind="anime"] { --chip: #f87171; }
+.recme-home__cover[data-kind="game"] { --chip: #34d399; }
+.recme-home__cover[data-kind="album"] { --chip: #a78bfa; }
+.recme-home__cover[data-kind="book"] { --chip: #fbbf24; }
+.recme-home__cover[data-kind="manga"] { --chip: #fb923c; }
+.recme-home__cover[data-kind="podcast"] { --chip: #2dd4bf; }
+.recme-home__cover[data-kind="audiobook"] { --chip: #e879f9; }
+@media (max-width: 480px) {
+  .recme-home__cover { height: 52px; width: 36px; }
+}

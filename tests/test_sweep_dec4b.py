@@ -83,4 +83,4 @@ def test_newer_home_cards_start_early():
     seasonal = re.search(r"if \(now\.getMonth\(\) === 11 \|\| now\.getMonth\(\) === 0\) \{(.*?)\}", PREFETCH, re.S)
     assert seasonal and "/api/bingo" in seasonal.group(1) and "/api/year-in-review-season" in seasonal.group(1)
     index = (ROOT / "app" / "templates" / "index.html").read_text(encoding="utf-8")
-    assert "/static/home-prefetch.js?v=20261207-weekly-q-1" in index
+    assert "/static/home-prefetch.js?v=20261210-recme-home-1" in index

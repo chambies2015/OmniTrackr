@@ -14,7 +14,7 @@ BLOCK = CSS[CSS.index("Custom tabs, Add a friend, cover pickers"):]
 
 
 def test_stylesheet_version_bumped():
-    assert INDEX.count("/static/member-look.css?v=20261204-shelves-1") == 1
+    assert INDEX.count("/static/member-look.css?v=20261210-recommend-1") == 1
 
 
 def test_custom_tab_phone_cards_use_the_tabs_own_labels():

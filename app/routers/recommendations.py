@@ -1,17 +1,30 @@
-"""Recommendation Postcards: expiring, owner-controlled recommendation prompts."""
+"""Recommendation Postcards: expiring, owner-controlled recommendation prompts.
+
+Since Dec 2026 each member can also keep one standing postcard, the "Recommend me something"
+link: it never expires, takes all nine formats unless they narrow it, and stops taking new picks
+only while STANDING_WAITING_MAX of them are still waiting for an answer. Guests can pick the
+title from the site's title search, which brings a cover, year and creator along.
+"""
+import hashlib
+import hmac
+import os
 import secrets
+import threading
+import time
+from collections import OrderedDict
 from datetime import datetime, timedelta
-from typing import Dict, Tuple, Type
+from typing import Dict, Optional, Tuple, Type
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, object_session
 
 from ..integer_bounds import PositiveDatabaseId
-from .. import crud, models, schemas
+from .. import crud, funnel, models, schemas, title_pages
 from ..progress import lock_progress_owner
-from ..dependencies import get_current_user, get_db
+from ..dependencies import get_current_user, get_db, get_optional_current_user
+from ..visitor_identity import client_address
 
 router = APIRouter(prefix="/recommendations", tags=["recommendations"])
 
@@ -28,22 +41,78 @@ CATEGORIES: Dict[str, CategoryDetails] = {
     "audiobooks": (models.Audiobook, "Audiobook", "listened"),
 }
 MAX_OPEN_POSTCARDS = 5
+# The standing link stops taking picks while this many wait for the member to answer them.
+STANDING_WAITING_MAX = 40
+STANDING_PROMPT = "What should I watch, read, play or listen to next?"
+STANDING_EXPIRES = datetime(2999, 1, 1)  # The column can't be empty; the standing link never runs out.
+# One address can leave this many picks on one link a day (on top of the 5 an hour per address
+# on the endpoint), so a single phone can't fill someone's inbox. Off in tests, like the bracket guard.
+PICKS_PER_ADDRESS = 6
+ADDRESS_GUARD = os.getenv("TESTING", "").lower() != "true"
+_ADDRESS_TTL = 24 * 3600
+_ADDRESS_MAX = 20000
+_addresses: "OrderedDict[str, tuple[float, int]]" = OrderedDict()
+_address_lock = threading.Lock()
+
+
+def address_allowed(request_id: int, address: str, now: Optional[float] = None) -> bool:
+    """True (and counted) while this address has left fewer than PICKS_PER_ADDRESS picks on this link today."""
+    if not ADDRESS_GUARD:
+        return True
+    from .. import auth
+    now = time.time() if now is None else now
+    key = hmac.new(auth.SECRET_KEY.encode("utf-8"), f"recommend:{request_id}:{address}".encode("utf-8"),
+                   hashlib.sha256).hexdigest()
+    with _address_lock:
+        while _addresses:
+            _, (since, _) = next(iter(_addresses.items()))
+            if now - since < _ADDRESS_TTL:
+                break
+            _addresses.popitem(last=False)
+        since, count = _addresses.get(key, (now, 0))
+        if count >= PICKS_PER_ADDRESS:
+            return False
+        _addresses[key] = (since, count + 1)
+        while len(_addresses) > _ADDRESS_MAX:
+            _addresses.popitem(last=False)
+    return True
+
+
+def clear_addresses() -> None:
+    with _address_lock:
+        _addresses.clear()
 
 
 def _categories(postcard: models.RecommendationRequest) -> list[str]:
     return [value for value in postcard.allowed_categories.split(",") if value in CATEGORIES]
 
 
+def _waiting_count(postcard: models.RecommendationRequest) -> int:
+    session = object_session(postcard)
+    if session is None:
+        return sum(1 for entry in postcard.submissions if entry.status == "pending")
+    return session.query(func.count(models.RecommendationSubmission.id)).filter(
+        models.RecommendationSubmission.request_id == postcard.id,
+        models.RecommendationSubmission.status == "pending",
+    ).scalar() or 0
+
+
 def _submission_count(postcard: models.RecommendationRequest) -> int:
+    if postcard.standing:
+        return _waiting_count(postcard)
     return len(postcard.submissions)
+
+
+def _limit(postcard: models.RecommendationRequest) -> int:
+    return STANDING_WAITING_MAX if postcard.standing else postcard.max_responses
 
 
 def _state(postcard: models.RecommendationRequest) -> str:
     if postcard.status != "open":
         return "closed"
-    if postcard.expires_at <= datetime.utcnow():
+    if not postcard.standing and postcard.expires_at <= datetime.utcnow():
         return "expired"
-    if _submission_count(postcard) >= postcard.max_responses:
+    if _submission_count(postcard) >= _limit(postcard):
         return "full"
     return "open"
 
@@ -51,6 +120,7 @@ def _state(postcard: models.RecommendationRequest) -> str:
 def _public_postcard(postcard: models.RecommendationRequest) -> dict:
     count = _submission_count(postcard)
     categories = _categories(postcard)
+    limit = _limit(postcard)
     return {
         "owner_username": postcard.owner.username,
         "prompt": postcard.prompt,
@@ -58,11 +128,12 @@ def _public_postcard(postcard: models.RecommendationRequest) -> dict:
             {"value": category, "label": CATEGORIES[category][1]}
             for category in categories
         ],
-        "max_responses": postcard.max_responses,
+        "max_responses": limit,
         "response_count": count,
-        "remaining": max(0, postcard.max_responses - count),
+        "remaining": max(0, limit - count),
         "state": _state(postcard),
-        "expires_at": postcard.expires_at,
+        "expires_at": None if postcard.standing else postcard.expires_at,
+        "standing": bool(postcard.standing),
     }
 
 
@@ -73,6 +144,7 @@ def _owner_postcard(postcard: models.RecommendationRequest) -> dict:
         "share_path": f"/recommend/{postcard.public_token}",
         "created_at": postcard.created_at,
         "invitation_count": len(postcard.invitations),
+        "on_profile": bool(postcard.on_profile),
     })
     return result
 
@@ -90,6 +162,10 @@ def _serialize_submission(entry: models.RecommendationSubmission) -> dict:
         "status": entry.status,
         "accepted_item_id": entry.accepted_item_id,
         "created_at": entry.created_at,
+        "year": entry.year,
+        "creator": entry.creator,
+        "image": entry.image,
+        "standing": bool(entry.request.standing),
     }
 
 
@@ -131,11 +207,15 @@ def _require_open(postcard: models.RecommendationRequest) -> None:
 def _validate_suggestion(postcard: models.RecommendationRequest, category: str, title: str, db: Session) -> None:
     if category not in _categories(postcard):
         raise HTTPException(status_code=400, detail="That media type is not invited on this postcard")
-    duplicate = db.query(models.RecommendationSubmission).filter(
+    query = db.query(models.RecommendationSubmission).filter(
         models.RecommendationSubmission.request_id == postcard.id,
         models.RecommendationSubmission.category == category,
         func.lower(func.trim(models.RecommendationSubmission.title)) == title.strip().lower(),
-    ).first()
+    )
+    if postcard.standing:
+        # The standing link lasts for years: a title they dismissed or added long ago can come round again.
+        query = query.filter(models.RecommendationSubmission.status.in_(("pending", "saved")))
+    duplicate = query.first()
     if duplicate:
         raise HTTPException(status_code=409, detail="That title was already recommended on this postcard")
 
@@ -148,9 +228,11 @@ def _add_submission(
     title: str,
     reason: str,
     recommender_user_id: int | None = None,
+    picked: Optional[dict] = None,
 ) -> models.RecommendationSubmission:
     _require_open(postcard)
     _validate_suggestion(postcard, category, title, db)
+    picked = picked or {}
     entry = models.RecommendationSubmission(
         request_id=postcard.id,
         recommender_user_id=recommender_user_id,
@@ -158,12 +240,16 @@ def _add_submission(
         category=category,
         title=title,
         reason=reason,
+        year=picked.get("year"),
+        creator=picked.get("creator"),
+        image=picked.get("image"),
     )
     db.add(entry)
+    where = "through your recommend-me link" if postcard.standing else "for your postcard"
     db.add(models.Notification(
         user_id=postcard.owner_id,
         type="recommendation_received",
-        message=f"{guest_name} recommended {title} for your postcard.",
+        message=f"{guest_name} recommended {title} {where}.",
     ))
     try:
         db.commit()
@@ -182,6 +268,7 @@ def create_request(
 ):
     open_count = db.query(func.count(models.RecommendationRequest.id)).filter(
         models.RecommendationRequest.owner_id == current_user.id,
+        models.RecommendationRequest.standing.is_(False),
         models.RecommendationRequest.status == "open",
         models.RecommendationRequest.expires_at > datetime.utcnow(),
     ).scalar() or 0
@@ -211,8 +298,96 @@ def list_requests(
 ):
     postcards = db.query(models.RecommendationRequest).filter(
         models.RecommendationRequest.owner_id == current_user.id,
+        models.RecommendationRequest.standing.is_(False),
     ).order_by(models.RecommendationRequest.created_at.desc(), models.RecommendationRequest.id.desc()).all()
     return [_owner_postcard(postcard) for postcard in postcards]
+
+
+def standing_link(db: Session, owner_id: int) -> Optional[models.RecommendationRequest]:
+    """The member's "Recommend me something" link, or None. The oldest wins if two were ever made."""
+    return db.query(models.RecommendationRequest).filter(
+        models.RecommendationRequest.owner_id == owner_id,
+        models.RecommendationRequest.standing.is_(True),
+    ).order_by(models.RecommendationRequest.id).first()
+
+
+def profile_link(db: Session, owner_id: int) -> Optional[str]:
+    """The path for the public profile's "Recommend me something" button, when the member turned it on."""
+    try:
+        postcard = standing_link(db, owner_id)
+    except Exception:
+        db.rollback()
+        return None
+    if postcard is None or not postcard.on_profile or postcard.status != "open":
+        return None
+    return f"/recommend/{postcard.public_token}"
+
+
+def _standing_payload(postcard: Optional[models.RecommendationRequest]) -> dict:
+    if postcard is None:
+        return {"link": None, "default_prompt": STANDING_PROMPT}
+    return {"link": _owner_postcard(postcard), "default_prompt": STANDING_PROMPT}
+
+
+@router.get("/standing")
+def get_standing(
+    request: Request,
+    current_user: models.User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    return _standing_payload(standing_link(db, current_user.id))
+
+
+@router.put("/standing")
+def update_standing(
+    payload: schemas.RecommendMeUpdate,
+    request: Request,
+    current_user: models.User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Make the link the first time, then change its question, formats, profile button or pause it."""
+    lock_progress_owner(db, current_user.id)  # Two quick presses make one link, not two.
+    postcard = standing_link(db, current_user.id)
+    if postcard is None:
+        postcard = models.RecommendationRequest(
+            owner_id=current_user.id,
+            public_token=secrets.token_urlsafe(24),
+            prompt=STANDING_PROMPT,
+            allowed_categories=",".join(CATEGORIES),
+            max_responses=STANDING_WAITING_MAX,
+            expires_at=STANDING_EXPIRES,
+            standing=True,
+            on_profile=False,
+        )
+        db.add(postcard)
+        funnel.record("recommend_link_made", request)
+    if payload.prompt is not None:
+        postcard.prompt = payload.prompt
+    if payload.categories is not None:
+        postcard.allowed_categories = ",".join(payload.categories)
+    if payload.on_profile is not None:
+        postcard.on_profile = payload.on_profile
+    if payload.open is not None:
+        postcard.status = "open" if payload.open else "closed"
+    db.commit()
+    db.refresh(postcard)
+    return _standing_payload(postcard)
+
+
+@router.post("/standing/new-link")
+def renew_standing(
+    request: Request,
+    current_user: models.User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """A fresh address for the link; the old one stops working. Picks already sent stay in the inbox."""
+    postcard = standing_link(db, current_user.id)
+    if postcard is None:
+        raise HTTPException(status_code=404, detail="Make your link first")
+    postcard.public_token = secrets.token_urlsafe(24)
+    db.commit()
+    db.refresh(postcard)
+    return _standing_payload(postcard)
 
 
 @router.post("/requests/{request_id}/close")
@@ -337,25 +512,60 @@ def _library_item(db: Session, user_id: int, category: str, title: str):
     ).first()
 
 
-def _new_library_item(user_id: int, category: str, title: str):
+def _new_library_item(user_id: int, category: str, title: str, entry: Optional[models.RecommendationSubmission] = None):
     common = {"user_id": user_id, "title": title, "review_public": False}
+    creator = (entry.creator if entry is not None else None) or None
+    year = entry.year if entry is not None else None
+    image = entry.image if entry is not None and _image_ok(entry.image) else None
     if category == "movies":
-        return models.Movie(**common, director="Unknown director", watched=False)
-    if category == "tv-shows":
-        return models.TVShow(**common, watched=False)
-    if category == "anime":
-        return models.Anime(**common, watched=False)
-    if category == "video-games":
-        return models.VideoGame(**common, played=False)
-    if category == "music":
-        return models.Music(**common, artist="Unknown artist", listened=False)
-    if category == "manga":
-        return models.Manga(**common, read=False)
-    if category == "podcasts":
-        return models.Podcast(**common, listened=False)
-    if category == "audiobooks":
-        return models.Audiobook(**common, listened=False)
-    return models.Book(**common, author="Unknown author", read=False)
+        item = models.Movie(**common, director=creator or "Unknown director", watched=False)
+    elif category == "tv-shows":
+        item = models.TVShow(**common, watched=False)
+    elif category == "anime":
+        item = models.Anime(**common, watched=False)
+    elif category == "video-games":
+        item = models.VideoGame(**common, played=False)
+        if year:
+            item.release_date = datetime(year, 1, 1)
+    elif category == "music":
+        item = models.Music(**common, artist=creator or "Unknown artist", listened=False)
+    elif category == "manga":
+        item = models.Manga(**common, author=creator, read=False)
+    elif category == "podcasts":
+        item = models.Podcast(**common, host=creator, listened=False)
+    elif category == "audiobooks":
+        item = models.Audiobook(**common, author=creator, listened=False)
+    else:
+        item = models.Book(**common, author=creator or "Unknown author", read=False)
+    if year and hasattr(item, "year"):
+        item.year = year
+    if image:
+        kind = title_pages.LIBRARY_TO_KIND[category]
+        setattr(item, title_pages.IMAGE_FIELD[kind], image)
+    return item
+
+
+def _image_ok(image: Optional[str]) -> bool:
+    from .. import tier_list
+    return bool(image) and str(image).startswith("https://") and tier_list.image_allowed(image)
+
+
+def _tell_recommender(db: Session, owner: models.User, entry: models.RecommendationSubmission,
+                      *, created: bool, queued: bool) -> None:
+    """A member who sent the pick hears that it was taken, the same note friend recommendations send.
+    Guests have no account to tell; nobody hears about a pick that was dismissed or saved for later."""
+    if not entry.recommender_user_id or entry.recommender_user_id == owner.id:
+        return
+    sender = db.get(models.User, entry.recommender_user_id)
+    if sender is None or not sender.is_active or not crud.are_friends(db, owner.id, sender.id):
+        return
+    if queued:
+        message = f"{owner.username} added {entry.title} to their Next Up from your pick."
+    elif created:
+        message = f"{owner.username} added {entry.title} to their library from your pick."
+    else:
+        message = f"{owner.username} already had {entry.title} in their library. Thanks for the pick!"
+    db.add(models.Notification(user_id=sender.id, type="friend_recommendation_added", message=message))
 
 
 @router.post("/submissions/{submission_id}/triage")
@@ -383,7 +593,7 @@ def triage_submission(
     item = _library_item(db, current_user.id, entry.category, entry.title)
     created = item is None
     if item is None:
-        item = _new_library_item(current_user.id, entry.category, entry.title)
+        item = _new_library_item(current_user.id, entry.category, entry.title, entry)
         db.add(item)
         db.flush()
 
@@ -410,6 +620,7 @@ def triage_submission(
 
     entry.status = "accepted"
     entry.accepted_item_id = item.id
+    _tell_recommender(db, current_user, entry, created=created, queued=queued)
     result = {
         "status": entry.status,
         "library_changed": created,
@@ -431,13 +642,29 @@ def submit_public_recommendation(
     payload: schemas.RecommendationSubmissionCreate,
     request: Request,
     db: Session = Depends(get_db),
+    sender: Optional[models.User] = Depends(get_optional_current_user),
 ):
     # A filled invisible field indicates a basic form bot. Respond generically so
     # the trap cannot be tuned, while storing nothing and notifying nobody.
     if payload.website:
         return {"message": "Thanks — your recommendation was received."}
     postcard = _get_by_token(db, token, lock=True)
+    _require_open(postcard)
+    if not address_allowed(postcard.id, client_address(request)):
+        raise HTTPException(status_code=429, detail="That's plenty of picks from here for today. Thank you!")
+    picked = {
+        "year": payload.year,
+        "creator": payload.creator,
+        "image": payload.image if _image_ok(payload.image) else None,
+    }
+    # A member sending a pick through someone's link hears later if it was taken (see _tell_recommender).
+    sender_id = sender.id if sender is not None and sender.id != postcard.owner_id else None
     entry = _add_submission(
         db, postcard, payload.guest_name, payload.category, payload.title, payload.reason,
+        recommender_user_id=sender_id, picked=picked,
     )
-    return {"message": "Thanks — your recommendation was delivered.", "id": entry.id}
+    if postcard.standing:
+        funnel.record("recommend_sent_guest", request)
+    remaining = _public_postcard(postcard)
+    return {"message": "Thanks — your recommendation was delivered.", "id": entry.id,
+            "remaining": remaining["remaining"], "state": remaining["state"]}

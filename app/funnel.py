@@ -337,6 +337,13 @@ GUEST = (
     ("bracket_remix_clicked", "Bracket: Start from these pressed on a bracket"),
     ("bracket_signup_clicked", "Bracket: sign-up pressed on a bracket"),
     ("bracket_claimed", "Bracket: brackets made before sign-up moved into a new account"),
+    ("recommend_link_made", "Recommend me: a member made their recommend-me link"),
+    ("recommend_link_shared", "Recommend me: a member copied or shared their link"),
+    ("recommend_link_opened", "Recommend me: a link opened by a visitor without an account"),
+    ("recommend_sent_guest", "Recommend me: a pick sent through someone's link"),
+    ("recommend_signup_clicked", "Recommend me: sign-up pressed after sending a pick"),
+    ("recommend_profile_clicked", "Recommend me: the button on a public profile pressed"),
+    ("recommend_home_make", "Recommend me: Make my link pressed on the home card"),
     ("collection_link_opened", "Lists: a share link opened by a visitor without an account"),
     ("collection_title_saved", "Lists: a title added to a library from someone's list"),
     ("collection_signup_clicked", "Lists: sign-up pressed from someone's list"),
@@ -470,7 +477,9 @@ CLIENT_EVENTS = {name for name, _ in EMAIL_FORM + EMAIL_SNAGS + EMAIL_RETURN + A
                  "our_year_started", "our_year_shared", "our_year_peeked", "our_year_saved", "our_year_signup_clicked",
                  "predictions_started", "predictions_shared", "predictions_peeked", "predictions_saved",
                  "predictions_signup_clicked", "bracket_started", "bracket_shared", "bracket_saved",
-                 "bracket_remix_clicked", "bracket_signup_clicked"}
+                 "bracket_remix_clicked", "bracket_signup_clicked",
+                 "recommend_link_shared", "recommend_signup_clicked", "recommend_profile_clicked",
+                 "recommend_home_make"}
 
 
 def record(event: str, request=None) -> bool:

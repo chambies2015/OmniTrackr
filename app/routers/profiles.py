@@ -24,7 +24,7 @@ from ..site_chrome import apply_site_chrome
 
 router = APIRouter(tags=["profiles"])
 SITE_URL = os.getenv("SITE_URL", "https://omnitrackr.xyz").rstrip("/")
-CSS_VERSION = "20261122-ranked-1"
+CSS_VERSION = "20261210-recommend-1"
 TITLE_CSS_VERSION = "20261009-take-1"
 FRAMES_CSS_VERSION = "20261104-frames-1"
 
@@ -558,9 +558,13 @@ def _follow_html(view, *, signed_in: bool, is_owner: bool, followable: bool, fol
 
 
 def _actions_html(view, *, signed_in: bool, is_owner: bool, recap_url, recap_year,
-                  followable: bool = False, following: bool = False) -> str:
+                  followable: bool = False, following: bool = False, recommend_path: Optional[str] = None) -> str:
     name = view.user.username
     buttons = []
+    if recommend_path and not is_owner:
+        # The member turned on "Show on my public profile" for their recommend-me link.
+        buttons.append(f'<a class="site-btn site-btn--primary site-btn--sm profile-recommend" href="{_e(recommend_path)}" '
+                       f'data-profile-recommend rel="nofollow">Recommend {_e(name)} something</a>')
     if view.profile.show_taste_match:
         buttons.append(f'<a class="site-btn site-btn--primary site-btn--sm profile-compare" href="{_e(public_profiles.profile_path(view.user))}/match">'
                        f'{"Your compare link" if is_owner else "Compare tastes"}</a>')
@@ -597,7 +601,8 @@ def _bio_html(bio: Optional[str]) -> str:
 
 
 def render(view, *, signed_in: bool, is_owner: bool, recap_url: Optional[str] = None, recap_year: Optional[int] = None,
-           followable: bool = False, following: bool = False, follow_counts: Optional[dict] = None) -> str:
+           followable: bool = False, following: bool = False, follow_counts: Optional[dict] = None,
+           recommend_path: Optional[str] = None) -> str:
     user, profile = view.user, view.profile
     canonical = SITE_URL + view.path
     name = user.username
@@ -691,7 +696,7 @@ def render(view, *, signed_in: bool, is_owner: bool, recap_url: Optional[str] = 
           <p class="profile-hero__meta">{_e(since)}</p>
         </div>
         {_actions_html(view, signed_in=signed_in, is_owner=is_owner, recap_url=recap_url, recap_year=recap_year,
-                       followable=followable, following=following)}
+                       followable=followable, following=following, recommend_path=recommend_path)}
         <div class="profile-hero__body">
           <div class="profile-hero__tags">{_supporter_html(view)}{chips}</div>
           {_bio_html(profile.bio)}
@@ -735,9 +740,11 @@ def _profile_response(request: Request, db: Session, user: Optional[models.User]
     following = follows.is_following(db, viewer_id, user.id) if viewer_id and not is_owner else False
     # Follower numbers are a social count, so they follow the member's "library counts" switch.
     follow_counts = follows.counts(db, user.id) if view.stats else None
+    from .recommendations import profile_link
     response = strict_html_response(render(view, signed_in=signed_in, is_owner=is_owner,
                                            recap_url=recap_url, recap_year=recap_year, followable=followable,
-                                           following=following, follow_counts=follow_counts))
+                                           following=following, follow_counts=follow_counts,
+                                           recommend_path=profile_link(db, user.id)))
     response.headers["Cache-Control"] = "private, no-store" if signed_in else "public, max-age=300"
     response.headers["Vary"] = "Cookie"
     if not view.indexable:

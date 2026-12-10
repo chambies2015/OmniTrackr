@@ -24,7 +24,7 @@ async function loadNotifications() {
             <button class="notification-action-btn deny-btn" data-action="deny-friend-request" data-request-id="${notif.friend_request_id}">Deny</button>
           `;
         } else if (notif.type === 'recommendation_received' || notif.type === 'recommendation_invitation') {
-          actionButtons = '<button class="notification-action-btn" data-action="open-recommendation-postcards">Open Postcards</button>';
+          actionButtons = '<button class="notification-action-btn" data-action="open-recommendation-postcards">Open inbox</button>';
         } else if (notif.type === 'friend_recommendation' && notif.link === '/#friend-recs') {
           actionButtons = '<a class="notification-action-btn" href="/#friend-recs">See it</a>';
         } else if (notif.type === 'friend_feed_cheer' && notif.link === '/#friends-feed') {

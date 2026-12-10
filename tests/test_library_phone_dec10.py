@@ -109,6 +109,6 @@ def test_title_links_and_recommend_read_only_the_title_text():
 def test_phone_styles_are_versioned():
     index = (ROOT / "app" / "templates" / "index.html").read_text()
     css = (STATIC / "member-phone.css").read_text()
-    assert index.count("/static/member-phone.css?v=20261210-library-1") == 1
+    assert index.count("/static/member-phone.css?v=20261210-sweep-1") == 1
     assert "Library on phones (Dec 10 2026)" in css
     assert ".library-progress-row" in css

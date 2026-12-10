@@ -1,0 +1,190 @@
+/* Recommend me something (/recommend/<token>). Builds on discover.css (hero, eyebrow, button) and the
+   site.css tokens. One narrow column: the question, the form, then the thank-you. */
+.rm-page { margin: 0 auto; max-width: 680px; }
+.rm-page :focus-visible { outline: 3px solid var(--site-violet-soft); outline-offset: 2px; }
+.rm-hero { padding-bottom: 8px; }
+.rm-hero .eyebrow { color: var(--site-teal-soft); }
+.discover-page .rm-hero h1 { font-size: clamp(2rem, 6vw, 3.2rem); overflow-wrap: anywhere; }
+.rm-prompt {
+  border-left: 4px solid transparent;
+  border-image: var(--site-spectrum) 1;
+  color: var(--site-text);
+  font-size: clamp(1.15rem, 2.6vw, 1.4rem);
+  line-height: 1.45;
+  margin: 18px 0 0;
+  overflow-wrap: anywhere;
+  padding: 2px 0 2px 16px;
+}
+.rm-meta { color: var(--site-muted); display: flex; flex-wrap: wrap; font-size: .9rem; gap: 6px 8px; margin: 14px 0 0; }
+.rm-meta span { border: 1px solid var(--site-border); border-radius: 999px; padding: 3px 10px; }
+
+.rm-card {
+  background: var(--site-surface);
+  border: 1px solid var(--site-border);
+  border-radius: 22px;
+  box-shadow: var(--site-edge);
+  margin: 24px 0 0;
+  padding: clamp(18px, 3vw, 28px);
+}
+.rm-card h2 { font-size: 1.35rem; margin: 0 0 8px; }
+.rm-card h3 { font-size: 1.1rem; margin: 0 0 6px; }
+.rm-card p { color: var(--site-soft); margin: 0 0 10px; }
+.rm-row { align-items: center; display: flex; flex-wrap: wrap; gap: 10px; }
+.rm-page .button--ghost { background: transparent; border: 1px solid var(--site-border-strong); box-shadow: none; }
+.rm-page .button[disabled] { cursor: not-allowed; opacity: .55; }
+
+/* ---- the form */
+.rm-form { display: grid; gap: 20px; }
+.rm-formats { border: 0; margin: 0; min-width: 0; padding: 0; }
+.rm-formats legend, .rm-field label { color: var(--site-text); display: block; font-weight: 650; margin: 0 0 8px; padding: 0; }
+.rm-optional { color: var(--site-muted); font-weight: 400; }
+.rm-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.rm-chip { --chip: var(--site-violet-soft); cursor: pointer; position: relative; }
+.rm-chip[data-kind="movie"] { --chip: var(--fmt-movie); }
+.rm-chip[data-kind="tv"] { --chip: var(--fmt-tv); }
+.rm-chip[data-kind="anime"] { --chip: var(--fmt-anime); }
+.rm-chip[data-kind="game"] { --chip: var(--fmt-game); }
+.rm-chip[data-kind="album"] { --chip: var(--fmt-album); }
+.rm-chip[data-kind="book"] { --chip: var(--fmt-book); }
+.rm-chip[data-kind="manga"] { --chip: var(--fmt-manga); }
+.rm-chip[data-kind="podcast"] { --chip: var(--fmt-podcast); }
+.rm-chip[data-kind="audiobook"] { --chip: var(--fmt-audiobook); }
+.rm-chip input { height: 1px; opacity: 0; position: absolute; width: 1px; }
+.rm-chip span {
+  align-items: center;
+  border: 1px solid var(--site-border-strong);
+  border-radius: 999px;
+  color: var(--site-soft);
+  display: inline-flex;
+  font-size: .92rem;
+  gap: 8px;
+  min-height: 40px;
+  padding: 6px 14px;
+}
+.rm-chip span::before { background: var(--chip); border-radius: 50%; content: ""; height: 9px; width: 9px; }
+.rm-chip input:checked + span {
+  background: color-mix(in srgb, var(--chip) 18%, transparent);
+  border-color: var(--chip);
+  color: var(--site-strong);
+  font-weight: 650;
+}
+.rm-chip input:focus-visible + span { outline: 3px solid var(--site-violet-soft); outline-offset: 2px; }
+
+.rm-field input[type="text"], .rm-field textarea {
+  background: rgba(0, 0, 0, .28);
+  border: 1px solid var(--site-border-strong);
+  border-radius: 14px;
+  box-sizing: border-box;
+  color: var(--site-text);
+  font: inherit;
+  font-size: 1rem;
+  padding: 12px 14px;
+  width: 100%;
+}
+.rm-field textarea { min-height: 88px; resize: vertical; }
+.rm-field input:focus, .rm-field textarea:focus { border-color: var(--site-violet-soft); outline: none; }
+.rm-hint { color: var(--site-muted); font-size: .86rem; margin: 8px 0 0; }
+.rm-search__box { position: relative; }
+.rm-results {
+  background: #17142e;
+  border: 1px solid var(--site-border-strong);
+  border-radius: 14px;
+  box-shadow: var(--site-shadow-pop);
+  left: 0;
+  list-style: none;
+  margin: 6px 0 0;
+  max-height: 340px;
+  overflow-y: auto;
+  padding: 6px;
+  position: absolute;
+  right: 0;
+  z-index: 20;
+}
+.rm-results li {
+  align-items: center;
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex;
+  gap: 12px;
+  padding: 6px 8px;
+}
+.rm-results li[aria-selected="true"], .rm-results li:hover { background: rgba(196, 181, 253, .14); }
+.rm-results li.rm-results__note { color: var(--site-muted); cursor: default; font-size: .9rem; }
+.rm-results li.rm-results__note:hover { background: none; }
+.rm-cover {
+  background: linear-gradient(160deg, color-mix(in srgb, var(--chip, #8b5cf6) 55%, #1b1838), #110f24);
+  border-radius: 6px;
+  flex: none;
+  height: 54px;
+  object-fit: cover;
+  overflow: hidden;
+  width: 38px;
+}
+.rm-cover[data-kind="movie"] { --chip: var(--fmt-movie); }
+.rm-cover[data-kind="tv"] { --chip: var(--fmt-tv); }
+.rm-cover[data-kind="anime"] { --chip: var(--fmt-anime); }
+.rm-cover[data-kind="game"] { --chip: var(--fmt-game); }
+.rm-cover[data-kind="album"] { --chip: var(--fmt-album); }
+.rm-cover[data-kind="book"] { --chip: var(--fmt-book); }
+.rm-cover[data-kind="manga"] { --chip: var(--fmt-manga); }
+.rm-cover[data-kind="podcast"] { --chip: var(--fmt-podcast); }
+.rm-cover[data-kind="audiobook"] { --chip: var(--fmt-audiobook); }
+.rm-result__text { min-width: 0; }
+.rm-result__title { color: var(--site-text); display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rm-result__meta { color: var(--site-muted); display: block; font-size: .84rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.rm-picked {
+  align-items: center;
+  background: rgba(45, 212, 191, .08);
+  border: 1px solid rgba(45, 212, 191, .35);
+  border-radius: 14px;
+  display: flex;
+  gap: 14px;
+  margin: 10px 0 0;
+  padding: 10px 12px;
+}
+.rm-picked .rm-cover { height: 84px; width: 58px; }
+.rm-picked__clear {
+  background: none;
+  border: 0;
+  color: var(--site-violet-soft);
+  cursor: pointer;
+  font: inherit;
+  font-size: .88rem;
+  margin-left: auto;
+  padding: 8px 4px;
+  text-decoration: underline;
+}
+.rm-trap { height: 1px; left: -9999px; overflow: hidden; position: absolute; width: 1px; }
+.rm-send { align-items: center; display: flex; flex-wrap: wrap; gap: 12px; }
+.rm-send .button { min-width: 140px; }
+.rm-status { color: var(--site-teal-soft); font-size: .92rem; }
+.rm-status--bad { color: var(--site-danger); }
+
+/* ---- after sending */
+.rm-thanks { border-color: rgba(45, 212, 191, .35); }
+/* "Sent to <name>": a long username with no spaces pushed a 320px phone 90px sideways. */
+.rm-card h2, .rm-card h3, .rm-card p { overflow-wrap: anywhere; }
+.rm-thanks:focus { outline: none; }
+.rm-thanks__pick { align-items: center; display: flex; gap: 14px; margin: 6px 0 14px; }
+.rm-thanks__pick .rm-cover { height: 96px; width: 66px; }
+.rm-thanks__pick strong { color: var(--site-text); display: block; font-size: 1.1rem; overflow-wrap: anywhere; }
+.rm-own {
+  background: linear-gradient(135deg, rgba(139, 92, 246, .16), rgba(45, 212, 191, .08));
+  border: 1px solid rgba(196, 181, 253, .25);
+  border-radius: 18px;
+  margin-top: 18px;
+  padding: 18px;
+}
+.rm-closed { border-style: dashed; }
+.rm-small { color: var(--site-muted); font-size: .84rem; margin: 22px 0 0; }
+
+@media (max-width: 560px) {
+  .rm-card { border-radius: 18px; }
+  .rm-send .button, .rm-own .button { justify-content: center; width: 100%; }
+  .rm-chip span { min-height: 44px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .rm-thanks:not([hidden]) { animation: rm-in .35s ease-out; }
+  @keyframes rm-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+}

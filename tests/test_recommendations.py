@@ -35,8 +35,9 @@ class TestRecommendationPostcards:
         postcard = create_postcard(authenticated_client).json()
         guest_page = authenticated_client.get(postcard["share_path"])
         assert guest_page.status_code == 200
-        assert "Recommendation Postcard" in guest_page.text
-        assert 'name="robots" content="noindex, nofollow"' in guest_page.text
+        assert "is asking for picks" in guest_page.text
+        assert "This is your link" in guest_page.text  # the owner sees a preview, not the form
+        assert 'name="robots" content="noindex' in guest_page.text
         assert guest_page.headers["x-robots-tag"] == "noindex, nofollow"
         assert guest_page.headers["cache-control"] == "private, no-store"
         assert "/recommend/" not in authenticated_client.get("/sitemap.xml").text
@@ -54,7 +55,7 @@ class TestRecommendationPostcards:
         assert public.status_code == 200
         assert set(public.json()) == {
             "owner_username", "prompt", "categories", "max_responses",
-            "response_count", "remaining", "state", "expires_at",
+            "response_count", "remaining", "state", "expires_at", "standing",
         }
         assert "email" not in public.text
         assert "library" not in public.text
