@@ -300,7 +300,7 @@ AD_ELIGIBLE_TEMPLATES = {
     "sample_library.html",
 }
 
-NOFOLLOW_PUBLIC_TEMPLATES = {"recommendation_postcard.html"}
+NOFOLLOW_PUBLIC_TEMPLATES: set = set()
 
 
 def inject_adsense_account_meta(html: str) -> str:
@@ -806,7 +806,26 @@ for route in recommendations.router.routes:
         and "POST" in route.methods
     ):
         bind_rate_limited_endpoint(route, rate_limited_recommendation)
+# The standing "Recommend me something" link (Dec 2026): changing it is cheap, but a fresh address
+# for it is capped so nobody churns through tokens.
+RECOMMEND_LIMITS = {
+    "/recommendations/standing": {"GET": "60/minute", "PUT": "30/minute"},
+    "/recommendations/standing/new-link": {"POST": "5/minute;20/day"},
+}
+for route in recommendations.router.routes:
+    rate = RECOMMEND_LIMITS.get(getattr(route, "path", None), {})
+    for method in getattr(route, "methods", set()) or set():
+        if method in rate:
+            bind_rate_limited_endpoint(route, limiter.limit(rate[method])(route.endpoint))
+            break
 app.include_router(recommendations.router)
+from .routers import recommend_me as recommend_me_router
+RECOMMEND_PAGE_LIMITS = {"/recommend/{token}": "60/minute", "/recommend/{token}/card.png": "30/minute"}
+for route in recommend_me_router.router.routes:
+    rate = RECOMMEND_PAGE_LIMITS.get(getattr(route, "path", None))
+    if rate:
+        bind_rate_limited_endpoint(route, limiter.limit(rate)(route.endpoint))
+app.include_router(recommend_me_router.router)
 rate_limited_collection_view = limiter.limit("60/minute")(collections.public_collection)
 rate_limited_collection_helpful = limiter.limit("20/hour")(collections.mark_collection_helpful)
 rate_limited_collection_report = limiter.limit("2/hour")(collections.report_collection)
@@ -2152,16 +2171,6 @@ async def read_root(request: Request):
                 clear_auth_cookie(response)  # Ended for good; the log-in card says so.
             return response
     return {"message": "OmniTrackr API is running 🚀"}
-
-
-@app.get("/recommend/{token}", tags=["public"])
-async def recommendation_postcard_page(request: Request, token: str):
-    """Serve an unindexed guest response page; the token is read by client JS."""
-    response = strict_template_response("recommendation_postcard.html", request)
-    if response:
-        response.headers["Cache-Control"] = "no-store"
-        return response
-    raise HTTPException(status_code=404, detail="Recommendation Postcard page not found")
 
 
 # Privacy Policy endpoint

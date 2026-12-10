@@ -1323,7 +1323,11 @@ function handleDelegatedClick(event) {
     'activity-diary-today': () => changeActivityDiaryMonth(0),
     'activity-diary-day': () => selectActivityDiaryDay(target.dataset.diaryDate),
     'activity-diary-log-again': () => logActivityDiaryAgain(target.dataset.diaryCategory, Number(target.dataset.diaryItemId)),
-    'copy-recommendation-link': () => copyRecommendationLink(target.dataset.sharePath),
+    'copy-recommendation-link': () => copyRecommendationLink(target.dataset.sharePath, target.dataset.standing),
+    'recommend-me-save': () => submitRecommendMe(null),
+    'recommend-me-toggle': () => toggleRecommendMe(),
+    'recommend-me-renew': () => renewRecommendMe(),
+    'recommend-me-share': () => shareRecommendMe(),
     'close-recommendation-request': () => closeRecommendationRequest(Number(target.dataset.requestId)),
     'invite-recommendation-friend': () => inviteRecommendationFriend(Number(target.dataset.requestId)),
     'triage-recommendation': () => triageRecommendation(Number(target.dataset.submissionId), target.dataset.triageAction),
@@ -1367,6 +1371,7 @@ function handleDelegatedSubmit(event) {
     'save-collection-studio': saveCollectionStudio,
     'create-activity': createActivityEntry,
     'create-recommendation-request': createRecommendationRequest,
+    'recommend-me-save': submitRecommendMe,
     'respond-recommendation': respondToRecommendation,
     'preview-library-import': previewLibraryImport
   };

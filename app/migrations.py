@@ -848,6 +848,32 @@ def run_migrations():
     add_kofi_gift_column()
     add_sessions_valid_from_column()
     add_support_look_columns()
+    add_recommend_me_columns()
+
+
+def add_recommend_me_columns():
+    """The "Recommend me something" link (Dec 2026). Existing postcards get standing/on_profile FALSE and
+    existing replies get empty year/creator/image, so everything already there reads as before."""
+    try:
+        inspector = inspect(engine)
+        with engine.connect() as conn:
+            if inspector.has_table("recommendation_requests"):
+                columns = {col["name"] for col in inspector.get_columns("recommendation_requests")}
+                if "standing" not in columns:
+                    conn.execute(text("ALTER TABLE recommendation_requests ADD COLUMN standing BOOLEAN NOT NULL DEFAULT FALSE"))
+                    print("Added standing column to recommendation_requests table")
+                if "on_profile" not in columns:
+                    conn.execute(text("ALTER TABLE recommendation_requests ADD COLUMN on_profile BOOLEAN NOT NULL DEFAULT FALSE"))
+                    print("Added on_profile column to recommendation_requests table")
+            if inspector.has_table("recommendation_submissions"):
+                columns = {col["name"] for col in inspector.get_columns("recommendation_submissions")}
+                for name, kind in (("year", "INTEGER"), ("creator", "VARCHAR"), ("image", "VARCHAR")):
+                    if name not in columns:
+                        conn.execute(text(f"ALTER TABLE recommendation_submissions ADD COLUMN {name} {kind}"))
+                        print(f"Added {name} column to recommendation_submissions table")
+            conn.commit()
+    except Exception as e:
+        print(f"Migration warning (recommend me): {e}")
 
 
 def add_kofi_gift_column():

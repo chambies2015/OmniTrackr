@@ -123,7 +123,7 @@
   <link rel="stylesheet" href="/static/dashboard-2026.css?v=20261101-speed-1">
   <link rel="stylesheet" href="/static/workspace-2026.css?v=20261117-phone-1">
   <link rel="stylesheet" href="/static/library-view.css?v=20261120-sweep-1">
-  <link rel="stylesheet" href="/static/member-look.css?v=20261204-shelves-1">
+  <link rel="stylesheet" href="/static/member-look.css?v=20261210-recommend-1">
   <link rel="stylesheet" href="/static/member-phone.css?v=20261123-phone-1">
   <link rel="stylesheet" href="/static/a11y.css?v=20261027-a11y-speed-1">
   <script src="./preauth.js?v=20261120-settle-1"></script>
@@ -500,7 +500,7 @@
         <button class="tab" data-switch-tab="for-you">For you</button>
         <button class="tab" data-switch-tab="friends-feed">Friends feed<span id="friendsFeedDot" class="ffeed-dot" hidden><span class="sr-only"> (new updates)</span></span></button>
         <button class="tab" data-switch-tab="activity">Journal</button>
-        <button class="tab" data-switch-tab="recommendations">Postcards</button>
+        <button class="tab" data-switch-tab="recommendations">Recommend me</button>
         <button class="tab" data-switch-tab="collections">Collections</button>
         <button class="tab" data-switch-tab="rankings">Rankings</button>
         <button class="tab" data-switch-tab="statistics">Statistics</button>
@@ -2388,17 +2388,25 @@
     <div id="recommendations-tab" class="tab-content">
       <section class="postcards-hero">
         <div>
-          <p class="postcards-eyebrow">Ask one good question</p>
-          <h2>Recommendation Postcards</h2>
-          <p>Ask friends, or anyone you send your expiring link to, for a few picks. Every reply waits here until you decide to save, add, queue, or dismiss it.</p>
+          <p class="postcards-eyebrow">Let people pick for you</p>
+          <h2>Recommend me something</h2>
+          <p>Send your link to friends, family or the group chat. They pick a film, show, game, album or book for you, no account needed, and every pick waits here until you add it or pass on it.</p>
         </div>
         <span class="postcards-privacy">Private inbox · No automatic library changes</span>
       </section>
 
+      <section class="card recme-link" id="recommendMeLink" aria-labelledby="recommendMeTitle">
+        <div class="postcards-section-heading">
+          <div><p class="postcards-eyebrow">Your link</p><h3 id="recommendMeTitle">One link that's always open</h3></div>
+          <p>It never runs out. If 40 picks are waiting on you, it pauses until you get through some.</p>
+        </div>
+        <div id="recommendMeBody" aria-live="polite"><p>Loading your link…</p></div>
+      </section>
+
       <section class="card postcards-create" aria-labelledby="postcardCreateTitle">
         <div class="postcards-section-heading">
-          <div><p class="postcards-eyebrow">New postcard</p><h3 id="postcardCreateTitle">What are you in the mood for?</h3></div>
-          <p>Links are unlisted, expire automatically, and stop at your response limit.</p>
+          <div><p class="postcards-eyebrow">Or ask something specific</p><h3 id="postcardCreateTitle">A postcard for one question</h3></div>
+          <p>A separate link for one question, like "a short game for a rainy Sunday". It closes on the day you choose or at your reply limit.</p>
         </div>
         <form id="recommendationRequestForm" class="postcards-create-form" data-submit-action="create-recommendation-request">
           <label class="postcards-prompt">Your question
@@ -2911,7 +2919,7 @@
   <!-- Starts the home cards' requests before the scripts below run (static/home-prefetch.js). -->
   <script src="/static/home-prefetch.js?v=20261207-weekly-q-1"></script>
   <script src="./credentials.js"></script>
-  <script src="./auth.js?v=20261207-weekly-q-1"></script>
+  <script src="./auth.js?v=20261210-recommend-1"></script>
   <script src="/static/import-studio.js?v=20261204-progress-1"></script>
   <script src="/static/progress.js?v=20261030-audiobooks-1"></script>
   <script src="/static/episodes.js?v=20261116-stay-1"></script>

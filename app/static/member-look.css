@@ -831,7 +831,7 @@ body.app-shell :is(.activity-hero__privacy, .postcards-privacy)::before {
 
 /* ---------- Section cards ---------- */
 body.app-shell :is(#activity-tab :is(.activity-diary, .activity-recap, .activity-create, .activity-timeline),
-  #recommendations-tab :is(.postcards-create, .postcards-panel),
+  #recommendations-tab :is(.postcards-create, .postcards-panel, .recme-link),
   #collections-tab :is(.collections-create, .collection-card)) {
   background: var(--card-bg);
   border: 1px solid var(--home-line);
@@ -842,7 +842,7 @@ body.app-shell :is(#activity-tab :is(.activity-diary, .activity-recap, .activity
 }
 /* Kickers inside the cards go grey, as on the home board; the page head keeps its colour. */
 body.app-shell :is(.activity-diary__eyebrow, .activity-recap__eyebrow, .activity-create__eyebrow, .activity-timeline__eyebrow,
-  #recommendations-tab :is(.postcards-create, .postcards-panel) .postcards-eyebrow) {
+  #recommendations-tab :is(.postcards-create, .postcards-panel, .recme-link) .postcards-eyebrow) {
   color: var(--home-kicker);
   font-size: .7rem;
   font-weight: 800;
@@ -1311,7 +1311,7 @@ body.app-shell #recommendations-tab .postcards-create-form textarea { min-height
   body.app-shell :is(#activity-tab .activity-hero h2, #recommendations-tab .postcards-hero h2, #collections-tab .collections-hero h2) { font-size: 1.55rem; }
   body.app-shell :is(#activity-tab .activity-hero > div > p:last-child, #recommendations-tab .postcards-hero p:not(.postcards-eyebrow), #collections-tab .collections-hero p:last-child) { font-size: .9rem; }
   body.app-shell :is(#activity-tab :is(.activity-diary, .activity-recap, .activity-create, .activity-timeline),
-    #recommendations-tab :is(.postcards-create, .postcards-panel),
+    #recommendations-tab :is(.postcards-create, .postcards-panel, .recme-link),
     #collections-tab :is(.collections-create, .collection-card)) {
     border-radius: 16px;
     padding: 18px 16px !important;

@@ -127,6 +127,7 @@
   document.addEventListener('click', event => {
     const link = event.target.closest && event.target.closest('[data-profile-join]');
     if (link) report('profile_signup_clicked');
+    if (event.target.closest && event.target.closest('[data-profile-recommend]')) report('recommend_profile_clicked');
     const follow = event.target.closest && event.target.closest('button[data-follow]');
     if (follow) toggleFollow(follow);
   });
