@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import asyncio
 import secrets
-from datetime import date, datetime
+from datetime import datetime
 from typing import Optional
 
 from sqlalchemy.orm import Session

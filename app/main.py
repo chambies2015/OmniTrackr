@@ -10,11 +10,10 @@ import httpx
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Depends, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, Response, RedirectResponse
+from fastapi.responses import Response, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from starlette.concurrency import run_in_threadpool
 from slowapi import Limiter
-from slowapi.util import get_remote_address
 from sqlalchemy.orm import Session, undefer
 
 from .integer_bounds import PositiveDatabaseId, SQL_INTEGER_MAX

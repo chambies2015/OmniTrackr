@@ -185,11 +185,6 @@ def transaction_hash(transaction_id: Optional[str]) -> Optional[str]:
     return hmac.new(SECRET_KEY.encode(), f"kofi-tx:{value}".encode(), hashlib.sha256).hexdigest()
 
 
-def _email_matches(payment: models.KofiPayment, email: Optional[str]) -> bool:
-    exact, key = email_hash(email), email_key(email)
-    return bool((exact and payment.email_hash == exact) or (key and payment.email_key == key))
-
-
 def is_test_payload(data: dict) -> bool:
     """Ko-fi's "Send a test" ping: its sample transaction id, or the sample sender at an example.com address."""
     txid = data.get("kofi_transaction_id")
@@ -796,7 +791,7 @@ def save_settings(db: Session, user, changes: dict) -> models.Supporter:
 
 def wall(db: Session, limit: int = WALL_LIMIT) -> list[dict]:
     """Members who chose to be thanked by name on /supporters: current supporters first, longest first."""
-    from .public_profiles import enabled_profile_paths, profile_path  # avoids a circular import
+    from .public_profiles import enabled_profile_paths  # avoids a circular import
 
     now = _now()
     rows = (db.query(models.Supporter, models.User)

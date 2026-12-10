@@ -102,18 +102,6 @@ def summary(entries: list[dict]) -> dict:
     }
 
 
-def counts_by_item(db: Session, user_id: int) -> dict[tuple[str, int], int]:
-    """How many episodes a member has rated or noted, per show. One grouped query."""
-    return {
-        (category, item_id): count
-        for category, item_id, count in db.query(
-            models.EpisodeNote.category, models.EpisodeNote.item_id, func.count(models.EpisodeNote.id),
-        ).filter(models.EpisodeNote.user_id == user_id).group_by(
-            models.EpisodeNote.category, models.EpisodeNote.item_id,
-        )
-    }
-
-
 def _check_category(category: str) -> None:
     if category not in CATEGORIES:
         raise HTTPException(422, "Episode ratings are available for TV shows and anime")

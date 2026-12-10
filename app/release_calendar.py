@@ -200,11 +200,6 @@ def member_matches(db: Session, user_id: int, pool: list[dict], today: date) -> 
     return found
 
 
-def member_events(db: Session, user_id: int, pool: list[dict], today: date) -> list[dict]:
-    """Releases connected to a member's library: the title itself, a new season or a sequel."""
-    return _sorted_events(member_matches(db, user_id, pool, today))[:MEMBER_LIMIT]
-
-
 def member_feed_events(db: Session, user: models.User, pool: list[dict], today: date,
                        include_episodes: bool) -> list[dict]:
     """The whole private feed: library releases, plus weekly episodes when the member asked for them."""

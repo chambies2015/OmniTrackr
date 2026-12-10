@@ -46,11 +46,6 @@ def organization() -> dict:
     }
 
 
-def organization_json() -> str:
-    data = {"@context": "https://schema.org", **organization()}
-    return json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
-
-
 # The publisher objects routers and templates write today, in any spacing.
 _PUBLISHER = re.compile(
     r'"publisher":\s*\{\s*"@type":\s*"Organization",\s*"name":\s*"OmniTrackr",\s*'

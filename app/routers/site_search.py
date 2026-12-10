@@ -19,7 +19,7 @@ from ..auth import AUTH_COOKIE_NAME
 from ..csp import strict_html_response
 from ..dependencies import get_db
 from ..site_chrome import apply_site_chrome
-from .titles import CSS_VERSION, KIND_PLURALS, SITE_URL
+from .titles import KIND_PLURALS, SITE_URL
 
 router = APIRouter(tags=["search"])
 SEARCH_CSS_VERSION = "20261129-lists-sweep-1"

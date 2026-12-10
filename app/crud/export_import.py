@@ -265,7 +265,6 @@ def import_custom_tabs(db: Session, user_id: int, custom_tabs_data: List[dict]) 
     import json
     from collections import Counter
     from ..crud import custom_tabs
-    from .. import schemas
 
     def item_identity(title, field_values, poster_url):
         return title, json.dumps(field_values or {}, sort_keys=True, separators=(",", ":")), poster_url

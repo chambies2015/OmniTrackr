@@ -3,7 +3,6 @@ Authentication endpoints for the OmniTrackr API.
 """
 import asyncio
 import hmac
-import os
 import secrets
 import time
 from datetime import datetime, timedelta, timezone

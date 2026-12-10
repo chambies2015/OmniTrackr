@@ -39,12 +39,6 @@ class UserCreate(UserBase):
     weekly_email: bool = Field(False, description="Ticked the weekly email box on the sign-up form")
 
 
-class UserLogin(BaseModel):
-    """Schema for user login."""
-    username: str = Field(..., description="Username or email")
-    password: str = Field(..., description="Password")
-
-
 class User(UserBase):
     """Schema for user responses."""
     model_config = ConfigDict(from_attributes=True)
@@ -242,11 +236,6 @@ class FriendRequestResponse(BaseModel):
     created_at: datetime
     expires_at: datetime
     
-class FriendRequestAction(BaseModel):
-    """Schema for friend request actions (accept/deny)."""
-    action: str = Field(..., description="Action to take: 'accept' or 'deny'")
-
-
 class FriendshipResponse(BaseModel):
     """Schema for friendship responses."""
     model_config = ConfigDict(from_attributes=True)
@@ -297,11 +286,6 @@ class Token(BaseModel):
     token_type: str = "bearer"
     user: User
     return_prompt: ReturnPromptContext = Field(default_factory=ReturnPromptContext)
-
-
-class TokenData(BaseModel):
-    """Schema for decoded token data."""
-    username: Optional[str] = None
 
 
 # ============================================================================

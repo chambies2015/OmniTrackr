@@ -236,15 +236,6 @@ def clear_progress(db: Session, user_id: int, category: str, item_id: int, paylo
     })
 
 
-def delete_progress_for_item(db: Session, user_id: int, category: str, item_id: int) -> None:
-    """Remove a deleted item's checkpoint in its existing deletion transaction.
-
-    The caller first locks the owner and media, in that order. Unlike a clear,
-    deletion removes the tombstone too, so reused SQLite ids start cleanly.
-    """
-    _checkpoint_query(db, user_id, category, item_id).delete(synchronize_session=False)
-
-
 def stage_import_checkpoint(db: Session, user_id: int, category: str, item_id: int, checkpoint) -> bool:
     """Stage a validated backup checkpoint without overwriting current choices.
 

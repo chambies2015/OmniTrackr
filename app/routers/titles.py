@@ -23,7 +23,7 @@ from ..auth import AUTH_COOKIE_NAME
 from ..csp import strict_html_response
 from ..dependencies import get_current_user, get_db
 from ..progress import lock_progress_owner
-from ..site_chrome import apply_site_chrome, editorial_picks, message_page, view_switch
+from ..site_chrome import apply_site_chrome, editorial_picks, view_switch
 
 router = APIRouter(tags=["titles"])
 SITE_URL = os.getenv("SITE_URL", "https://omnitrackr.xyz").rstrip("/")

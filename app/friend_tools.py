@@ -176,12 +176,6 @@ def hero_link_html(today: Optional[date] = None) -> str:
             '<svg class="lp-icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>')
 
 
-def hero_line_html(today: Optional[date] = None) -> str:
-    """The guest homepage's one-line holiday note above the headline, only while swaps are in season."""
-    link = hero_link_html(today)
-    return f'<p class="lp-hero__news">{link}</p>' if link else ""
-
-
 def home_idea(db: Session, user_id: int, today: Optional[date] = None) -> Optional[dict]:
     """One idea for the Friends column of What's new, or None.
 

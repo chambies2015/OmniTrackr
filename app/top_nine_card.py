@@ -161,7 +161,7 @@ def _diagonal(size: tuple[int, int], start: tuple, end: tuple):
 
 def _text_square(size: tuple[int, int], tile: dict, scale: float):
     """A square with no poster: the format's colour, its name small at the top, the title large."""
-    from PIL import Image, ImageDraw
+    from PIL import ImageDraw
     font, _ = _fonts()
     width, height = size
     base = KIND_RGB.get(tile.get("kind"), (120, 110, 200))
