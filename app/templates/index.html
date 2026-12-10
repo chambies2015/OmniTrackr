@@ -113,6 +113,7 @@
   <link rel="stylesheet" href="/static/time-capsule-home.css?v=20261203-capsule-1">
   <link rel="stylesheet" href="/static/roadmap-home.css?v=20261207-roadmap-1">
   <link rel="stylesheet" href="/static/know-me-home.css?v=20261204-knowme-1">
+  <link rel="stylesheet" href="/static/recommend-me-home.css?v=20261210-recme-home-1">
   <link rel="stylesheet" href="/static/weekly-question-home.css?v=20261207-wq-1">
   <link rel="stylesheet" href="/static/weekly-preview.css?v=20261118-peek-1">
   <link rel="stylesheet" href="/static/picked-for-you.css?v=20261103-picks-1">
@@ -948,6 +949,20 @@
               <div id="knowMeHomeActions" class="home-card__actions"></div>
             </div>
             <span class="km-home__tiles" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+          </div>
+        </section>
+        <!-- Recommend me something: picks waiting from the member's link, or an offer to make the link
+             (recommend-me-home.js, app/routers/recommend_me.py). -->
+        <section id="recmeHome" class="recme-home" aria-labelledby="recmeHomeTitle" hidden>
+          <div class="recme-home__body">
+            <div class="recme-home__copy">
+              <p class="home-card__eyebrow">Recommend me</p>
+              <h2 id="recmeHomeTitle">Let people pick for you</h2>
+              <p id="recmeHomeLine" class="home-card__summary"></p>
+              <div id="recmeHomeActions" class="home-card__actions"></div>
+              <p id="recmeHomeStatus" class="recme-home__status" role="status" aria-live="polite"></p>
+            </div>
+            <div id="recmeHomeCovers" class="recme-home__covers" aria-hidden="true"></div>
           </div>
         </section>
         <p class="home-board__group" data-home-group="more" hidden>More for you</p>
@@ -2972,6 +2987,7 @@
   <script src="/static/time-capsule-home.js?v=20261203-capsule-1" defer></script>
   <script src="/static/roadmap-home.js?v=20261207-roadmap-1" defer></script>
   <script src="/static/know-me-home.js?v=20261204-knowme-1" defer></script>
+  <script src="/static/recommend-me-home.js?v=20261210-recme-home-1" defer></script>
   <script src="/static/weekly-question-home.js?v=20261207-wq-1" defer></script>
   <script src="/static/year-in-review-entry.js?v=20261126-fill-1" defer></script>
   <script src="/static/guest-list.js?v=20261128-bar-clear-1"></script>

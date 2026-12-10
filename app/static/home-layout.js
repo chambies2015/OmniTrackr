@@ -243,7 +243,7 @@
     '#homeNews': 'homeNews', '#advent': 'adventCard', '#on-your-services': 'onYourServices', '#together': 'togetherHome',
     '#swap': 'swapHome', '#break': 'breakHome', '#yearbook': 'yearbookHome', '#bingo': 'bingoHome',
     '#time-capsule': 'timeCapsuleHome', '#know-me': 'knowMeHome', '#winter-quests': 'winterQuestsHome',
-    '#roadmap': 'roadmapHome', '#weekly-question': 'weeklyQuestionHome',
+    '#roadmap': 'roadmapHome', '#weekly-question': 'weeklyQuestionHome', '#recommend-me-home': 'recmeHome',
   };
   // Shown now and then under their own rules (first week only, a few times a year): never tucked.
   const ALWAYS = new Set(['weekOne', 'stayPosted', 'supportAsk']);
@@ -334,6 +334,8 @@
     if (id === 'weeklyQuestionHome') return ['new', 'news'].includes(unit.dataset.status);
     // Taste quiz: someone put a score on the member's board since they last looked.
     if (id === 'knowMeHome') return unit.dataset.status === 'new';
+    // Recommend me: a pick arrived through the member's link since they last looked.
+    if (id === 'recmeHome') return unit.dataset.status === 'new';
     // December bingo: a card the member started stays in view through December (the offer to start one waits its turn).
     if (id === 'bingoHome') return ['playing', 'new', 'line', 'full'].includes(unit.dataset.status);
     // Winter quests: a quest got done since the member last looked, or the week is part-way.
@@ -367,6 +369,8 @@
       // January's look back at how the bingo card ended steps aside for everything else.
       case 'bingoHome': return unit.dataset.status === 'over';
       case 'winterQuestsHome': return unit.dataset.status === 'over';
+      // The offer to make a recommend-me link waits behind cards with the member's own things in them.
+      case 'recmeHome': return unit.dataset.status === 'offer';
       default: return false;
     }
   }

@@ -820,7 +820,8 @@ for route in recommendations.router.routes:
             break
 app.include_router(recommendations.router)
 from .routers import recommend_me as recommend_me_router
-RECOMMEND_PAGE_LIMITS = {"/recommend/{token}": "60/minute", "/recommend/{token}/card.png": "30/minute"}
+RECOMMEND_PAGE_LIMITS = {"/recommend/{token}": "60/minute", "/recommend/{token}/card.png": "30/minute",
+                         "/api/recommend-me/home": "60/minute"}
 for route in recommend_me_router.router.routes:
     rate = RECOMMEND_PAGE_LIMITS.get(getattr(route, "path", None))
     if rate:

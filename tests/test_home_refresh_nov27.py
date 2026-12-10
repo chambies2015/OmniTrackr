@@ -16,7 +16,7 @@ APP_JS = dashboard_assets.full_source()
 
 GROUPS = {
     "going": ("weekOne", "libraryPulse", "bingoHome", "winterQuestsHome", "breakHome", "homeNews", "nextUpQueue", "yourWeek", "backlogDraw", "rankDuel"),
-    "friends": ("weeklyQuestionHome", "togetherHome", "swapHome", "yearbookHome", "knowMeHome"),
+    "friends": ("weeklyQuestionHome", "togetherHome", "swapHome", "yearbookHome", "knowMeHome", "recmeHome"),
     "more": ("onYourServices", "stayPosted", "comingUp", "picksTeaser", "reviewInbox", "onThisDay", "timeCapsuleHome", "roadmapHome", "badgeCase"),
 }
 LABELS = {"going": "Keep going", "friends": "With friends", "more": "More for you"}
