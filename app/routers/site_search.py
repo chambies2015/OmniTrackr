@@ -23,7 +23,7 @@ from .titles import KIND_PLURALS, SITE_URL
 
 router = APIRouter(tags=["search"])
 SEARCH_CSS_VERSION = "20261129-lists-sweep-1"
-GUEST_LIST_JS = "/static/guest-list.js?v=20261128-bar-clear-1"
+GUEST_LIST_JS = "/static/guest-list.js?v=20261211-return-1"
 PAGE_RESULTS = 36
 API_LIMIT_MAX = 24
 POPULAR_ON_PAGE = 12

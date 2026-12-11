@@ -27,7 +27,7 @@ import re
 from html import escape, unescape
 from urllib.parse import urlsplit
 
-CSS_VERSION = "20261125-look-1"
+CSS_VERSION = "20261211-keep-1"
 JS_VERSION = "20261125-look-1"
 SERIF_FONT = "/static/fonts/source-serif-4-latin-var-normal.woff2"
 MARKER = "data-guide-layout"
@@ -143,6 +143,24 @@ def _keep(body: str) -> str:
             '<a class="guide-rail__join" href="/#signup" data-guide-signup>Start a free library</a></div>')
 
 
+_FIRST_BREAK = re.compile(r"<(?:section|h2)[\s>]")
+
+
+def _keep_inline(body: str) -> str:
+    """The rail's "keep a list" note again, inside the text after the opening paragraphs, for
+    screens too narrow for the rail (guide-reader.css shows it below 1180px only). A visitor
+    on a phone otherwise met the first sign-up link near the end of the page."""
+    if "data-guest-kind=" not in body:
+        return body
+    found = _FIRST_BREAK.search(body)
+    if not found or found.start() == 0 or "</p>" not in body[:found.start()]:
+        return body
+    note = ('<div class="guide-keep" data-guest-only><p><strong>Keep a list as you read.</strong> '
+            'Tap Save on anything below. No account needed until you want it on every device.</p>'
+            '<a class="guide-rail__join" href="/#signup" data-guide-signup>Start a free library</a></div>')
+    return body[:found.start()] + note + body[found.start():]
+
+
 def _rail(links: list[tuple[str, str]], minutes: int, checked, library: str = "", keep: str = "") -> str:
     # The links are copied from finished HTML, so an href is already escaped once.
     items = "".join(f'<li><a href="{escape(unescape(href), quote=True)}">{label}</a></li>' for href, label in links)
@@ -151,12 +169,12 @@ def _rail(links: list[tuple[str, str]], minutes: int, checked, library: str = ""
     when = (f'<li>Checked <time datetime="{escape(checked[0], quote=True)}">{checked[1]}</time></li>'
             if checked else "")
     return (
-        f'<aside class="guide-rail" aria-label="About this guide"><div class="guide-rail__inner">{toc}'
+        f'<aside class="guide-rail" aria-label="About this guide"><div class="guide-rail__inner">{toc}{keep}'
         '<div class="guide-rail__about"><p class="guide-rail__label">About this guide</p>'
         f'<ul><li>{minutes} min read</li>{when}<li>Reviewed by the site owner</li></ul>'
         '<p><a href="/content-quality">How we write guides</a></p>'
         '<p><a href="/corrections#send">Send a correction</a></p>'
-        f'<p><a href="/corrections">Corrections log</a></p></div>{keep}{library}</div></aside>'
+        f'<p><a href="/corrections">Corrections log</a></p></div>{library}</div></aside>'
     )
 
 
@@ -279,7 +297,10 @@ def add_reading_layout(html: str) -> str:
         support = ""
     links = _contents(header)
     header = _with_fan(header, _fan(body))
+    keep = _keep(body)
+    if keep:
+        body = _keep_inline(body)
     layout = (f'{header}<div class="guide-columns" {MARKER}><div class="guide-body">{body}{support}</div>'
-              f'{_rail(links, minutes, checked, library, _keep(body))}</div>')
+              f'{_rail(links, minutes, checked, library, keep)}</div>')
     html = html[:inner_start] + layout + html[close_start:]
     return html.replace("</head>", _head_tags(html) + "</head>", 1)

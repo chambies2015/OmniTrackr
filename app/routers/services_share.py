@@ -15,7 +15,7 @@ from ..dependencies import get_db, get_optional_current_user
 router = APIRouter(tags=["streaming services"])
 CSS_VERSION = "20261122-svc-share-1"
 JS_VERSION = "20261122-svc-sweep-1"
-GUEST_LIST_JS = "/static/guest-list.js?v=20261128-bar-clear-1"
+GUEST_LIST_JS = "/static/guest-list.js?v=20261211-return-1"
 SITE = "https://omnitrackr.xyz"
 CARD_POSTER_SECONDS = 8.0
 FIRST_EAGER = 6

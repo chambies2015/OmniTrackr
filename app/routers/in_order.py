@@ -27,7 +27,7 @@ from .discover import page
 router = APIRouter(tags=["in-order"])
 CSS_VERSION = "20261120-order-narrow-1"
 JS_VERSION = "20261017-order-2"
-GUEST_LIST_JS = "/static/guest-list.js?v=20261128-bar-clear-1"
+GUEST_LIST_JS = "/static/guest-list.js?v=20261211-return-1"
 SITE = "https://omnitrackr.xyz"
 FIRST_PUBLISHED = "2026-10-17"
 HUB_TITLE = "Franchises in order: what to watch, read and play first"

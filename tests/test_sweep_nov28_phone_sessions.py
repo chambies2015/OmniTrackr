@@ -31,7 +31,7 @@ def test_every_page_loads_the_guest_list_script_that_keeps_clear_of_the_bar():
     versions = set()
     for path in list((ROOT / "app").rglob("*.py")) + list((ROOT / "app/templates").glob("*.html")):
         versions.update(re.findall(r"guest-list\.js\?v=([\w-]+)", path.read_text(encoding="utf-8")))
-    assert versions == {"20261128-bar-clear-1"}
+    assert versions == {"20261211-return-1"}
     # Focus scrolling leaves the bar's height free, the footer can scroll out from under it, a
     # tapped tile scrolls above it, and the bar is measured again whenever it changes size.
     assert "root.style.scrollPaddingBottom" in GUEST_LIST and "body.style.paddingBottom" in GUEST_LIST
