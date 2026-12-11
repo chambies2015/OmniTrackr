@@ -207,7 +207,7 @@ def test_api_sends_the_idea(authenticated_client, in_season):
 
 
 def test_home_script_and_styles_are_asked_for_again():
-    assert "/static/home-today.js?v=20261123-friends-1" in INDEX
+    assert "/static/home-today.js?v=20261211-sweep-1" in INDEX
     assert "/static/dashboard-home.css?v=20261123-friends-1" in INDEX
     css = (ROOT / "app/static/dashboard-home.css").read_text(encoding="utf-8")
     assert "body.app-shell .home-news__idea {" in css

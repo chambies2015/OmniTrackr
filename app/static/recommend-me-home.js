@@ -72,8 +72,17 @@
     (picks || []).slice(0, 3).forEach(pick => {
       if (pick && typeof pick.image === 'string' && /^https:\/\//.test(pick.image)) {
         const img = el('img', 'recme-home__cover');
-        img.src = pick.image; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
+        // image_small is a copy sized for this 44 px cover; the stored one goes back in if it fails.
+        const small = typeof pick.image_small === 'string' && /^https:\/\//.test(pick.image_small) ? pick.image_small : '';
+        img.src = small || pick.image; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
         img.referrerPolicy = 'no-referrer'; img.width = 44; img.height = 64;
+        img.addEventListener('error', function failed() {
+          if (small && img.getAttribute('src') === small) { img.src = pick.image; return; }
+          img.removeEventListener('error', failed);
+          const blank = el('span', 'recme-home__cover recme-home__cover--blank');
+          if (pick.kind) blank.dataset.kind = String(pick.kind);
+          img.replaceWith(blank);
+        });
         box.appendChild(img);
       } else {
         const blank = el('span', 'recme-home__cover recme-home__cover--blank');

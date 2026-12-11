@@ -30,7 +30,7 @@ def test_recommend_page_and_inbox_wrap_long_unbroken_words():
     assert ".postcard-reply__text { flex: 1 1 auto; min-width: 0; }" in styles
     index = (ROOT / "app/templates/index.html").read_text()
     # styles.css changed with Recommend me, so its tag has to move or returning members keep the old file.
-    assert "./styles.css?v=20261210-sweep-1" in index
+    assert "./styles.css?v=20261211-sweep-1" in index
 
 
 def test_an_invisible_guest_name_is_blank(authenticated_client, client):

@@ -139,15 +139,22 @@
     return `${parts.slice(0, -1).join(', ')} and ${parts[parts.length - 1]}`;
   }
 
-  function cover(src, label) {
+  // `small` is a lighter copy of the cover (image_small); the stored one goes back in if it fails.
+  function cover(src, label, small) {
     const wrap = el('span', 'home-news__cover');
     if (src) {
       const img = el('img');
-      img.src = src;
+      const lighter = typeof small === 'string' && /^https:\/\//.test(small) ? small : '';
+      img.src = lighter || src;
       img.alt = '';
       img.loading = 'lazy';
       img.decoding = 'async';
-      img.addEventListener('error', () => { img.remove(); wrap.textContent = label.slice(0, 1).toUpperCase(); }, { once: true });
+      img.addEventListener('error', function failed() {
+        if (lighter && img.getAttribute('src') === lighter) { img.src = src; return; }
+        img.removeEventListener('error', failed);
+        img.remove();
+        wrap.textContent = (label || '?').slice(0, 1).toUpperCase();
+      });
       wrap.append(img);
     } else {
       wrap.textContent = (label || '?').slice(0, 1).toUpperCase();
@@ -158,7 +165,7 @@
   function showRow(show, now) {
     const row = el('li', 'home-news__row');
     row.dataset.format = show.category;
-    row.append(cover(show.image, show.title));
+    row.append(cover(show.image, show.title, show.image_small));
     const body = el('div', 'home-news__body');
     body.append(el('strong', 'home-news__title', show.title));
     const out = show.out;
@@ -225,7 +232,7 @@
   function friendRow(item, now) {
     const row = el('li', 'home-news__row home-news__row--friend');
     const titles = item.type === 'burst' ? item.titles || [] : [item];
-    row.append(cover(titles[0]?.image, titles[0]?.title || item.friend.username));
+    row.append(cover(titles[0]?.image, titles[0]?.title || item.friend.username, titles[0]?.image_small));
     const body = el('div', 'home-news__body');
     const who = el('p', 'home-news__who');
     who.append(el('strong', '', item.friend.username), document.createTextNode(` ${friendLine(item)}`));

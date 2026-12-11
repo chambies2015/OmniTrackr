@@ -139,6 +139,8 @@ body.dark-mode {
 }
 
 .library-launchpad__step.is-complete { opacity: 1; }
+/* A step names a title ("Share a public review of ..."); one long unbroken title widened the whole phone page. */
+.library-launchpad__step > span:not(.library-launchpad__step-icon) { min-width: 0; overflow-wrap: anywhere; }
 .library-launchpad__step-icon { color: #14b8a6; font-weight: 800; width: 18px; }
 .library-launchpad__step:not(.is-complete) .library-launchpad__step-icon { color: var(--fg); opacity: 0.45; }
 
