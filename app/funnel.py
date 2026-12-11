@@ -337,6 +337,19 @@ GUEST = (
     ("bracket_remix_clicked", "Bracket: Start from these pressed on a bracket"),
     ("bracket_signup_clicked", "Bracket: sign-up pressed on a bracket"),
     ("bracket_claimed", "Bracket: brackets made before sign-up moved into a new account"),
+    ("hot_takes_started", "Hot takes: someone started writing a set"),
+    ("hot_takes_made", "Hot takes: a set and its link made"),
+    ("hot_takes_shared", "Hot takes: a link copied or shared by its maker"),
+    ("hot_takes_saved", "Hot takes: the story picture saved or shared by its maker"),
+    ("hot_takes_link_opened", "Hot takes: a link opened by a visitor without an account"),
+    ("hot_takes_voted", "Hot takes: a member's first vote on someone's set"),
+    ("hot_takes_voted_guest", "Hot takes: a first vote from someone without an account"),
+    ("hot_takes_house_voted", "Hot takes: a first vote on the editors' set"),
+    ("hot_takes_finished", "Hot takes: someone answered every take in a set"),
+    ("hot_takes_remix_clicked", "Hot takes: Write your own pressed after voting"),
+    ("hot_takes_remixed", "Hot takes: a set written after voting on someone else's"),
+    ("hot_takes_signup_clicked", "Hot takes: sign-up pressed on the maker or a shared set"),
+    ("hot_takes_claimed", "Hot takes: sets made before sign-up moved into a new account"),
     ("recommend_link_made", "Recommend me: a member made their recommend-me link"),
     ("recommend_link_shared", "Recommend me: a member copied or shared their link"),
     ("recommend_link_opened", "Recommend me: a link opened by a visitor without an account"),
@@ -479,7 +492,8 @@ CLIENT_EVENTS = {name for name, _ in EMAIL_FORM + EMAIL_SNAGS + EMAIL_RETURN + A
                  "predictions_signup_clicked", "bracket_started", "bracket_shared", "bracket_saved",
                  "bracket_remix_clicked", "bracket_signup_clicked",
                  "recommend_link_shared", "recommend_signup_clicked", "recommend_profile_clicked",
-                 "recommend_home_make"}
+                 "recommend_home_make", "hot_takes_started", "hot_takes_shared", "hot_takes_saved",
+                 "hot_takes_finished", "hot_takes_remix_clicked", "hot_takes_signup_clicked"}
 
 
 def record(event: str, request=None) -> bool:
