@@ -72,11 +72,18 @@
     const image = safePath(item.image) || (typeof item.image === 'string' && item.image.startsWith('https://') ? item.image : null);
     if (image) {
       const img = el('img');
-      img.src = image;
+      // image_small is a lighter copy of the cover; the stored one goes back in if it fails.
+      const small = typeof item.image_small === 'string' && /^https:\/\//.test(item.image_small) ? item.image_small : '';
+      img.src = small || image;
       img.alt = '';
       img.loading = 'lazy';
+      img.decoding = 'async';
       img.referrerPolicy = 'no-referrer';
-      img.addEventListener('error', () => img.remove(), { once: true });
+      img.addEventListener('error', function failed() {
+        if (small && img.getAttribute('src') === small) { img.src = image; return; }
+        img.removeEventListener('error', failed);
+        img.remove();
+      });
       holder.append(img);
     } else {
       holder.textContent = item.kind === 'collection' ? '✦' : (item.title || '?').trim().charAt(0).toUpperCase();

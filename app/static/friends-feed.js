@@ -205,11 +205,18 @@
     const initial = (item.title || '?').slice(0, 1).toUpperCase();
     if (!item.image) return el('span', `${className} ${className}--empty`, initial);
     const img = el('img', className);
-    img.src = item.image;
+    // image_small is a lighter copy of the cover; the stored one goes back in if it fails.
+    const small = typeof item.image_small === 'string' && /^https:\/\//.test(item.image_small) ? item.image_small : '';
+    img.src = small || item.image;
     img.alt = '';
     img.loading = 'lazy';
+    img.decoding = 'async';
     img.referrerPolicy = 'no-referrer';
-    img.addEventListener('error', () => img.replaceWith(el('span', `${className} ${className}--empty`, initial)), { once: true });
+    img.addEventListener('error', function failed() {
+      if (small && img.getAttribute('src') === small) { img.src = item.image; return; }
+      img.removeEventListener('error', failed);
+      img.replaceWith(el('span', `${className} ${className}--empty`, initial));
+    });
     return img;
   }
 

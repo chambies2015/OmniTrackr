@@ -22,7 +22,7 @@ from typing import Optional
 from sqlalchemy import event, func, or_, select
 from sqlalchemy.orm import Session, attributes
 
-from . import models, review_spoilers, title_pages
+from . import image_sizes, models, review_spoilers, title_pages
 from .for_you import CREATOR_FIELD, IMAGE_FIELD, LABELS, LIBRARY
 
 logger = logging.getLogger(__name__)
@@ -392,6 +392,8 @@ def page(db: Session, viewer_id: int, before: Optional[datetime] = None, limit: 
             "title_path": paths.get(key), "in_library": (category, item.title.strip().lower()) in owned,
             "cheers": cheers.get(key, 0), "cheered": key in mine,
         })
+    image_sizes.add_small(items)
+    image_sizes.add_small(title for item in items for title in item.get("titles", ()))
     data = {"items": items, "next_before": shown[-1].at.isoformat() if more and shown else None,
             "friends": len(friends_of_viewer(db, viewer_id))}
     if since_count is not None:
