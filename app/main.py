@@ -1852,6 +1852,27 @@ for route in top_nine_router.router.routes:
             break
 app.include_router(top_nine_router.router)
 
+from .routers import hot_takes as hot_takes_router
+# Hot takes (Dec 2026): anyone can write a set or vote, so writing one has a daily cap, and every
+# open of a shared set that isn't the writer's counts a view (a write).
+HOT_TAKES_LIMITS = {
+    "/api/hot-takes": {"POST": "10/minute;40/day"},
+    "/api/hot-takes/mine": {"GET": "30/minute"},
+    "/api/hot-takes/claim": {"POST": "10/minute"},
+    "/api/hot-takes/{token}": {"GET": "60/minute", "PUT": "40/minute", "DELETE": "20/minute"},
+    "/api/hot-takes/{token}/vote": {"POST": "60/minute;600/day"},
+    "/hot-takes/{token}": {"GET": "60/minute"},
+    "/hot-takes/{token}/card.png": {"GET": "30/minute"},
+    "/hot-takes/{token}/story.jpg": {"GET": "30/minute"},
+}
+for route in hot_takes_router.router.routes:
+    rate = HOT_TAKES_LIMITS.get(getattr(route, "path", None), {})
+    for method in getattr(route, "methods", set()) or set():
+        if method in rate:
+            bind_rate_limited_endpoint(route, limiter.limit(rate[method])(route.endpoint))
+            break
+app.include_router(hot_takes_router.router)
+
 from .routers import our_year as our_year_router
 # Our year (Dec 2026): anyone with a board's link can answer without an account, so starting a board has a
 # daily cap and answering is limited per address.

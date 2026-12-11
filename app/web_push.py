@@ -130,6 +130,7 @@ TITLES = {
     "prediction_settled": "One of your calls just got its answer",
     "bracket_voted": "Someone voted in your bracket",
     "bracket_won": "A bracket you voted in is decided",
+    "hot_takes_voted": "Someone voted on your hot takes",
     "weekly_question_new": "A new weekly question",
     "weekly_question_friend": "A friend answered the weekly question",
     "weekly_question_nod": "Someone liked your answer",
@@ -171,6 +172,8 @@ TOPICS = (
     ("brackets", "Brackets", "When someone votes in a bracket you made, and when a bracket you voted in is "
      "decided.", True,
      ("bracket_voted", "bracket_won")),
+    ("hot_takes", "Hot takes", "When someone votes on a set of hot takes you wrote. One at a time until you look.",
+     True, ("hot_takes_voted",)),
     ("weekly_question", "The weekly question", "Monday's new question (only if you answered one of the last few), "
      "a friend answering after you, and likes on your answer.", True,
      ("weekly_question_new", "weekly_question_friend", "weekly_question_nod")),
