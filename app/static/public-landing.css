@@ -946,3 +946,74 @@ body.lp:has(.lp-savebar:not([hidden])) .lp-hero__alt { display: none; }
   .lp-railbar i { background: linear-gradient(90deg, #c4b5fd, #5eead4); border-radius: inherit; display: block; height: 100%; left: 0; position: absolute; top: 0; width: 30%; }
   .lp-section { contain-intrinsic-size: auto 900px; }
 }
+
+/* ---------- Sign-up pass (Dec 11 2026): the sign-up buttons on a laptop's first screen ---------- */
+/* Desktop is most of the homepage's traffic, and the hero's Google button sat below the fold on
+   1440x900 and even 1920x1080. A three-line headline, one news pill and one row of quick picks
+   bring it up to about 700px. */
+@media (min-width: 901px) {
+  .lp .lp-hero { padding-top: 40px; }
+  .lp-title { font-size: clamp(2.9rem, 3.9vw, 3.5rem); letter-spacing: -.04em; line-height: 1.02; margin-bottom: 18px; }
+  .lp-lead { margin-bottom: 24px; }
+  .lp-hero__news { margin-bottom: 14px; }
+  .lp-hero__news a:nth-child(n+2) { display: none; }
+  .lp-search { margin-bottom: 18px; }
+  .lp-quick { flex-wrap: nowrap; }
+  .lp-quick__label { flex: none; }
+  .lp-quick__list { flex-wrap: wrap; max-height: 40px; overflow: hidden; padding: 1px 0; }
+  .lp-quick__list li[data-overflow] { visibility: hidden; }
+  .lp-hero__alt { background: rgba(255, 255, 255, .04); border: 1px solid var(--lp-border); border-radius: 18px; flex-wrap: nowrap; gap: 10px; margin-top: 0; max-width: 540px; padding: 10px 12px 10px 16px; white-space: nowrap; }
+  .lp-hero__alt .lp-btn--google { box-shadow: 0 8px 22px rgba(0, 0, 0, .3); }
+  .lp-hero__alt-label { display: none; }
+  div.lp-hero__alt { width: fit-content; }
+  .lp-hero__alt-demo { font-size: .88rem; margin-left: auto; }
+  .lp-trust { margin-top: 14px; }
+}
+@media (min-width: 901px) and (max-height: 800px) {
+  .lp .lp-hero { padding-top: 26px; }
+  .lp-title { margin-bottom: 14px; }
+  .lp-lead { margin-bottom: 18px; }
+}
+@media (min-width: 901px) and (max-width: 1180px) {
+  .lp-hero__alt { flex-wrap: wrap; white-space: normal; }
+  .lp-hero__alt-demo { margin-left: 0; }
+}
+
+/* The sign-up pop-up's side panel (public-landing.js drawAuthSide): what you get, with covers. */
+.lp-auth-side[hidden] { display: none; }
+.lp-auth-side__wall[hidden] { display: none; }
+.lp-auth-side__cover { aspect-ratio: 2 / 3; background: linear-gradient(160deg, #3b2a7a, #141630); border-radius: 10px; box-shadow: 0 14px 30px rgba(0, 0, 0, .45); display: block; overflow: hidden; }
+.lp-auth-side__cover img { display: block; height: 100%; object-fit: cover; width: 100%; }
+.lp-auth-side__cover.is-empty { background: rgba(255, 255, 255, .03); border: 1.5px dashed rgba(196, 181, 253, .3); box-shadow: none; }
+.lp-auth-side__cover.is-letter { align-items: center; color: rgba(255, 255, 255, .7); display: flex; font: 800 1.6rem Poppins, sans-serif; justify-content: center; }
+.lp-auth-side__eyebrow { color: #5eead4; font-size: .74rem; font-weight: 700; letter-spacing: .14em; margin: 0 0 8px; text-transform: uppercase; }
+.lp-auth-side__title { color: var(--lp-text); font: 700 1.3rem/1.25 Poppins, sans-serif; letter-spacing: -.02em; margin: 0 0 18px; }
+.lp-auth-side__list { display: grid; gap: 12px; list-style: none; margin: 0; padding: 0; }
+.lp-auth-side__list li { color: var(--lp-soft); display: flex; font-size: .9rem; gap: 10px; line-height: 1.45; }
+.lp-auth-side__list .lp-icon { color: #5eead4; flex: none; height: 18px; margin-top: 1px; width: 18px; }
+@media (min-width: 900px) {
+  .lp-auth-dialog[data-side="signup"], .lp-auth-dialog[data-side="inbox"] { max-width: min(880px, calc(100vw - 32px)); }
+  .lp-auth-dialog[data-side="signup"][open], .lp-auth-dialog[data-side="inbox"][open] {
+    background: #15122d; border: 1px solid var(--lp-border-strong); border-radius: 24px; box-shadow: 0 30px 80px rgba(0, 0, 0, .55);
+    display: grid; grid-template-columns: 340px minmax(0, 1fr); }
+  .lp-auth-dialog[data-side="signup"] .lp-auth__card, .lp-auth-dialog[data-side="inbox"] .lp-auth__card { border: 0; border-radius: 0; box-shadow: none; }
+  .lp-auth-side { background: radial-gradient(120% 70% at 20% 0%, rgba(139, 92, 246, .35), transparent 60%), radial-gradient(90% 60% at 100% 100%, rgba(45, 212, 191, .16), transparent 60%), #100d24;
+    border-right: 1px solid var(--lp-border); display: flex; flex-direction: column; gap: 26px; justify-content: space-between; overflow: hidden; padding: 30px 28px; }
+  .lp-auth-side__wall { display: grid; gap: 10px; grid-template-columns: repeat(3, 1fr); margin: -4px -4px 0; transform: rotate(-4deg); }
+  .lp-auth-side__wall .lp-auth-side__cover:nth-child(3n+2) { transform: translateY(18px); }
+  .lp-auth-side__wall .lp-auth-side__cover:nth-child(n+4) { opacity: .7; }
+}
+@media (max-width: 899px) {
+  /* Phones and tablets: one row of covers and a line above the form, no list. */
+  .lp-auth-side { padding: 16px 16px 0; }
+  .lp-auth-side__wall { display: flex; gap: 8px; margin-bottom: 12px; overflow: hidden; }
+  .lp-auth-side__cover { flex: 0 0 52px; border-radius: 8px; box-shadow: 0 8px 18px rgba(0, 0, 0, .4); }
+  .lp-auth-side__cover.is-letter { font-size: 1.1rem; }
+  .lp-auth-side__eyebrow, .lp-auth-side__list, .lp-auth-side[data-saved="0"] .lp-auth-side__title { display: none; }
+  .lp-auth-side__title { font: 600 .92rem/1.4 Inter, sans-serif; letter-spacing: 0; margin: 0; color: var(--lp-soft); }
+  .lp-auth-dialog[data-side="signup"] .lp-auth__card, .lp-auth-dialog[data-side="inbox"] .lp-auth__card { padding-top: 14px; }
+}
+@media (min-width: 561px) and (max-width: 899px) {
+  .lp-auth-side { background: #15122d; border: 1px solid var(--lp-border-strong); border-bottom: 0; border-radius: 24px 24px 0 0; }
+  .lp-auth-dialog[data-side="signup"] .lp-auth__card, .lp-auth-dialog[data-side="inbox"] .lp-auth__card { border-top: 0; border-top-left-radius: 0; border-top-right-radius: 0; }
+}
