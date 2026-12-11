@@ -17,7 +17,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from sqlalchemy.orm import Session
 
 from .. import binge_calculator as binge
-from .. import dated_text, funnel, in_order, title_pages, title_search
+from .. import dated_text, funnel, in_order, title_search
 from ..auth import AUTH_COOKIE_NAME
 from ..binge_guides import FIRST_PUBLISHED, GUIDES
 from ..dependencies import get_current_user, get_db

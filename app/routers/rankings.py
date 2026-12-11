@@ -215,7 +215,7 @@ def rankings_share_on(payload: ShareFormat, request: Request, response: Response
     """Make (or return) the member's link to the top ten of one format."""
     _no_store(response)
     try:
-        share = ranking_shares.turn_on(db, user, payload.category)
+        ranking_shares.turn_on(db, user, payload.category)
     except LookupError as error:
         db.rollback()
         raise HTTPException(409, str(error))

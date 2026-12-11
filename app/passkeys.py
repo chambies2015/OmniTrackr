@@ -494,10 +494,6 @@ def find_by_credential_id(db: Session, credential_id: str) -> Optional[models.Us
     return db.query(models.UserPasskey).filter(models.UserPasskey.credential_id == credential_id).first()
 
 
-def has_passkeys(db: Session, user_id: int) -> bool:
-    return db.query(models.UserPasskey.id).filter(models.UserPasskey.user_id == user_id).first() is not None
-
-
 def transports_of(row) -> list[str]:
     try:
         value = json.loads(row.transports or "[]")

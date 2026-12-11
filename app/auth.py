@@ -7,7 +7,6 @@ from typing import Optional
 import jwt
 from jwt import InvalidTokenError
 import bcrypt
-import re
 import hashlib
 import hmac
 import os
@@ -73,19 +72,6 @@ def validate_password_strength(password: str, username: str = "", email: str = "
         return True, ""
     problem = password_problem(password, username, email)
     return (False, problem) if problem else (True, "")
-    if len(password) < 8:
-        return False, "Password must be at least 8 characters long"
-    if len(password) > 128:
-        return False, "Password must be no more than 128 characters long"
-    if not re.search(r'[A-Z]', password):
-        return False, "Password must contain at least one uppercase letter"
-    if not re.search(r'[a-z]', password):
-        return False, "Password must contain at least one lowercase letter"
-    if not re.search(r'\d', password):
-        return False, "Password must contain at least one number"
-    if not re.search(r'[!@#$%^&*(),.?":{}|<>]', password):
-        return False, "Password must contain at least one special character (!@#$%^&*(),.?\":{}|<>)"
-    return True, ""
 
 
 def get_password_hash(password: str) -> str:

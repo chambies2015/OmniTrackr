@@ -300,11 +300,6 @@ def plan_dated_import(db: Session, user_id: int, rows: list[dict]) -> list[dict]
     return planned
 
 
-def save_letterboxd_import(db: Session, user_id: int, planned: list[dict]) -> int:
-    """Add the planned diary entries, linked to the library's film when exactly one matches."""
-    return save_dated_import(db, user_id, [{"category": "movies", **row} for row in planned])
-
-
 def save_dated_import(db: Session, user_id: int, planned: list[dict]) -> int:
     """Add planned journal entries, each linked to its library item when exactly one matches."""
     if not planned:

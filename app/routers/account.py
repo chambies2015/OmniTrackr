@@ -3,7 +3,7 @@ Account management endpoints for the OmniTrackr API.
 """
 import io
 from fastapi.concurrency import run_in_threadpool
-from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, UploadFile, File, Request, Response, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, UploadFile, File, Request, Response
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session

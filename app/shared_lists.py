@@ -16,7 +16,6 @@ import secrets
 from datetime import datetime
 from typing import Optional
 
-from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 

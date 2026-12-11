@@ -8,7 +8,6 @@ import hmac
 import os
 import secrets
 from html import escape as _escape_html, unescape as _unescape_html
-from typing import List
 from fastapi_mail import FastMail, MessageSchema, ConnectionConfig, MessageType
 from fastapi_mail.schemas import MultipartSubtypeEnum
 from itsdangerous import URLSafeTimedSerializer

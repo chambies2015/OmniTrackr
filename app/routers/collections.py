@@ -28,10 +28,10 @@ from ..csp import strict_html_response
 from ..progress import lock_progress_owner
 from ..dependencies import get_current_user, get_db, get_optional_current_user
 from ..visitor_identity import (
-    VISITOR_COOKIE,
+    VISITOR_COOKIE,  # noqa: F401 (tests read it from here)
     first_report_from_address as _first_report_from_address,
     set_visitor_cookie as _set_visitor_cookie,
-    sign_visitor_token as _sign_visitor_token,
+    sign_visitor_token as _sign_visitor_token,  # noqa: F401 (tests read it from here)
     visitor_identity as _visitor_identity,
 )
 

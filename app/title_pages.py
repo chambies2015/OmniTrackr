@@ -116,7 +116,6 @@ def _shareable_ids(db: Session, kind: str):
 
 def _visible_rows(db: Session, kind: str, model):
     """Library rows that may appear on public pages: shareable members, plus any review the member chose to publish."""
-    from sqlalchemy import or_
     return db.query(model).filter(model.user_id.in_(_active_ids(db))).filter(or_(
         model.user_id.in_(_shareable_ids(db, kind)), model.review_public == True))
 

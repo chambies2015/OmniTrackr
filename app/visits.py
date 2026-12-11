@@ -22,12 +22,6 @@ def today_utc() -> date:
     return datetime.now(timezone.utc).date()
 
 
-def last_active_on(user: models.User) -> Optional[date]:
-    """The later of the last visit day and the last log-in."""
-    days = [d for d in (user.last_seen_on, user.last_login_at.date() if user.last_login_at else None) if d]
-    return max(days) if days else None
-
-
 def mark_login(user: models.User, now: datetime) -> None:
     """Count a log-in as a visit (the caller commits)."""
     today = now.date()

@@ -240,7 +240,7 @@ _CARDS_LOCK = threading.Lock()
 
 def render_card(name: str, prompt: str, kinds: list[str], standing: bool) -> bytes:
     """1200x630: who is asking, their question, and a dot in each format's colour."""
-    from PIL import Image, ImageDraw
+    from PIL import ImageDraw
     from .. import top_nine_card as base
     palette = base.PALETTES["night"]
     image = base._background((base.CARD_W, base.CARD_H), palette)

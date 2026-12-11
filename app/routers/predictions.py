@@ -12,7 +12,6 @@ from starlette.concurrency import run_in_threadpool
 
 from .. import funnel, image_sizes, predictions, predictions_card, title_pages, top_nine
 from ..admin_access import is_site_admin
-from ..auth import AUTH_COOKIE_NAME
 from ..dependencies import get_current_user, get_db, get_optional_current_user
 from ..integer_bounds import PositiveDatabaseId
 from ..visitor_identity import set_visitor_cookie, visitor_identity

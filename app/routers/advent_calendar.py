@@ -19,7 +19,6 @@ from sqlalchemy.orm import Session
 
 from .. import advent_calendar as advent, badges, browse, funnel, models, pick, title_pages, title_search
 from ..admin_access import is_site_admin
-from ..auth import AUTH_COOKIE_NAME
 from ..dependencies import get_current_user, get_db, get_optional_current_user
 from .profiles import _CardCache
 

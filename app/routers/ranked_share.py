@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import asyncio
 from html import escape
-from typing import Optional
 from urllib.parse import quote
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response

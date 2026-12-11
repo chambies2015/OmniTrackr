@@ -6,7 +6,6 @@ weekly-question.js adds the title picker, likes and the change/remove buttons.
 from __future__ import annotations
 
 import json
-from datetime import timedelta
 from html import escape
 from typing import Optional
 from urllib.parse import quote
