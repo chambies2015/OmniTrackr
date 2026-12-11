@@ -822,6 +822,7 @@ function resetDailyDashboard() {
   window.OmniKnowMeHome?.reset();
   window.OmniRecommendMeHome?.reset();
   window.OmniWeeklyQuestionHome?.reset();
+  window.OmniShelfResetHome?.reset();
   window.OmniBingoHome?.reset();
   for (const id of ['nextUpQueueItems', 'nextUpQueueFilters', 'nextUpQueueSuggestList', 'libraryPulseContinue', 'libraryPulseReflect', 'todaysPickName', 'todaysPickCategory', 'todaysPickReason']) {
     document.getElementById(id)?.replaceChildren();
@@ -1896,6 +1897,8 @@ function runDashboardLayoutBatch() {
   window.OmniRecommendMeHome?.refresh();
   // The weekly question: this week's question to answer, or friends' answers that came in since the last look.
   window.OmniWeeklyQuestionHome?.refresh();
+  // Shelf reset: sort the titles that stopped or never started, then this month's picks counted down.
+  window.OmniShelfResetHome?.refresh();
   // December bingo: the member's card or an offer to start one (at most every 30 seconds unless forced).
   window.OmniBingoHome?.refresh();
   // The first batch reuses the cards auth.js just requested; later ones fetch fresh.

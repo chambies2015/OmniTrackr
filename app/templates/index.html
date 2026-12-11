@@ -115,6 +115,7 @@
   <link rel="stylesheet" href="/static/know-me-home.css?v=20261204-knowme-1">
   <link rel="stylesheet" href="/static/recommend-me-home.css?v=20261210-recme-home-1">
   <link rel="stylesheet" href="/static/weekly-question-home.css?v=20261207-wq-1">
+  <link rel="stylesheet" href="/static/shelf-reset-home.css?v=20261211-reset-1">
   <link rel="stylesheet" href="/static/weekly-preview.css?v=20261118-peek-1">
   <link rel="stylesheet" href="/static/picked-for-you.css?v=20261103-picks-1">
   <link rel="stylesheet" href="/static/review-inbox.css?v=20261104-review-inbox-1">
@@ -749,6 +750,20 @@
           <ol id="winterQuestsHomeList" class="wq-home__list"></ol>
           <div id="winterQuestsHomeActions" class="home-card__actions"></div>
           <p id="winterQuestsHomeStatus" class="wq-home__status" role="status" aria-live="polite"></p>
+        </section>
+        <!-- Shelf reset: offers to sort titles that stopped or never started (Dec 26 - Jan 31 for everyone with a
+             few, the rest of the year only for a big pile), then counts down the month's picks
+             (shelf-reset-home.js, app/shelf_reset.py). -->
+        <section id="shelfResetHome" class="sr-home" aria-labelledby="shelfResetHomeTitle" hidden>
+          <div class="sr-home__body">
+            <div class="sr-home__copy">
+              <p id="shelfResetHomeEyebrow" class="home-card__eyebrow">Shelf reset</p>
+              <h2 id="shelfResetHomeTitle">Sort your loose ends</h2>
+              <p id="shelfResetHomeLine" class="home-card__summary"></p>
+            </div>
+            <div id="shelfResetHomeCovers" class="sr-home__covers" aria-hidden="true"></div>
+          </div>
+          <div id="shelfResetHomeActions" class="home-card__actions"></div>
         </section>
         <!-- Break planner: before a holiday it offers to plan the days off; with a plan it shows today's part of
              it with ticks, and after the break how it went (break-home.js, app/break_plan.py). -->
@@ -2932,7 +2947,7 @@
     </form>
   </dialog>
   <!-- Starts the home cards' requests before the scripts below run (static/home-prefetch.js). -->
-  <script src="/static/home-prefetch.js?v=20261210-recme-home-1"></script>
+  <script src="/static/home-prefetch.js?v=20261211-reset-1"></script>
   <script src="./credentials.js"></script>
   <script src="./auth.js?v=20261211-hot-takes-1"></script>
   <script src="/static/import-studio.js?v=20261204-progress-1"></script>
@@ -2946,7 +2961,7 @@
   <script src="/static/picked-for-you.js?v=20261103-picks-1"></script>
   <script src="/static/home-hero.js?v=20261210-library-1"></script>
   <script src="/static/home-today.js?v=20261123-friends-1"></script>
-  <script src="/static/home-layout.js?v=20261210-recme-home-1"></script>
+  <script src="/static/home-layout.js?v=20261211-reset-1"></script>
   <script src="/static/for-you.js?v=20261120-streamline-1"></script>
   <script src="/static/review-inbox.js?v=20261106-sweep-1"></script>
   <script src="/static/title-links.js?v=20261210-library-1"></script>
@@ -2989,6 +3004,7 @@
   <script src="/static/know-me-home.js?v=20261204-knowme-1" defer></script>
   <script src="/static/recommend-me-home.js?v=20261210-recme-home-1" defer></script>
   <script src="/static/weekly-question-home.js?v=20261207-wq-1" defer></script>
+  <script src="/static/shelf-reset-home.js?v=20261211-reset-1" defer></script>
   <script src="/static/year-in-review-entry.js?v=20261126-fill-1" defer></script>
   <script src="/static/guest-list.js?v=20261128-bar-clear-1"></script>
   <script src="/static/taste-quiz.js?v=20261030-audiobooks-1" defer></script>
