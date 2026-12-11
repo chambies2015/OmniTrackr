@@ -54,6 +54,8 @@ def unannounced(monkeypatch):
     """Every real show back in its "nominees coming" state, so a test reads the same whoever has announced."""
     for slug, show in list(awards_data.SHOWS.items()):
         monkeypatch.setitem(awards_data.SHOWS, slug, dict(show, categories=[]))
+    # Before The Game Awards 2026 (Dec 10): after the ceremony a show with no nominees reads as over.
+    monkeypatch.setattr(awards, "_now", lambda: NOW)
 
 
 @pytest.fixture
