@@ -89,6 +89,6 @@ def test_phone_funnel_shows_saved_a_title():
 
 def test_homepage_loads_the_new_assets(client):
     page = client.get("/").text
-    assert "/static/public-landing.css?v=20261128-phone-home-1" in page
-    assert "/static/public-landing.js?v=20261129-phone-speed-1" in page
-    assert "/static/public-landing.css?v=20261128-phone-home-1" in LANDING
+    assert "/static/public-landing.css?v=20261211-signup-1" in page
+    assert "/static/public-landing.js?v=20261211-signup-1" in page
+    assert "/static/public-landing.css?v=20261211-signup-1" in LANDING

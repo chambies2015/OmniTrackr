@@ -34,8 +34,110 @@
       return false;
     }
     document.body.style.overflow = 'hidden';
+    drawAuthSide();
+    watchAuthCard(card);
     focusAuthCard(card);
     return true;
+  }
+
+  // Sign-up pass (Dec 11 2026): beside the sign-up form, a panel with what the account
+  // gets you and a few covers. A visitor who saved titles sees their own covers and how
+  // many will move in. It shows for the sign-up form and its code step, not for log in.
+  var sideMode = '';
+
+  function shown(id) {
+    var el = document.getElementById(id);
+    return !!(el && el.style && el.style.display === 'block');
+  }
+
+  function savedTitles() {
+    var api = window.OmniGuestList;
+    try {
+      var list = api && typeof api.read === 'function' ? api.read() : [];
+      return Array.isArray(list) ? list : [];
+    } catch (error) {
+      return [];
+    }
+  }
+
+  function wallCovers(saved) {
+    if (saved.length) {
+      var mine = saved.slice(-6).reverse().map(function (item) { return {image: item.image || '', title: item.title || ''}; });
+      while (mine.length < 6) mine.push({empty: true});
+      return mine;
+    }
+    if (typeof document.querySelectorAll !== 'function') return [];
+    var seen = {};
+    var covers = [];
+    Array.prototype.forEach.call(document.querySelectorAll('.lp-stage__poster img, .lp-quick__art'), function (img) {
+      var src = img.getAttribute('src') || '';
+      if (covers.length >= 6 || seen[src] || !/^(https?:\/\/|\/)/.test(src)) return;
+      seen[src] = true;
+      covers.push({image: src, title: ''});
+    });
+    return covers;
+  }
+
+  function fillWall(wall, covers) {
+    while (wall.firstChild) wall.removeChild(wall.firstChild);
+    covers.forEach(function (cover) {
+      var tile = document.createElement('span');
+      tile.className = 'lp-auth-side__cover';
+      if (cover.empty) {
+        tile.className += ' is-empty';
+      } else if (/^(https?:\/\/|\/)/.test(cover.image)) {
+        var img = document.createElement('img');
+        img.src = cover.image;
+        img.alt = '';
+        img.width = 120;
+        img.height = 180;
+        img.decoding = 'async';
+        img.referrerPolicy = 'no-referrer';
+        tile.appendChild(img);
+      } else {
+        tile.className += ' is-letter';
+        tile.textContent = (cover.title || '?').trim().charAt(0).toUpperCase();
+      }
+      wall.appendChild(tile);
+    });
+    wall.hidden = !covers.length;
+  }
+
+  function drawAuthSide() {
+    var dialog = authDialog();
+    var side = dialog && typeof dialog.querySelector === 'function' ? dialog.querySelector('[data-auth-side]') : null;
+    if (!side || typeof document.createElement !== 'function') return;
+    var mode = shown('registerForm') ? 'signup' : (shown('verifySentPanel') && sideMode ? 'inbox' : '');
+    sideMode = mode;
+    side.hidden = !mode;
+    dialog.setAttribute('data-side', mode || 'off');
+    if (!mode) return;
+    var saved = savedTitles();
+    side.setAttribute('data-saved', String(saved.length));
+    var eyebrow = side.querySelector('[data-auth-side-eyebrow]');
+    var title = side.querySelector('[data-auth-side-title]');
+    var wall = side.querySelector('[data-auth-side-wall]');
+    if (eyebrow) eyebrow.textContent = saved.length ? 'Your list so far' : 'Free media tracker';
+    if (title) {
+      var count = saved.length === 1 ? '1 title' : saved.length + ' titles';
+      title.textContent = mode === 'inbox'
+        ? (saved.length ? count + ' saved. Type the code and they move in.' : 'One code from your email and your library is open.')
+        : (saved.length ? count + ' saved, with room for everything else' : 'Everything you watch, play and read, in one library');
+    }
+    if (wall) fillWall(wall, wallCovers(saved));
+  }
+
+  var cardWatch = null;
+  function watchAuthCard(card) {
+    if (cardWatch || typeof window.MutationObserver !== 'function') return;
+    var frame = 0;
+    cardWatch = new window.MutationObserver(function () {
+      if (frame) return;
+      frame = typeof window.requestAnimationFrame === 'function'
+        ? window.requestAnimationFrame(function () { frame = 0; drawAuthSide(); })
+        : (drawAuthSide(), 0);
+    });
+    cardWatch.observe(card, {attributes: true, attributeFilter: ['style'], subtree: true});
   }
 
   // Where the cursor starts when the pop-up opens or changes form. With a mouse and
@@ -58,6 +160,11 @@
   }
 
   function returnAuthCard() {
+    if (cardWatch) {
+      cardWatch.disconnect();
+      cardWatch = null;
+    }
+    sideMode = '';
     var card = document.querySelector('.lp-auth__card');
     if (authHome && card && card.parentNode !== authHome.parent) authHome.parent.insertBefore(card, authHome.next);
     document.body.style.overflow = '';
@@ -348,6 +455,38 @@
     } else {
       queueRails();
     }
+  }
+
+  // On a computer the hero's quick picks keep to one row (public-landing.css); picks that
+  // wrap onto the hidden second row are taken out of the tab order and the screen reader.
+  function fitQuickPicks() {
+    var list = document.querySelector('.lp-quick__list');
+    if (!list) return;
+    var items = Array.prototype.slice.call(list.children || []);
+    var desktop = typeof window.matchMedia === 'function' && window.matchMedia('(min-width: 901px)').matches;
+    var top = items.length ? items[0].offsetTop : 0;
+    items.forEach(function (item) {
+      var hide = desktop && item.offsetTop > top + 4 && item.getClientRects().length > 0;
+      var button = item.querySelector('button');
+      if (hide) {
+        item.setAttribute('data-overflow', '');
+        item.setAttribute('aria-hidden', 'true');
+        if (button) button.tabIndex = -1;
+      } else if (item.hasAttribute('data-overflow')) {
+        item.removeAttribute('data-overflow');
+        item.removeAttribute('aria-hidden');
+        if (button) button.removeAttribute('tabindex');
+      }
+    });
+  }
+  if (typeof window.addEventListener === 'function' && typeof document.querySelector === 'function') {
+    fitQuickPicks();
+    var quickFrame = 0;
+    window.addEventListener('resize', function () {
+      if (quickFrame || typeof window.requestAnimationFrame !== 'function') return;
+      quickFrame = window.requestAnimationFrame(function () { quickFrame = 0; fitQuickPicks(); });
+    });
+    if (document.fonts && document.fonts.ready && typeof document.fonts.ready.then === 'function') document.fonts.ready.then(fitQuickPicks);
   }
 
   // The hero's poster wall loads lazily (guest_picks._stage_poster), so a phone first
