@@ -3456,3 +3456,49 @@ class WeeklyQuestionNod(Base):
     answer_id = Column(Integer, ForeignKey("weekly_question_answers.id", ondelete="CASCADE"), nullable=False, index=True)
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+
+
+class HotTakeSet(Base):
+    """A set of three to seven hot takes someone wrote at /hot-takes (Dec 2026). New table only.
+
+    ``takes`` is a JSON list of {"id", "text"}. A take keeps its id while its words stay the
+    same, so editing one take clears only that take's votes. Sets made without an account have
+    no owner: the browser that made one holds an edit key, the link stops working at
+    ``expires_at``, and signing up claims it. The editors' house set is a row like any other,
+    found by its fixed token.
+    """
+    __tablename__ = "hot_take_sets"
+
+    id = Column(Integer, primary_key=True, index=True)
+    token = Column(String(32), nullable=False, unique=True, index=True)
+    owner_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=True, index=True)
+    # Keyed hash of the maker's browser cookie, only for capping sets made without an account.
+    visitor = Column(String(64), nullable=True, index=True)
+    key_hash = Column(String(64), nullable=False)
+    name = Column(String(60), nullable=False)
+    theme = Column(String(12), nullable=False, default="ember")
+    takes = Column(Text, nullable=False)
+    take_count = Column(Integer, nullable=False, default=0)
+    # The set whose "write your own" link this one started from. No foreign key.
+    source_id = Column(Integer, nullable=True, index=True)
+    views = Column(Integer, nullable=False, default=0)
+    remixes = Column(Integer, nullable=False, default=0)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    updated_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    expires_at = Column(DateTime, nullable=True, index=True)
+
+
+class HotTakeVote(Base):
+    """One person's answer to one take. ``vote`` is 1 (agree), -1 (disagree) or 0 (haven't seen it).
+    ``voter`` is "u<user id>" for a member or "v" and the keyed hash of a browser cookie for anyone
+    else, so nothing about a guest is kept."""
+    __tablename__ = "hot_take_votes"
+    __table_args__ = (UniqueConstraint("set_id", "take_id", "voter", name="uq_hot_take_vote"),)
+
+    id = Column(Integer, primary_key=True, index=True)
+    set_id = Column(Integer, ForeignKey("hot_take_sets.id", ondelete="CASCADE"), nullable=False, index=True)
+    take_id = Column(String(12), nullable=False)
+    vote = Column(Integer, nullable=False)
+    voter = Column(String(80), nullable=False)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=True, index=True)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
