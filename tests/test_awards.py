@@ -143,7 +143,9 @@ def test_calendar_page(client):
     assert "private" in response.headers["cache-control"]
 
 
-def test_show_page_before_nominees(client, unannounced):
+def test_show_page_before_nominees(client, unannounced, monkeypatch):
+    # Before the ceremony: from Dec 11 2026 the real clock is past The Game Awards 2026.
+    monkeypatch.setattr(awards, "_now", lambda: datetime(2026, 11, 20, 12, 0))
     response = client.get("/awards/the-game-awards-2026")
     assert response.status_code == 200
     html = response.text
@@ -200,6 +202,7 @@ def test_sign_in_returns_to_the_ballot_and_ads_may_load():
 # ---------------------------------------------------------------- reminders
 
 def test_member_asks_to_hear_when_the_ballot_opens(authenticated_client, db_session, monkeypatch, unannounced):
+    monkeypatch.setattr(awards, "_now", lambda: datetime(2026, 11, 20, 12, 0))
     slug = "the-game-awards-2026"
     page = authenticated_client.get(f"/awards/{slug}").text
     assert "Tell me when the ballot opens" in page and "/static/ad-loader.js" not in page
