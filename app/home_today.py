@@ -22,7 +22,7 @@ from typing import Optional
 
 from sqlalchemy.orm import Session
 
-from . import episode_calendar, friend_feed, models, title_pages
+from . import episode_calendar, friend_feed, image_sizes, models, title_pages
 from .for_you import IMAGE_FIELD, LABELS
 from .user_columns import ensure_loaded
 
@@ -90,7 +90,7 @@ def show_updates(db: Session, user: models.User, today: date, since: datetime,
             "title": (schedule.get("show") or item.title or "").strip()[:200],
             "library_title": (item.title or "").strip()[:200],
             "image": title_pages._safe_image(getattr(item, IMAGE_FIELD[category], None)),
-            "network": (schedule.get("network") or "")[:60] or None,
+                        "network": (schedule.get("network") or "")[:60] or None,
             "out": None, "next": None,
         })
         entry = {"code": _code(category, episode), "date": episode["date"],
@@ -119,7 +119,9 @@ def show_updates(db: Session, user: models.User, today: date, since: datetime,
         return (2, -date.fromisoformat(out["date"]).toordinal(), show["title"].lower())
 
     found.sort(key=order)
-    return found[:SHOW_LIMIT]
+    found = found[:SHOW_LIMIT]
+    image_sizes.add_small(found)  # covers here are drawn 40 px wide; a TVmaze original is ~300 KB
+    return found
 
 
 def releases(db: Session, user_id: int, today: date, since: datetime) -> list[dict]:

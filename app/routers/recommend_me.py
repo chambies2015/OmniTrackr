@@ -17,7 +17,7 @@ from fastapi.responses import Response
 from sqlalchemy.orm import Session
 from starlette.concurrency import run_in_threadpool
 
-from .. import funnel, models, title_pages
+from .. import funnel, image_sizes, models, title_pages
 from ..dependencies import get_current_user, get_db, get_optional_current_user
 from . import recommendations as recs
 from .discover import page
@@ -223,6 +223,7 @@ def home_card(request: Request, user=Depends(get_current_user), db: Session = De
             "label": recs.CATEGORIES.get(entry.category, (None, "Title"))[1],
             "kind": CATEGORY_KIND.get(entry.category, ""),
             "image": entry.image if recs._image_ok(entry.image) else None,
+            "image_small": image_sizes.library_cover(entry.image, small=True) if recs._image_ok(entry.image) else None,
             "at": entry.created_at.isoformat() + "Z" if entry.created_at else None,
         } for entry in newest]
         body = {"stage": "waiting" if waiting else "quiet", "waiting": waiting, "picks": picks,

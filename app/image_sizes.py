@@ -198,6 +198,18 @@ def library_cover(url: Optional[str], *, small: bool = False) -> Optional[str]:
     return copy if copy and copy != url else None
 
 
+def add_small(entries) -> None:
+    """Give each dict with an "image" an "image_small" for a cover drawn 64 CSS pixels or less.
+
+    Feeds rendered by JavaScript (friend feed, Following) never pass through shrink_html, so
+    they showed members' stored covers at full size. The script tries image_small first and
+    puts "image" back if the copy fails.
+    """
+    for entry in entries:
+        if isinstance(entry, dict) and "image" in entry:
+            entry["image_small"] = library_cover(entry.get("image"), small=True)
+
+
 def _tag_width(tag: str) -> int:
     classes = (_CLASS.search(tag).group(1) if _CLASS.search(tag) else "").lower()
     if "backdrop" in classes:

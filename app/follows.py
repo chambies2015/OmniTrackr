@@ -24,7 +24,7 @@ from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from . import diary, models, public_profiles, title_pages
+from . import diary, image_sizes, models, public_profiles, title_pages
 
 MAX_FOLLOWING = 500
 DAILY_FOLLOWS = 100
@@ -357,7 +357,9 @@ def feed(db: Session, viewer_id: int, now: Optional[datetime] = None, window: ti
         except Exception:
             db.rollback()  # One profile that can't be built never hides the rest.
     items.sort(key=lambda item: item["when"], reverse=True)
-    return items[:limit]
+    items = items[:limit]
+    image_sizes.add_small(items)
+    return items
 
 
 def serialize(item: dict) -> dict:

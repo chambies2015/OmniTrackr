@@ -231,6 +231,13 @@
         img.width = 300;
         img.height = 400;
         img.addEventListener('error', () => {
+          // A smaller copy that fails gets the stored cover first.
+          if (tile.thumb && tile.image && tile.thumb !== tile.image) {
+            tile.thumb = null;
+            persist();
+            drawGrid();
+            return;
+          }
           // A dead cover becomes a drawn square, here and in the pictures.
           tile.thumb = null;
           tile.image = null;
@@ -440,6 +447,9 @@
         img.referrerPolicy = 'no-referrer';
         img.width = 48;
         img.height = 64;
+        if (tile.thumb && tile.image && tile.thumb !== tile.image) {
+          img.addEventListener('error', () => { tile.thumb = null; img.src = tile.image; }, { once: true });
+        }
         art.appendChild(img);
       } else {
         art.textContent = tile.title.slice(0, 1).toUpperCase();

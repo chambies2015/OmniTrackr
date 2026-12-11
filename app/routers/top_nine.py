@@ -20,7 +20,7 @@ from .discover import page
 
 router = APIRouter(tags=["top-nine"])
 CSS_VERSION = "20261128-top-nine-sweep-1"
-JS_VERSION = "20261128-top-nine-sweep-1"
+JS_VERSION = "20261210-covers-1"
 SITE = "https://omnitrackr.xyz"
 POSTER_SECONDS = 8.0
 PICTURE_NAMES = {"post": "post.jpg", "story": "story.jpg", "card": "card.png"}
@@ -338,7 +338,7 @@ async def title_art(request: Request, response: Response, kind: str = Query(...,
     if not (tier_list.image_allowed(image) and str(image).startswith("https://")):
         image = None
     response.headers["Cache-Control"] = "public, max-age=86400" if image else "no-store"
-    return {"image": image, "thumb": image_sizes.sized(image, 420) if image else None}
+    return {"image": image, "thumb": (image_sizes.library_cover(image) or image_sizes.sized(image, 420)) if image else None}
 
 
 # ---------------------------------------------------------------- making and changing a grid
