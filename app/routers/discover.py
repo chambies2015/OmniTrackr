@@ -113,6 +113,11 @@ def _covers(db, items) -> dict:
     return {key: found[value] for key, value in wanted.items() if value in found}
 
 
+# discover.css draws a trail pick's cover 116 px wide (78 on phones). Saying so on the <img>
+# lets image_sizes ask for a small copy: a TVmaze original there was 300 KB to 1 MB.
+TRAIL_PICK_WIDTH = 116
+
+
 def _pick_cover(item, covers, **options) -> str:
     kind = CATEGORY_KIND.get(item["category"], "")
     return explore_art.cover(item["title"], kind, covers.get((item["category"], item["title"])), **options)
@@ -327,7 +332,7 @@ def _other_version(item) -> str:
 
 def detail_content(trail, back_path, back_label, api_path, published, essay=None, covers=None):
     covers = covers or {}
-    items = "".join(f'<article class="pick dx-pick" data-kind="{CATEGORY_KIND.get(i["category"], "")}">{_pick_cover(i, covers)}<p class="eyebrow">{n:02d} / {CATEGORIES[i["category"]][1]}</p><h2>{escape(i["title"])}</h2><p>{escape(i["why"])}</p><p class="caveat">{escape(i["caveat"])}</p>{_other_version(i)}<div class="pick-actions">{_guest_save(i)}<a href="{escape(i["source"], quote=True)}" rel="noopener noreferrer" target="_blank">Source / learn more ↗</a></div></article>' for n, i in enumerate(trail["items"], 1))
+    items = "".join(f'<article class="pick dx-pick" data-kind="{CATEGORY_KIND.get(i["category"], "")}">{_pick_cover(i, covers, width=TRAIL_PICK_WIDTH)}<p class="eyebrow">{n:02d} / {CATEGORIES[i["category"]][1]}</p><h2>{escape(i["title"])}</h2><p>{escape(i["why"])}</p><p class="caveat">{escape(i["caveat"])}</p>{_other_version(i)}<div class="pick-actions">{_guest_save(i)}<a href="{escape(i["source"], quote=True)}" rel="noopener noreferrer" target="_blank">Source / learn more ↗</a></div></article>' for n, i in enumerate(trail["items"], 1))
     essay_section = ""
     if essay:
         essay_section = f'<section id="essay" class="editorial edition-essay"><h2>{escape(essay["title"])}</h2><p>{escape(essay["body"])}</p></section>'
@@ -385,7 +390,7 @@ def guide_content(slug, trail, guide, covers=None):
         key = item['key']
         parts.extend([
             f'<article id="pick-{escape(key, quote=True)}" class="pick dx-pick" data-kind="{CATEGORY_KIND.get(item["category"], "")}">'
-            f'{_pick_cover(item, covers)}<p class="eyebrow">{index:02d} / {escape(CATEGORIES[item["category"]][1])}</p>',
+            f'{_pick_cover(item, covers, width=TRAIL_PICK_WIDTH)}<p class="eyebrow">{index:02d} / {escape(CATEGORIES[item["category"]][1])}</p>',
             f'<h3>{escape(item["title"])}</h3><p>{escape(item["why"])}</p>',
             paragraphs(guide['item_notes'][key]),
             f'<p class="caveat">{escape(item["caveat"])}</p>',

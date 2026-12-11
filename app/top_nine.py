@@ -552,7 +552,9 @@ def _with_covers(db: Session, rows: list[dict]) -> list[dict]:
         image = image if tier_list.image_allowed(image) and str(image).startswith("https://") else None
         out.append({"kind": row["kind"], "label": KIND_SHORT[row["kind"]], "title": row["title"],
                     "year": row["year"], "creator": row.get("creator"), "slug": row["slug"], "image": image,
-                    "thumb": image_sizes.sized(image, 200) if image else None})
+                    # A picked result keeps this thumb for its grid square, so it is the poster-sized
+                    # copy (a TVmaze original drawn 48 px wide in the results was up to 1 MB).
+                    "thumb": (image_sizes.library_cover(image) or image_sizes.sized(image, 200)) if image else None})
     return out
 
 

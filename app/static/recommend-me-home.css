@@ -1,7 +1,8 @@
 /* Recommend me card on the member home (recommend-me-home.js). The eyebrow, line and buttons come from the home
    card building blocks in member-look.css; this adds the fanned covers of the newest picks. */
 .recme-home__body { align-items: center; display: flex; gap: 16px; justify-content: space-between; }
-.recme-home__copy { min-width: 0; }
+/* Names and titles come from guests and can be one long unbroken word. */
+.recme-home__copy { min-width: 0; overflow-wrap: anywhere; }
 .recme-home__status { color: var(--fg-secondary); font-size: .84rem; margin: 8px 0 0; min-height: 0; }
 .recme-home__status:empty { display: none; }
 .recme-home__covers { display: flex; flex: 0 0 auto; padding-right: 6px; }

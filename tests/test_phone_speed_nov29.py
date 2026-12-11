@@ -87,7 +87,7 @@ def test_stage_covers_are_lazy_and_the_wall_still_renders():
 
 def test_homepage_loads_the_new_landing_script(client):
     html = client.get("/").text
-    assert '<script src="/static/public-landing.js?v=20261129-phone-speed-1" defer></script>' in html
+    assert '<script src="/static/public-landing.js?v=20261211-signup-1" defer></script>' in html
     script = open("app/static/public-landing.js", encoding="utf-8").read()
     assert "img.loading = 'eager'" in script and "prefers-reduced-motion: reduce" in script
 

@@ -307,7 +307,7 @@ def test_intro_helper_and_note_editor_are_wired():
     assert "prompt(" not in note_editor
     assert "field.maxLength = 500;" in note_editor
     assert "words in your introduction and notes" in studio
-    assert "./styles.css?v=20261210-sweep-1" in index
+    assert "./styles.css?v=20261211-sweep-1" in index
 
 
 def test_gallery_links_members_to_a_new_collection():
