@@ -5,7 +5,6 @@ The rules live in app/shelf_reset.py. The page is drawn on the server; shelf-res
 """
 from __future__ import annotations
 
-import json
 from datetime import timedelta
 from html import escape
 from typing import Optional
@@ -38,12 +37,6 @@ def _private(response: Response) -> None:
 
 def _fail(error: sr.ResetError):
     raise HTTPException(error.status, str(error))
-
-
-def _json_block(element_id: str, data) -> str:
-    payload = json.dumps(data, ensure_ascii=False, default=str)
-    payload = payload.replace("&", "\\u0026").replace("<", "\\u003c").replace(">", "\\u003e")
-    return f'<script type="application/json" id="{element_id}">{payload}</script>'
 
 
 def _shell(content: str, *, member: bool):
@@ -183,11 +176,6 @@ def shelf_reset_page(request: Request, user=Depends(get_optional_current_user), 
         return _shell(content, member=False)
     reset = sr.latest(db, user.id)
     if reset is not None and reset.finished_at is None:
-        cards = sr.remaining(db, user, reset, now)
-        state = sr.progress(db, reset)
-        answered = [{"category": row.category, "id": row.item_id, "answer": row.answer, "title": row.title}
-                    for row in sr._answers(db, reset.id)]
-        data = {"cards": cards, "progress": state, "answered": answered, "season": season}
         deck = ('<section class="sr-deck" id="srDeck" aria-label="Your loose ends" data-sr-deck>'
                 '<div class="sr-deck__top"><p class="sr-deck__count" data-sr-count></p>'
                 '<div class="sr-meter" aria-hidden="true"><span data-sr-meter></span></div>'
@@ -206,7 +194,7 @@ def shelf_reset_page(request: Request, user=Depends(get_optional_current_user), 
                 '<button type="button" class="sr-quiet-btn" data-sr-done>Done for now, show my summary</button></div>'
                 '<p class="sr-status" role="status" aria-live="polite" data-sr-status></p></section>')
         content = (_hero("Sort your loose ends", "One title at a time. Go with your gut; you can undo the last one.")
-                   + f'<div class="sr-app" id="srApp">{deck}{_json_block("srData", data)}</div>' + HOW)
+                   + f'<div class="sr-app" id="srApp">{deck}</div>' + HOW)
         response = _shell(content, member=True)
         _private(response)
         return response
@@ -239,6 +227,16 @@ def shelf_reset_page(request: Request, user=Depends(get_optional_current_user), 
 
 
 # ------------------------------------------------------------------ API
+
+@router.get("/api/shelf-reset/deck")
+def deck_cards(request: Request, response: Response, user=Depends(get_current_user), db: Session = Depends(get_db)):
+    """The cards still to sort in the member's open reset, for the deck on the page."""
+    _private(response)
+    reset = sr.latest(db, user.id)
+    if reset is None or reset.finished_at is not None:
+        raise HTTPException(409, "Start a shelf reset first.")
+    return {"cards": sr.remaining(db, user, reset), "progress": sr.progress(db, reset)}
+
 
 @router.post("/api/shelf-reset/start")
 def start(request: Request, response: Response, user=Depends(get_current_user), db: Session = Depends(get_db)):

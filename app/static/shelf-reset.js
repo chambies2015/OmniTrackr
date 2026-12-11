@@ -56,10 +56,14 @@
     if (tone) node.dataset.tone = tone; else delete node.dataset.tone;
   }
 
-  function readData() {
-    const block = document.getElementById('srData');
-    if (!block) return null;
-    try { return JSON.parse(block.textContent || '{}'); } catch (error) { return null; }
+  async function loadDeck() {
+    const response = await fetch('/api/shelf-reset/deck', { credentials: 'same-origin', headers: { Accept: 'application/json' } });
+    if (response.status === 401) {
+      window.location.href = `/?next=${encodeURIComponent(HOME)}#login`;
+      return null;
+    }
+    if (!response.ok) throw new Error('Your cards didn\'t load. Reload the page to try again.');
+    return response.json();
   }
 
   // ---------------------------------------------------------------- the deck
@@ -289,8 +293,10 @@
   function init() {
     fillMeters();
     const root = document.querySelector('[data-sr-deck]');
-    const data = readData();
-    if (root && data) deck(root, data);
+    if (root) {
+      loadDeck().then(data => { if (data) deck(root, data); })
+        .catch(error => say(root.querySelector('[data-sr-status]'), error.message, 'error'));
+    }
     wireStart();
     wireSummary();
   }

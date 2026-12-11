@@ -141,8 +141,10 @@ def test_full_reset_through_the_api(client, db_session, clock):
     assert state["sorted"] == 3
 
     page = client.get("/shelf-reset")
-    assert page.status_code == 200 and 'id="srData"' in page.text and "data-sr-deck" in page.text
-    assert "Waiting book 3" in page.text and "January" in page.text
+    assert page.status_code == 200 and "data-sr-deck" in page.text and "January" in page.text
+    deck = client.get("/api/shelf-reset/deck").json()
+    assert [card["title"] for card in deck["cards"]][0] == "Waiting book 3"
+    assert deck["progress"]["sorted"] == 3
 
     done = client.post("/api/shelf-reset/done").json()
     assert done["counts"]["pick"] == 1

@@ -1290,6 +1290,7 @@ app.include_router(weekly_question_router.router)
 from .routers import shelf_reset as shelf_reset_router
 # Shelf reset: members only; each card answered is one write, so a fast sorter makes a few a second at most.
 SHELF_RESET_LIMITS = {
+    ("/api/shelf-reset/deck", "GET"): "30/minute",
     ("/api/shelf-reset/start", "POST"): "10/minute",
     ("/api/shelf-reset/answer", "POST"): "90/minute",
     ("/api/shelf-reset/take-back", "POST"): "60/minute",
