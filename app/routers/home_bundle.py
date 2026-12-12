@@ -89,6 +89,7 @@ ALLOWED_PATHS = frozenset({
     "/api/time-capsule/home",
     "/api/know-me/home",
     "/api/weekly-question/home",
+    "/api/shelf-reset/home",
     "/api/yearbook/home",
     "/next-up/suggestions",
     "/api/bingo",

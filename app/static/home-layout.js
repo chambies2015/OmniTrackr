@@ -250,6 +250,7 @@
     '#swap': 'swapHome', '#break': 'breakHome', '#yearbook': 'yearbookHome', '#bingo': 'bingoHome',
     '#time-capsule': 'timeCapsuleHome', '#know-me': 'knowMeHome', '#winter-quests': 'winterQuestsHome',
     '#roadmap': 'roadmapHome', '#weekly-question': 'weeklyQuestionHome', '#recommend-me-home': 'recmeHome',
+    '#shelf-reset': 'shelfResetHome',
   };
   // Shown now and then under their own rules (first week only, a few times a year): never tucked.
   const ALWAYS = new Set(['weekOne', 'stayPosted', 'supportAsk']);
@@ -338,6 +339,8 @@
     if (id === 'roadmapHome') return ['won', 'closing'].includes(unit.dataset.status);
     // The weekly question: not answered yet this week, or friends answered since the member last looked.
     if (id === 'weeklyQuestionHome') return ['new', 'news'].includes(unit.dataset.status);
+    // Shelf reset: a reset part-way through, or this month's picks being counted down.
+    if (id === 'shelfResetHome') return ['going', 'picks', 'all', 'offer'].includes(unit.dataset.status);
     // Taste quiz: someone put a score on the member's board since they last looked.
     if (id === 'knowMeHome') return unit.dataset.status === 'new';
     // Recommend me: a pick arrived through the member's link since they last looked.

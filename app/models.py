@@ -3502,3 +3502,42 @@ class HotTakeVote(Base):
     voter = Column(String(80), nullable=False)
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=True, index=True)
     created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+
+
+class ShelfReset(Base):
+    """One pass through a member's loose ends (Dec 2026, app/shelf_reset.py): titles they started and
+    stopped, and titles saved a long time ago and never started. New table only; nothing in the library
+    changes unless the member presses "Finished it" (the same tick as the library's).
+
+    ``total`` is how many loose ends there were when it started. ``finished_at`` is set when they press
+    Done (or run out of cards); from then on the picks have until ``due_on`` to get finished."""
+    __tablename__ = "shelf_resets"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    total = Column(Integer, nullable=False, default=0)
+    started_at = Column(DateTime, nullable=False, default=datetime.utcnow)
+    finished_at = Column(DateTime, nullable=True)
+    due_on = Column(Date, nullable=True)
+
+
+class ShelfResetAnswer(Base):
+    """What the member said about one title in a shelf reset: "pick" (one of this month's few), "keep"
+    (still want it, no rush), "finished" (already done; ticked in the library) or "let_go" (stays in the
+    library but stops being suggested). ``title`` and ``image`` are copies so the summary still reads
+    right after a library edit; ``category`` + ``item_id`` say which row, and are removed with it.
+    ``queued`` is True when the pick put the title into Next Up, so taking the pick back takes it out."""
+    __tablename__ = "shelf_reset_answers"
+    __table_args__ = (UniqueConstraint("reset_id", "category", "item_id", name="uq_shelf_reset_answer"),
+                      Index("ix_shelf_reset_answers_user_answer", "user_id", "answer"))
+
+    id = Column(Integer, primary_key=True, index=True)
+    reset_id = Column(Integer, ForeignKey("shelf_resets.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    category = Column(String(20), nullable=False)
+    item_id = Column(Integer, nullable=False)
+    answer = Column(String(10), nullable=False)
+    title = Column(String(200), nullable=False, default="")
+    image = Column(String(500), nullable=True)
+    queued = Column(Boolean, nullable=False, default=False)
+    created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
