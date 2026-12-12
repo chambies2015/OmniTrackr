@@ -54,12 +54,13 @@ def test_sheet_events_are_counted():
     names = {"signup_sheet_opened", "signup_sheet_google", "signup_sheet_email", "signup_sheet_login"}
     assert names <= funnel.CLIENT_EVENTS and names <= funnel.SERVER_EVENTS
     labels = dict(funnel.GUEST)
-    assert all(labels[name].startswith("Phones:") for name in names)
+    assert all(labels[name].startswith("Start tracking sheet") for name in names)
 
 
-def test_sheet_script_is_phone_only_and_links_to_google():
+def test_sheet_script_links_to_google_on_every_screen():
     sheet = SITE_NAV[SITE_NAV.index('"Start tracking" opens a small sheet'):]
-    assert "matchMedia('(max-width: 760px)')" in sheet
+    # Every screen size since Dec 11 2026 (test_signup_sheet_dec11.py).
+    assert "matchMedia('(max-width: 760px)')" not in sheet
     assert "'/auth/google/start'" in sheet and "'/#signup'" in sheet and "'/#login'" in sheet
     assert "signupSheet !== 'google'" in sheet
     assert site_chrome.SITE_NAV_JS_VERSION >= "20261121-phone"
@@ -114,7 +115,7 @@ def test_every_page_loads_the_new_guest_list_script(client):
     stale = [path for path in (ROOT / "app").rglob("*") if path.suffix in (".py", ".html")
              and "guest-list.js?v=20261118-sheet-1" in path.read_text(encoding="utf-8")]
     assert stale == []
-    assert "/static/guest-list.js?v=20261128-bar-clear-1" in client.get("/in-order/star-wars").text
+    assert "/static/guest-list.js?v=20261211-return-1" in client.get("/in-order/star-wars").text
 
 
 def test_essentials_lists_offer_a_titles_only_view(client):
