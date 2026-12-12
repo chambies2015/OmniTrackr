@@ -20,7 +20,7 @@ from ..integer_bounds import PositiveDatabaseId
 from .discover import page
 
 router = APIRouter(tags=["shelf-reset"])
-CSS_VERSION = "20261211-reset-1"
+CSS_VERSION = "20261212-reset-sweep-1"
 JS_VERSION = "20261211-reset-1"
 TITLE = "Shelf reset"
 DESCRIPTION = ("Go through the shows you stopped, the books you never opened and the games you saved years ago, one "

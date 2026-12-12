@@ -134,7 +134,7 @@
 
 /* ---------------------------------------------------------------- summary */
 .sr-picks .sr-meter { margin: 4px 0 10px; max-width: 420px; }
-.sr-pick-list { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); list-style: none; margin: 14px 0 0; padding: 0; }
+.sr-pick-list { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); list-style: none; margin: 14px 0 0; padding: 0; }
 .sr-pick {
   align-items: center; background: var(--site-bg-3); border: 1px solid var(--site-border-strong); border-radius: 16px;
   display: flex; gap: 14px; padding: 12px;
@@ -178,3 +178,7 @@
   .sr-flip, .sr-answer, .sr-meter span { transition: none; }
   .sr-flip[data-leave] { transform: none; }
 }
+
+/* Sweep (Dec 12 2026): the pick list's 260px column was wider than a 320px phone's card, and a long
+   unbroken title could run off a card. */
+.sr-flip__title, .sr-pick-list, .sr-strip, .sr-hero { overflow-wrap: anywhere; }
