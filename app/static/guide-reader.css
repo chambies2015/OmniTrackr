@@ -635,3 +635,22 @@
 @media (prefers-reduced-motion: reduce) {
   .guide-body :is(.io-save, .yl-save, .sn-save), .guide-rail__join { transition: none; }
 }
+
+/* Keep a list, inside the text (guide_layout._keep_inline): screens without the rail. */
+.guide-keep {
+  align-items: center;
+  background: linear-gradient(160deg, rgba(139, 92, 246, .16), rgba(45, 212, 191, .06) 70%), var(--site-surface);
+  border: 1px solid rgba(196, 181, 253, .22);
+  border-radius: var(--radius-md);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  justify-content: space-between;
+  margin: 4px 0 28px;
+  max-width: var(--read-measure);
+  padding: 14px 16px;
+}
+.guide-keep[hidden] { display: none; }
+.guide-body .guide-keep p { color: var(--site-soft); flex: 1 1 260px; font-family: var(--site-font, Inter, sans-serif); font-size: var(--text-md); line-height: 1.5; margin: 0; }
+.guide-keep strong { color: var(--site-text); }
+@media (min-width: 1180px) { .guide-keep { display: none; } }

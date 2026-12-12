@@ -385,9 +385,22 @@
     setTimeout(() => node.remove(), back ? 15000 : 7000);
   }
 
+  // Signed up or logged in from a guide's "Start tracking" sheet with nothing saved: no import
+  // toast to carry the link, so the link back gets a toast of its own, once.
+  function offerReturn() {
+    const back = readReturn();
+    if (!back) return;
+    forgetReturn();
+    toast("You're signed in.", back);
+  }
+
   async function importList() {
     const list = read();
-    if (!list.length || !signedInDashboard()) return null;
+    if (!signedInDashboard()) return null;
+    if (!list.length) {
+      offerReturn();
+      return null;
+    }
     const options = { method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ items: list.map(({ kind, slug }) => ({ kind, slug })) }) };
     const base = typeof API_BASE === 'string' ? API_BASE : '';

@@ -155,6 +155,8 @@
 .ht-summary__lead .ht-heat { font-size: 1rem; margin-left: 4px; vertical-align: 2px; }
 .ht-summary__hot { color: var(--site-soft); }
 .ht-summary__you { color: var(--site-text); font-weight: 700; }
+/* The hottest take is quoted here, and set names and takes can be one long unbroken word. */
+.ht-summary, .ht-mine, .ht-replying, .ht-owner { overflow-wrap: anywhere; }
 
 .ht-after, .ht-owner { border-top: 1px solid var(--site-border); margin: 20px 0 0; padding: 18px 0 0; }
 .ht-after h2 { margin: 0 0 4px; }

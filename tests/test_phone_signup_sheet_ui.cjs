@@ -132,8 +132,14 @@ test('the sheet mentions titles saved in this browser', () => {
   assert.match(allText(sheet()), /The 3 titles you saved in this browser move into it/);
 });
 
-test('wider screens, members, other links and unmarked pages keep the old link', () => {
-  for (const options of [{ phone: false }, { member: true }, { mark: '' }, { mark: 'email' }]) {
+test('wider screens get the sheet too (Dec 11 2026)', () => {
+  const { press, sheet } = load({ phone: false });
+  assert.equal(press().defaultPrevented, true);
+  assert.ok(sheet());
+});
+
+test('members, other links and unmarked pages keep the old link', () => {
+  for (const options of [{ member: true }, { mark: '' }, { mark: 'email' }]) {
     const { press, sheet } = load(options);
     assert.equal(press().defaultPrevented, false, JSON.stringify(options));
     assert.equal(sheet(), undefined);

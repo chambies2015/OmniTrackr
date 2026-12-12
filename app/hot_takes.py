@@ -24,6 +24,7 @@ import re
 import secrets
 import threading
 import time
+import unicodedata
 from collections import OrderedDict
 from datetime import date, datetime, timedelta
 from typing import Optional
@@ -119,7 +120,10 @@ def key_matches(row: models.HotTakeSet, key) -> bool:
 
 
 def _clean_text(value, limit: int) -> str:
-    return " ".join(tidy(value).split())[:limit]
+    text = " ".join(tidy(value).split())[:limit]
+    # Zero-width spaces, joiners and the like aren't whitespace to split(), so a take made only of them
+    # would show as a blank line people are asked to vote on.
+    return text if any(not char.isspace() and unicodedata.category(char) != "Cf" for char in text) else ""
 
 
 def _new_take_id() -> str:
@@ -308,7 +312,11 @@ def claim(db: Session, user, links) -> list[str]:
         if db.query(models.HotTakeSet.id).filter(models.HotTakeSet.owner_id == user.id).count() >= MEMBER_MAX:
             break
         row.owner_id, row.visitor, row.expires_at = user.id, None, None
-        # The maker's own browser may have voted on a friend's set; their own set has no votes from them.
+        # Their own browser couldn't vote on it, but this account may have, signed in somewhere else.
+        # Now that the set is theirs, those answers would be the maker grading their own takes.
+        db.query(models.HotTakeVote).filter(models.HotTakeVote.set_id == row.id,
+                                            models.HotTakeVote.voter == voter_for(user, None)) \
+            .delete(synchronize_session=False)
         db.flush()
         claimed.append(row.token)
     if claimed:
@@ -328,6 +336,34 @@ def voter_for(user, visitor: Optional[str]) -> Optional[str]:
     if user is not None:
         return f"u{user.id}"
     return f"v{visitor}" if visitor else None
+
+
+def adopt_guest_votes(db: Session, row: models.HotTakeSet, user, visitor: Optional[str]) -> None:
+    """Answers this browser gave before signing in become the member's, so they aren't counted twice.
+
+    Someone votes as a guest, presses "Create a free account", comes back signed in and sees the takes
+    unanswered; without this their second round would sit beside the first. Where the account already
+    answered a take, the account's answer stands and the guest one goes.
+    """
+    if user is None or not visitor:
+        return
+    guest, member = voter_for(None, visitor), voter_for(user, None)
+    rows = (db.query(models.HotTakeVote)
+            .filter(models.HotTakeVote.set_id == row.id, models.HotTakeVote.voter.in_((guest, member))).all())
+    if not any(vote.voter == guest for vote in rows):
+        return
+    answered = {vote.take_id for vote in rows if vote.voter == member}
+    for vote in rows:
+        if vote.voter != guest:
+            continue
+        if vote.take_id in answered:
+            db.delete(vote)
+        else:
+            vote.voter, vote.user_id = member, user.id
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()  # a vote landing at the same moment; the next request tries again
 
 
 def tallies(db: Session, row: models.HotTakeSet) -> dict[str, dict]:

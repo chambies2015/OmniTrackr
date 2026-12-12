@@ -312,7 +312,7 @@ def break_page(request: Request, user=Depends(get_optional_current_user)):
 
 SHARE_CSS_VERSION = "20261123-break-share-1"
 SHARE_JS_VERSION = "20261123-break-share-1"
-GUEST_LIST_JS = "/static/guest-list.js?v=20261128-bar-clear-1"
+GUEST_LIST_JS = "/static/guest-list.js?v=20261211-return-1"
 CARD_POSTER_SECONDS = 8.0
 
 

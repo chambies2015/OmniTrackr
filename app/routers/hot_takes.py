@@ -18,7 +18,7 @@ from ..visitor_identity import client_address, set_visitor_cookie, visitor_ident
 from .discover import page
 
 router = APIRouter(tags=["hot-takes"])
-CSS_VERSION = "20261211-hot-takes-1"
+CSS_VERSION = "20261211-hot-takes-sweep-1"
 JS_VERSION = "20261211-hot-takes-1"
 SITE = "https://omnitrackr.xyz"
 PICTURE_NAMES = {"card": "card.png", "story": "story.jpg"}
@@ -313,8 +313,10 @@ def get_set(token: str, request: Request, response: Response, user=Depends(get_o
             db: Session = Depends(get_db)):
     _private(response)
     row = _set_or_404(db, token)
-    visitor, _, _ = visitor_identity(request)
+    visitor, _, retained = visitor_identity(request)
     owner = _owner(request, user, row)
+    if retained and not owner:
+        hot_takes.adopt_guest_votes(db, row, user, visitor)
     state = hot_takes.public_state(db, row, hot_takes.voter_for(user, visitor), owner=owner)
     # "yours" lets the writer open a signed-in member's own set for changes (?edit=) and no one else's.
     return {**state, "owner": owner, "yours": user is not None and row.owner_id == user.id,
@@ -354,7 +356,9 @@ def vote_take(token: str, body: VoteBody, request: Request, response: Response,
     row = _set_or_404(db, token)
     if _owner(request, user, row):
         raise HTTPException(409, "These are your own takes. Share the link and let other people vote.")
-    visitor, new_cookie, _ = visitor_identity(request)
+    visitor, new_cookie, retained = visitor_identity(request)
+    if retained:
+        hot_takes.adopt_guest_votes(db, row, user, visitor)
     voter = hot_takes.voter_for(user, visitor)
     first = not hot_takes.my_votes(db, row, voter)
     if first and user is None and not hot_takes.new_guest_allowed(row.id, client_address(request)):
