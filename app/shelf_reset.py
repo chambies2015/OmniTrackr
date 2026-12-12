@@ -40,6 +40,8 @@ MIN_ENDS = 5               # fewer than this and there's nothing worth sorting
 QUIET_MIN_ENDS = 15        # outside the new-year window the card only offers itself for a big pile
 AFTER_DUE_DAYS = 7         # the home card shows the month's result this long after it ends
 ANSWERS = ("pick", "keep", "finished", "let_go")
+TITLE_KEPT = 200           # ShelfResetAnswer.title width
+IMAGE_KEPT = 500           # ShelfResetAnswer.image width
 SKIPPED = ("podcasts",)    # a podcast never really ends, so it's never a loose end
 
 FORMAT_ONE = {"movies": "Film", "tv-shows": "TV show", "anime": "Anime", "video-games": "Game", "music": "Album",
@@ -314,8 +316,10 @@ def answer(db: Session, user: models.User, category: str, item_id: int, choice: 
     elif row.answer == "pick" and choice != "pick":
         _unqueue(db, user.id, row)
     row.answer = choice
-    row.title = card["title"] or "Untitled"
-    row.image = card["image"]
+    # The columns are 200 and 500 wide; library titles go to 500 and stored covers to 999, and Postgres
+    # refuses an over-long value outright, which turned the answer into a server error.
+    row.title = (card["title"] or "Untitled")[:TITLE_KEPT]
+    row.image = card["image"] if card["image"] and len(card["image"]) <= IMAGE_KEPT else None
     if choice == "pick" and not row.queued:
         row.queued = _queue(db, user.id, category, item_id)
     try:

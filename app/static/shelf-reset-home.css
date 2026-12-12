@@ -1,7 +1,8 @@
 /* Shelf reset card on the member home (shelf-reset-home.js). The eyebrow, line and buttons come from the home card
    blocks in member-look.css; this adds a small fanned stack of covers on the right. */
 .sr-home__body { align-items: center; display: flex; gap: 16px; justify-content: space-between; }
-.sr-home__copy { min-width: 0; }
+/* "Next: <title>" can be one long unbroken word. */
+.sr-home__copy { min-width: 0; overflow-wrap: anywhere; }
 #shelfResetHomeTitle { line-height: 1.25; text-wrap: balance; }
 .sr-home__covers { display: flex; flex: 0 0 auto; padding-right: 8px; }
 .sr-home__covers[hidden] { display: none; }
