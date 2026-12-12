@@ -280,7 +280,7 @@ def _byline(trail, published) -> str:
     return f'<p class="guide-byline">By <a href="/about">OmniTrackr</a> · {stamp}</p>'
 
 
-GUEST_LIST_JS = "/static/guest-list.js?v=20261128-bar-clear-1"
+GUEST_LIST_JS = "/static/guest-list.js?v=20261211-return-1"
 GUEST_HEAD = f'<script src="{GUEST_LIST_JS}" defer></script>'
 
 

@@ -635,7 +635,9 @@
   }
 })();
 
-/* Phones: "Start tracking" opens a small sheet on the page being read.
+/* "Start tracking" opens a small sheet on the page being read (phones since Nov 21 2026,
+   every screen since Dec 11 2026: on a computer the link loaded the homepage and the
+   visitor lost the guide they came from).
    On a phone the homepage sign-up form covers the whole screen, so the link used
    to load the homepage only to hide it, and closing the form left the visitor on
    the homepage instead of the guide they were reading. The server marks the pages
@@ -646,7 +648,6 @@
   const body = document.body;
   if (!body || !body.dataset || body.dataset.signupSheet !== 'google') return;
   if (typeof window.HTMLDialogElement !== 'function' || typeof window.matchMedia !== 'function') return;
-  const phone = window.matchMedia('(max-width: 760px)');
   const GOOGLE_PATHS = [
     ['#4285F4', 'M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.7-1.57 2.68-3.88 2.68-6.62z'],
     ['#34A853', 'M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.34 0-4.32-1.58-5.03-3.7H.96v2.33A9 9 0 0 0 9 18z'],
@@ -690,13 +691,21 @@
     return node;
   }
 
-  // The same note guest-list.js keeps: after sign-up, the "Added your saved titles" toast links back here.
-  function rememberPage() {
+  // The page's own name, for the sheet's lead and the link back after sign-up.
+  function pageName() {
     const path = window.location && window.location.pathname;
-    if (typeof path !== 'string' || !/^\/[A-Za-z0-9/_.-]{1,200}$/.test(path)) return;
+    if (typeof path !== 'string' || !/^\/[A-Za-z0-9/_.-]{1,200}$/.test(path)) return '';
     const heading = document.querySelector('h1');
     let title = (heading && heading.textContent ? heading.textContent : document.title || '').replace(/\s+/g, ' ').trim();
     if (title.length > 80) title = title.slice(0, 79) + '…';
+    return title;
+  }
+
+  // The same note guest-list.js keeps: after sign-up, the new library links back here.
+  function rememberPage() {
+    const path = window.location && window.location.pathname;
+    const title = pageName();
+    if (!title) return;
     try {
       window.localStorage.setItem('omnitrackr_guest_return', JSON.stringify({ path: path, title: title, at: Date.now() }));
     } catch (_) { /* storage blocked: no link back */ }
@@ -764,10 +773,12 @@
     if (!sheet) sheet = build();
     if (typeof sheet.showModal !== 'function') return false;
     const saved = savedCount();
-    sheet.querySelector('[data-signup-sheet-lead]').textContent = saved
+    const page = pageName();
+    sheet.querySelector('[data-signup-sheet-lead]').textContent = (saved
       ? 'One list for everything you watch, play, read and listen to. The ' + (saved === 1 ? 'title' : saved + ' titles')
         + ' you saved in this browser move into it when you sign up.'
-      : 'One list for everything you watch, play, read and listen to. Mark what you finish, rate it, and see what to try next.';
+      : 'One list for everything you watch, play, read and listen to. Mark what you finish, rate it, and see what to try next.')
+      + (page ? ' Your new library links back to ' + page + '.' : '');
     document.querySelectorAll('details.site-menu[open]').forEach(function (menu) { menu.open = false; });
     if (!sheet.open) sheet.showModal();
     report('signup_sheet_opened');
@@ -776,7 +787,7 @@
 
   document.addEventListener('click', function (event) {
     if (event.defaultPrevented || event.button > 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    if (!phone.matches || member()) return;
+    if (member()) return;
     const link = event.target && event.target.closest ? event.target.closest('a[href="/#signup"]') : null;
     if (!link || link.closest('dialog')) return;
     if (body.dataset.guestSheet && window.OmniGuestList && window.OmniGuestList.read().length) return;
