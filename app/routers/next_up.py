@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from ..integer_bounds import PositiveDatabaseId
 from ..user_columns import VISIBLE, ensure_loaded
-from .. import episodes, image_sizes, models, schemas, title_pages
+from .. import episodes, image_sizes, models, schemas, shelf_reset, title_pages
 from ..progress import lock_progress_owner
 from ..dependencies import get_current_user, get_db
 from ..progress import get_checkpoint_map, serialize_checkpoint
@@ -156,6 +156,8 @@ def next_up_suggestions(
     queued = {(category, item_id) for category, item_id in db.query(
         models.NextUpItem.category, models.NextUpItem.item_id,
     ).filter(models.NextUpItem.user_id == current_user.id).all()}
+    # Titles let go of in a shelf reset stay in the library but aren't offered again.
+    queued |= shelf_reset.let_go(db, current_user.id)
     lanes = []
     ensure_loaded(current_user, VISIBLE)
     for category, (model, label) in CATEGORIES.items():

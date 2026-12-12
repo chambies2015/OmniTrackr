@@ -1287,6 +1287,25 @@ for route in weekly_question_router.router.routes:
         if (path, method) in WEEKLY_QUESTION_LIMITS:
             bind_rate_limited_endpoint(route, limiter.limit(WEEKLY_QUESTION_LIMITS[(path, method)])(route.endpoint))
 app.include_router(weekly_question_router.router)
+from .routers import shelf_reset as shelf_reset_router
+# Shelf reset: members only; each card answered is one write, so a fast sorter makes a few a second at most.
+SHELF_RESET_LIMITS = {
+    ("/api/shelf-reset/deck", "GET"): "30/minute",
+    ("/api/shelf-reset/start", "POST"): "10/minute",
+    ("/api/shelf-reset/answer", "POST"): "90/minute",
+    ("/api/shelf-reset/take-back", "POST"): "60/minute",
+    ("/api/shelf-reset/done", "POST"): "10/minute",
+    ("/api/shelf-reset/bring-back", "POST"): "30/minute",
+    ("/api/shelf-reset/finished-pick", "POST"): "30/minute",
+    ("/api/shelf-reset/home", "GET"): "30/minute",
+    ("/shelf-reset", "GET"): "60/minute",
+}
+for route in shelf_reset_router.router.routes:
+    path = getattr(route, "path", None)
+    for method in getattr(route, "methods", None) or ():
+        if (path, method) in SHELF_RESET_LIMITS:
+            bind_rate_limited_endpoint(route, limiter.limit(SHELF_RESET_LIMITS[(path, method)])(route.endpoint))
+app.include_router(shelf_reset_router.router)
 from .routers import year_fill as year_fill_router
 # Fill in your year: answers come one tap at a time; the emailed page works without signing in, so it is
 # limited per address like the check-in page.

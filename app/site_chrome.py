@@ -48,6 +48,7 @@ NAV_MENUS = (
         ("hot-takes", "Hot takes", "/hot-takes", "Write your opinions and see who agrees"),
         ("challenges", "Monthly challenge", "/challenges", "A themed goal that resets each month"),
         ("break", "Break planner", "/break", "Fill your days off from your own list"),
+        ("shelf-reset", "Shelf reset", "/shelf-reset", "Sort what's been waiting, pick a few to finish"),
     )),
     ("guides", "Guides", (
         ("in-order", "Franchises in order", "/in-order", "Watch and play the big series the right way"),

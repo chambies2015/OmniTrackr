@@ -151,8 +151,9 @@ def _left_out(db: Session, user_id: int, now: datetime) -> set[tuple[str, int]]:
                     models.BacklogDraw.closed_at).filter(
         models.BacklogDraw.user_id == user_id,
         models.BacklogDraw.status.in_(("not_for_me", "put_back", ACTIVE))).all()
+    from .shelf_reset import let_go
     return {(category, item_id) for category, item_id, status, closed in rows
-            if status != "put_back" or (closed and now - closed < PUT_BACK_REST)}
+            if status != "put_back" or (closed and now - closed < PUT_BACK_REST)} | let_go(db, user_id)
 
 
 def _pool(db: Session, user: models.User, now: Optional[datetime] = None) -> list[tuple[str, int]]:

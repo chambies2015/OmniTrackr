@@ -1,0 +1,31 @@
+/* Shelf reset card on the member home (shelf-reset-home.js). The eyebrow, line and buttons come from the home card
+   blocks in member-look.css; this adds a small fanned stack of covers on the right. */
+.sr-home__body { align-items: center; display: flex; gap: 16px; justify-content: space-between; }
+.sr-home__copy { min-width: 0; }
+#shelfResetHomeTitle { line-height: 1.25; text-wrap: balance; }
+.sr-home__covers { display: flex; flex: 0 0 auto; padding-right: 8px; }
+.sr-home__covers[hidden] { display: none; }
+.sr-home__cover {
+  align-items: center; aspect-ratio: 2 / 3; background: var(--sr-fmt, #6c5ce7); border: 2px solid rgba(255, 255, 255, .85);
+  border-radius: 8px; box-shadow: 0 6px 14px rgba(0, 0, 0, .28); color: #fff; display: flex; font-weight: 800;
+  justify-content: center; margin-right: -14px; overflow: hidden; position: relative; width: 44px;
+}
+.sr-home__cover:nth-child(odd) { transform: rotate(-5deg); }
+.sr-home__cover:nth-child(even) { transform: rotate(4deg) translateY(3px); }
+.sr-home__cover img { display: block; height: 100%; object-fit: cover; width: 100%; }
+.sr-home__cover.is-done::after {
+  align-items: center; background: rgba(16, 150, 110, .78); color: #fff; content: "\2713"; display: flex; font-size: 1.2rem;
+  font-weight: 800; inset: 0; justify-content: center; position: absolute;
+}
+.sr-home__cover[data-format="movies"] { --sr-fmt: #db2777; }
+.sr-home__cover[data-format="tv-shows"] { --sr-fmt: #2563eb; }
+.sr-home__cover[data-format="anime"] { --sr-fmt: #dc2626; }
+.sr-home__cover[data-format="video-games"] { --sr-fmt: #059669; }
+.sr-home__cover[data-format="music"] { --sr-fmt: #7c3aed; }
+.sr-home__cover[data-format="books"] { --sr-fmt: #b45309; }
+.sr-home__cover[data-format="manga"] { --sr-fmt: #c2410c; }
+.sr-home__cover[data-format="audiobooks"] { --sr-fmt: #a21caf; }
+#shelfResetHome[data-status="offer"] .sr-home__cover, #shelfResetHome[data-status="quiet"] .sr-home__cover { filter: saturate(.75); }
+@media (max-width: 480px) {
+  .sr-home__cover { margin-right: -18px; width: 34px; }
+}
