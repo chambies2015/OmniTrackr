@@ -410,7 +410,7 @@ FORMAT_NOTES = {
     "anime": "Watch orders for series that branch into films and spin-offs, like Monogatari, Fate and "
              "Dragon Ball, how long the long runs take, and a guide to each new anime season.",
     "game": "Play orders for Zelda, Kingdom Hearts, Metal Gear and Resident Evil, a hundred games with "
-            "the version to play today, the year's best and a ballot for The Game Awards.",
+            "the version to play today, the year's best and every winner at The Game Awards.",
     "book": "Reading orders for Discworld, the Cosmere, Narnia and The Witcher, how many hours a long "
             "series takes to read, and the new novels worth reading each season.",
     "music": "A hundred albums worth knowing with where to start on each, the best albums of 2026, a "

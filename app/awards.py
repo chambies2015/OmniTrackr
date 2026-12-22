@@ -153,10 +153,10 @@ PENDING_WORDS = {
 AFTER_WORDS = {
     "the-game-awards-2026": {
         "lead": ("The Game Awards 2026 were on Thursday, December 10 at the Peacock Theater in Los Angeles. Grand "
-                 "Theft Auto VI went in with the most nominations, eight. Ballots here locked when the show began, "
-                 "and the winners are marked category by category below."),
+                 "Theft Auto VI won Game of the Year and seven more awards. Every winner is marked below, category by "
+                 "category, and ballots filled in here now have their scores."),
         "description": ("The Game Awards 2026 were on December 10 in Los Angeles. Every nominee and winner in all 30 "
-                        "categories, how the winners were chosen, last year's results and how the ballots here scored."),
+                        "categories, led by Grand Theft Auto VI, plus how the winners were chosen and last year's results."),
     },
     "golden-globes-2027": {
         "lead": ("The 84th Golden Globes were on Sunday, January 10, 2027 at the Beverly Hilton, on CBS and "

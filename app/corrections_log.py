@@ -582,9 +582,20 @@ def _switch_imports_dec4() -> Change:
     )
 
 
+def _game_awards_winners() -> Change:
+    return Change(
+        "2026-12-22", "update", "The Game Awards 2026", "/awards/the-game-awards-2026",
+        "Marked the winner in all 30 categories, twelve days after the show. The page had said the winners were still "
+        "coming in. It also has a new section on who won, and the nominations are described in the past tense.",
+        (("/awards/the-game-awards-2026",
+          "Marked the winner in all 30 categories and added the section “Who won”. The page had said the winners were "
+          "still coming in since the show on December 10."),),
+    )
+
+
 def guide_changes() -> tuple[Change, ...]:
     """Every logged change to a guide or hub, newest first."""
-    changes = [_switch_imports_dec4(), _dated_lines_dec3(), _binge_nov29(), _dated_lines_nov28(), _binge_nov27(), _percy_jackson_season_three(), _dune_part_three(), _winter_recheck(), _dated_lines(), _binge_nov25(), _seasonal_formats(), _best_of_still_to_come(), *_awards_depth(), _binge_fourth_sections(), _switch_fixes(), _switch_sections(), _in_order_dates(),
+    changes = [_game_awards_winners(), _switch_imports_dec4(), _dated_lines_dec3(), _binge_nov29(), _dated_lines_nov28(), _binge_nov27(), _percy_jackson_season_three(), _dune_part_three(), _winter_recheck(), _dated_lines(), _binge_nov25(), _seasonal_formats(), _best_of_still_to_come(), *_awards_depth(), _binge_fourth_sections(), _switch_fixes(), _switch_sections(), _in_order_dates(),
                _binge_sections(), _if_you_liked_decks(), _best_of_decks(), _hubs(), *_grammys(),
                _if_you_liked_questions(), _edition_notes(), _spring_tv_dates()]
     return tuple(sorted(changes, key=lambda change: change.date, reverse=True))
