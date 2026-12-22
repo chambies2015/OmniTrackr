@@ -401,23 +401,24 @@ _WITCHER_3 = _nominee("The Witcher 3: Wild Hunt", "CD Projekt Red", 2015)
 # The Game Awards 2026 ballot: all 30 categories announced on November 17, 2026 (Players' Voice has no nominee
 # list; fans vote on it in rounds before the show). thegameawards.com turns automated readers away, so the lists
 # were typed from MobileSyrup's and checked against Noisy Pixel's, with Push Square and Nintendo Everything for
-# most categories. Release years are only set for games that have been out for years.
+# most categories. Release years are only set for games that have been out for years. The winners were typed from
+# Push Square's list and checked against GameSpot's and PC Guide's on December 22, 2026; all three agree.
 _GAME_AWARDS_2026 = [
-    {"name": "Game of the Year", "nominees": [_BOND, _CONTROL, _GTA6, _PHANTOM, _REQUIEM, _ZELDA]},
-    {"name": "Best Game Direction", "nominees": [_CONTROL, _GTA6, _PHANTOM, _PRAGMATA, _REQUIEM]},
-    {"name": "Best Narrative", "nominees": [_BOND, _CONTROL, _GTA6, _REQUIEM, _DAWNWALKER]},
-    {"name": "Best Art Direction", "nominees": [
+    {"name": "Game of the Year", "winner": "grand-theft-auto-vi", "nominees": [_BOND, _CONTROL, _GTA6, _PHANTOM, _REQUIEM, _ZELDA]},
+    {"name": "Best Game Direction", "winner": "grand-theft-auto-vi", "nominees": [_CONTROL, _GTA6, _PHANTOM, _PRAGMATA, _REQUIEM]},
+    {"name": "Best Narrative", "winner": "grand-theft-auto-vi", "nominees": [_BOND, _CONTROL, _GTA6, _REQUIEM, _DAWNWALKER]},
+    {"name": "Best Art Direction", "winner": "the-legend-of-zelda-ocarina-of-time", "nominees": [
         _CONTROL, _GTA6, _nominee("Mouse: P.I. For Hire", "Fumi / PlaySide"), _PHANTOM, _ZELDA]},
-    {"name": "Best Score and Music", "nominees": [_ACE, _GTA6, _MIXTAPE, _PHANTOM, _ZELDA]},
-    {"name": "Best Audio Design", "nominees": [_ACE, _CONTROL, _GTA6, _REQUIEM, _RACER]},
-    {"name": "Best Performance", "nominees": [
+    {"name": "Best Score and Music", "winner": "grand-theft-auto-vi", "nominees": [_ACE, _GTA6, _MIXTAPE, _PHANTOM, _ZELDA]},
+    {"name": "Best Audio Design", "winner": "grand-theft-auto-vi", "nominees": [_ACE, _CONTROL, _GTA6, _REQUIEM, _RACER]},
+    {"name": "Best Performance", "winner": "manni-l-perez", "nominees": [
         _for_game("Angela Sant'Albano", "Resident Evil Requiem"),
         _for_game("Liam McIntyre", "Marvel's Wolverine"),
         _for_game("Manni L. Perez", "Grand Theft Auto VI"),
         _for_game("Patrick Gibson", "007 First Light"),
         _for_game("Rahul Kohli", "Saros"),
     ]},
-    {"name": "Innovation in Accessibility",
+    {"name": "Innovation in Accessibility", "winner": "marvel-s-wolverine",
      "blurb": "For features that let more people play.",
      "nominees": [
          _nominee("Assassin's Creed Black Flag Resynced", "Ubisoft Singapore / Ubisoft", None,
@@ -426,7 +427,7 @@ _GAME_AWARDS_2026 = [
          _nominee("Marvel's Wolverine", "Insomniac / Sony Interactive"),
          _nominee("Rhythm Heaven Groove", "Nintendo"),
      ]},
-    {"name": "Games for Impact",
+    {"name": "Games for Impact", "winner": "big-walk",
      "blurb": "For a game with something to say about the world outside it.",
      "nominees": [
          _BIG_WALK, _CAIRN,
@@ -435,7 +436,7 @@ _GAME_AWARDS_2026 = [
          _nominee("lily's world XD", "SonderingEmily / Kwalee"),
          _MIXTAPE,
      ]},
-    {"name": "Best Ongoing Game",
+    {"name": "Best Ongoing Game", "winner": "the-witcher-3-wild-hunt",
      "blurb": "For a game that is still getting new things to do, whenever it first came out.",
      "nominees": [
          _nominee("Arc Raiders", "Embark Studios", 2025),
@@ -443,19 +444,19 @@ _GAME_AWARDS_2026 = [
          _nominee("Fortnite", "Epic Games", 2017),
          _NO_MANS_SKY, _WITCHER_3,
      ]},
-    {"name": "Best Community Support", "nominees": [
+    {"name": "Best Community Support", "winner": "crimson-desert", "nominees": [
         _nominee("Crimson Desert", "Pearl Abyss"),
         _nominee("Helldivers 2", "Arrowhead Game Studios / Sony Interactive", 2024),
         _NO_MANS_SKY, _WITCHER_3,
         _nominee("Warframe", "Digital Extremes", 2013),
     ]},
-    {"name": "Best Independent Game", "nominees": [
+    {"name": "Best Independent Game", "winner": "mina-the-hollower", "nominees": [
         _BIG_WALK, _CAIRN,
         _nominee("Denshattack!", "Undercoders / Fireshine Games"),
         _MEWGENICS,
         _nominee("Mina the Hollower", "Yacht Club Games"),
     ]},
-    {"name": "Best Debut Indie Game",
+    {"name": "Best Debut Indie Game", "winner": "orbitals",
      "blurb": "For a studio's first game.",
      "nominees": [
          _nominee("Dressmaker", "Cozy Lives / Free Lives"),
@@ -464,35 +465,35 @@ _GAME_AWARDS_2026 = [
          _nominee("Replaced", "Sad Cat Studios / Thunderful"),
          _nominee("Silver Pines", "Wych Elm / Team17"),
      ]},
-    {"name": "Best Mobile Game", "nominees": [
+    {"name": "Best Mobile Game", "winner": "where-winds-meet", "nominees": [
         _nominee("Arknights: Endfield", "Hypergryph / Gryphline"),
         _nominee("Monster Hunter Outlanders", "TiMi Studio Group / Level Infinite"),
         _nominee("Neverness to Everness", "Hotta Studio / Perfect World Games"),
         _nominee("Pokémon Champions", "The Pokémon Works / The Pokémon Company", None, "Pokemon Champions"),
         _nominee("Where Winds Meet", "Everstone Studio / NetEase Games"),
     ]},
-    {"name": "Best VR/AR Game", "nominees": [
+    {"name": "Best VR/AR Game", "winner": "little-nightmares-vr-altered-echoes", "nominees": [
         _nominee("Forefront", "Triangle Factory"),
         _nominee("Into the Radius 2", "CM Immersive"),
         _nominee("Little Nightmares VR: Altered Echoes", "ICONIK / Bandai Namco"),
         _nominee("Teenage Mutant Ninja Turtles: Empire City", "Cortopia Studios / Beyond Frames"),
         _nominee("Thief VR: Legacy of Shadow", "Maze Theory / Vertigo Games"),
     ]},
-    {"name": "Best Action Game", "nominees": [
+    {"name": "Best Action Game", "winner": "phantom-blade-zero", "nominees": [
         _ACE, _GEARS,
         _nominee("Onimusha: Way of the Sword", "Capcom"),
         _PHANTOM,
         _nominee("Saros", "Housemarque / Sony Interactive"),
     ]},
-    {"name": "Best Action/Adventure Game", "nominees": [_BOND, _CONTROL, _GTA6, _PRAGMATA, _REQUIEM, _ZELDA]},
-    {"name": "Best Role Playing Game", "nominees": [
+    {"name": "Best Action/Adventure Game", "winner": "grand-theft-auto-vi", "nominees": [_BOND, _CONTROL, _GTA6, _PRAGMATA, _REQUIEM, _ZELDA]},
+    {"name": "Best Role Playing Game", "winner": "the-blood-of-dawnwalker", "nominees": [
         _nominee("Final Fantasy Resonance", "Lancarse / Square Enix"),
         _nominee("Fire Emblem: Fortune's Weave", "Intelligent Systems / Nintendo"),
         _nominee("Monster Hunter Stories 3: Twisted Reflection", "Capcom"),
         _DAWNWALKER,
         _nominee("Trails in the Sky 2nd Chapter", "Nihon Falcom / GungHo"),
     ]},
-    {"name": "Best Fighting Game", "nominees": [
+    {"name": "Best Fighting Game", "winner": "marvel-tokon-fighting-souls", "nominees": [
         _nominee("2XKO", "Riot Games"),
         _nominee("Avatar Legends: The Fighting Game", "Gameplay Group / Paramount Games"),
         _nominee("Invincible VS", "Quarter Up / Skybound Games"),
@@ -500,26 +501,26 @@ _GAME_AWARDS_2026 = [
                  "Marvel Tokon: Fighting Souls"),
         _nominee("My Hero Academia: All's Justice", "Byking / Bandai Namco"),
     ]},
-    {"name": "Best Family Game", "nominees": [
+    {"name": "Best Family Game", "winner": "pokemon-pokopia", "nominees": [
         _BIG_WALK,
         _nominee("Lego Batman: Legacy of the Dark Knight", "TT Games / Warner Bros. Games"),
         _SPORTS_RESORT, _POKOPIA,
         _nominee("Yoshi and the Mysterious Book", "Good-Feel / Nintendo"),
     ]},
-    {"name": "Best Sim/Strategy Game", "nominees": [
+    {"name": "Best Sim/Strategy Game", "winner": "pokemon-pokopia", "nominees": [
         _MEWGENICS,
         _nominee("Planet Zoo 2", "Frontier Developments"),
         _POKOPIA,
         _nominee("Slay the Spire 2", "Mega Crit"),
         _nominee("Star Wars Zero Company", "Bit Reactor / Electronic Arts", None, "Star Wars: Zero Company"),
     ]},
-    {"name": "Best Sports/Racing Game", "nominees": [
+    {"name": "Best Sports/Racing Game", "winner": "star-wars-galactic-racer", "nominees": [
         _nominee("EA Sports FC 27", "EA Vancouver / EA Romania"),
         _FORZA, _SPORTS_RESORT,
         _nominee("Screamer", "Milestone"),
         _RACER,
     ]},
-    {"name": "Best Multiplayer Game", "nominees": [
+    {"name": "Best Multiplayer Game", "winner": "big-walk", "nominees": [
         _BIG_WALK,
         _nominee("Call of Duty: Modern Warfare 4", "Infinity Ward / Activision"),
         _GEARS,
@@ -527,7 +528,7 @@ _GAME_AWARDS_2026 = [
         _nominee("Meccha Chameleon", "Lemorion_1224"),
         _ORBITALS,
     ]},
-    {"name": "Best Adaptation",
+    {"name": "Best Adaptation", "winner": "resident-evil",
      "blurb": "For a film or series based on a game.",
      "nominees": [
          {"name": "Cyberpunk: Edgerunners 2", "detail": "Studio Trigger / CD Projekt Red / Netflix", "kind": "anime"},
@@ -540,7 +541,7 @@ _GAME_AWARDS_2026 = [
          {"name": "Resident Evil", "detail": "Constantin / PlayStation Productions / Columbia Pictures",
           "kind": "movie", "year": 2026},
      ]},
-    {"name": "Most Anticipated Game",
+    {"name": "Most Anticipated Game", "winner": "the-witcher-iv",
      "blurb": "For a game that isn't out yet.",
      "nominees": [
          _nominee("Fable", "Playground Games / Xbox Game Studios"),
@@ -549,7 +550,7 @@ _GAME_AWARDS_2026 = [
          _nominee("Resident Evil Veronica", "Capcom"),
          _nominee("The Witcher IV", "CD Projekt Red"),
      ]},
-    {"name": "Best User Creation",
+    {"name": "Best User Creation", "winner": "a-dream-of-silence-revamped",
      "blurb": "For a mod or a player-made game built inside another game.",
      "nominees": [
          {"name": "A Dream of Silence: Revamped", "detail": "For Baldur's Gate 3, by lizardphunk"},
@@ -558,24 +559,24 @@ _GAME_AWARDS_2026 = [
          {"name": "Star Wars Droid Tycoon", "detail": "For Fortnite, by FOAD"},
          {"name": "TTK Testing", "detail": "For Roblox, by Sable Digital"},
      ]},
-    {"name": "Content Creator of the Year", "nominees": [
+    {"name": "Content Creator of the Year", "winner": "ishowspeed", "nominees": [
         {"name": "CDawg"}, {"name": "Cellbit"}, {"name": "iShowSpeed"}, {"name": "LilSimsie"}, {"name": "OhnePixel"},
     ]},
-    {"name": "Best Esports Game", "nominees": [
+    {"name": "Best Esports Game", "winner": "league-of-legends", "nominees": [
         _nominee("Counter-Strike 2", "Valve", 2023),
         _nominee("DOTA 2", "Valve", 2013),
         _nominee("League of Legends", "Riot Games", 2009),
         _nominee("Mobile Legends: Bang Bang", "Moonton"),
         _nominee("Valorant", "Riot Games", 2020),
     ]},
-    {"name": "Best Esports Athlete", "nominees": [
+    {"name": "Best Esports Athlete", "winner": "yatoro", "nominees": [
         {"name": "Chovy", "detail": "Gen.G"},
         {"name": "Donk", "detail": "Team Spirit"},
         {"name": "Erde", "detail": "LOUD"},
         {"name": "Yatoro", "detail": "Team Spirit"},
         {"name": "ZywOo", "detail": "Team Vitality"},
     ]},
-    {"name": "Best Esports Team", "nominees": [
+    {"name": "Best Esports Team", "winner": "team-vitality", "nominees": [
         {"name": "Gen.G", "detail": "League of Legends"},
         {"name": "LOUD", "detail": "Valorant"},
         {"name": "Team Falcons (Counter-Strike 2)"},
@@ -592,15 +593,15 @@ SHOWS = {
         "ballot_name": "Game Awards",  # "The Game Awards ballot is open now."
         "nominations_name": "Game Awards",  # "Game Awards nominations on ..."
         "format": "Video games",
-        "title": "The Game Awards 2026: date, nominees and your ballot",
-        "search_title": "The Game Awards 2026: nominees, date, how to watch and a ballot",
+        "title": "The Game Awards 2026: every winner and nominee",
+        "search_title": "The Game Awards 2026 winners: the full list in all 30 categories",
         "description": ("The Game Awards 2026 are on December 10 in Los Angeles. Every nominee in all 30 categories, "
                         "who leads, where to watch, last year's results and a free ballot to pick the winners."),
         "lead": ("The Game Awards 2026 are on Thursday, December 10 at the Peacock Theater in Los Angeles. The "
                  "nominees came out on November 17, with Grand Theft Auto VI in front on eight. The ballot below "
                  "is open: pick a winner in each of 30 categories, save it, and see your score once the show is over."),
         "published": "2026-11-12",
-        "reviewed": "2026-11-17",
+        "reviewed": "2026-12-22",
         "ceremony_day": "2026-12-10",
         "ceremony_at": "2026-12-11T00:30:00",
         "lock_label": "Thursday, December 10 at 4:30 p.m. Pacific",
@@ -616,21 +617,36 @@ SHOWS = {
             (Dated("Ballots here lock", ("2026-12-11", "Ballots here locked")), "December 10 at 4:30 p.m. Pacific"),
         ),
         "sections": (
-            ("nominees", "Who is nominated", (
-                "Grand Theft Auto VI has the most nominations with eight, including Game of the Year, Best Game "
-                "Direction, Best Narrative and a Best Performance nomination for Manni L. Perez. Control Resonant "
-                "and Resident Evil Requiem have six each, and Phantom Blade Zero has five.",
-                "The six Game of the Year nominees are 007 First Light, Control Resonant, Grand Theft Auto VI, "
+            ("winners", "Who won", (
+                "Grand Theft Auto VI won seven of the eight categories it was nominated in: Game of the Year, Best Game "
+                "Direction, Best Narrative, Best Score and Music, Best Audio Design, Best Action/Adventure Game, and Best "
+                "Performance for Manni L. Perez, who plays Lucia. Its one loss was Best Art Direction, which went to The "
+                "Legend of Zelda: Ocarina of Time.",
+                "It also won Players' Voice, the award fans decide on their own. That makes eight for the night, one "
+                "short of the record nine Clair Obscur: Expedition 33 took last year. At that same 2025 show, Grand Theft "
+                "Auto VI was named Most Anticipated Game.",
+                "Two other games won twice. Pokémon Pokopia took Best Family Game and Best Sim/Strategy Game, and Big "
+                "Walk took Games for Impact and Best Multiplayer Game.",
+                "Control Resonant and Resident Evil Requiem went in with six nominations each and won nothing, though "
+                "the Resident Evil film won Best Adaptation. 007 First Light was shut out too. Phantom Blade Zero won "
+                "one of its five, Best Action Game.",
+                "The Witcher had a good night for a series without a new game out. The Witcher 3: Wild Hunt won Best "
+                "Ongoing Game over last year's winner, No Man's Sky, and The Witcher IV won Most Anticipated Game. In "
+                "esports, Team Vitality won Best Esports Team for the second year running, and Yatoro won Best Esports "
+                "Athlete over last year's winner, Chovy.",
+            )),
+            ("nominees", "Who was nominated", (
+                "Grand Theft Auto VI had the most nominations with eight. Control Resonant and Resident Evil Requiem "
+                "had six each, and Phantom Blade Zero had five.",
+                "The six Game of the Year nominees were 007 First Light, Control Resonant, Grand Theft Auto VI, "
                 "Phantom Blade Zero, Resident Evil Requiem and The Legend of Zelda: Ocarina of Time. Five of them "
-                "are also up for Best Action/Adventure Game, where Pragmata takes Phantom Blade Zero's place.",
-                "Nintendo is the most-nominated publisher with 12, by MobileSyrup's and Noisy Pixel's counts. Big "
-                "Walk is nominated four times: Games for Impact, Best Independent Game, Best Family Game and Best "
+                "were also up for Best Action/Adventure Game, where Pragmata took Phantom Blade Zero's place.",
+                "Nintendo was the most-nominated publisher with 12, by MobileSyrup's and Noisy Pixel's counts. Big "
+                "Walk was nominated four times: Games for Impact, Best Independent Game, Best Family Game and Best "
                 "Multiplayer Game.",
-                "No Man's Sky won Best Ongoing Game last year and is nominated for it again, and for Best "
-                "Community Support. The Witcher 3: Wild Hunt, an eleven-year-old game, is up for both as well.",
-                "In esports, Chovy and Team Vitality won Best Esports Athlete and Best Esports Team last year and "
-                "are both nominated again. Team Falcons are nominated twice in the team category, for "
-                "Counter-Strike 2 and for Rocket League.",
+                "No Man's Sky, last year's Best Ongoing Game, was nominated for it again and for Best Community "
+                "Support. The Witcher 3: Wild Hunt, an eleven-year-old game, was up for both as well.",
+                "Team Falcons were nominated twice for Best Esports Team, for Counter-Strike 2 and for Rocket League.",
             )),
             ("chosen", "How the winners are chosen", (
                 "A jury of media outlets casts 90% of the vote in most categories. The public vote, on the show's "
@@ -666,7 +682,8 @@ SHOWS = {
                 "the ballot. That includes the five Most Anticipated nominees, none of which is out yet.",
                 "The names here were checked against the lists MobileSyrup and Noisy Pixel published on "
                 "November 17, then again on November 27 against Gematsu's and Game Informer's. Where they spelled a "
-                "name differently, the game's own spelling is used.",
+                "name differently, the game's own spelling is used. The winners were checked on December 22 against "
+                "the lists from Push Square, GameSpot and PC Guide, which agree in every category.",
             )),
         ),
         "categories": _GAME_AWARDS_2026,
@@ -721,14 +738,19 @@ SHOWS = {
                    "December 11 in the UK.",
                    ("2026-12-11", "The opening act started at 4:30 p.m. Pacific, 7:30 p.m. Eastern, which was "
                                   "12:30 a.m. on Friday, December 11 in the UK."))),
-            ("Which game has the most nominations?",
-             "Grand Theft Auto VI, with eight. Control Resonant and Resident Evil Requiem have six each."),
-            ("What is nominated for Game of the Year?",
+            ("What won Game of the Year at The Game Awards 2026?",
+             "Grand Theft Auto VI, by Rockstar Games."),
+            ("Which game won the most awards?",
+             "Grand Theft Auto VI, with eight: seven of the categories on this page, and the fan-voted Players' "
+             "Voice. Pokémon Pokopia and Big Walk won two each."),
+            ("Which game had the most nominations?",
+             "Grand Theft Auto VI, with eight. Control Resonant and Resident Evil Requiem had six each."),
+            ("What was nominated for Game of the Year?",
              "007 First Light, Control Resonant, Grand Theft Auto VI, Phantom Blade Zero, Resident Evil Requiem "
              "and The Legend of Zelda: Ocarina of Time."),
             ("Does this ballot count toward the real vote?",
-             "No. The public vote is on thegameawards.com and counts for 10% of the result. The ballot here is a "
-             "prediction: you pick who you think will win and get a score after the show."),
+             "No. The public vote was on thegameawards.com and counted for 10% of the result. The ballot here was a "
+             "prediction: members picked who they thought would win, and each ballot now has a score."),
             ("Can I change my picks?",
              Dated("Yes, as often as you like until the show starts on December 10. After that the ballot locks.",
                    ("2026-12-11", "Not any more. Ballots locked when the show started on December 10."))),
@@ -743,6 +765,9 @@ SHOWS = {
             ("MobileSyrup: the nominees", "https://mobilesyrup.com/2026/11/17/the-game-awards-2026-nominees-full-list/"),
             ("Noisy Pixel: the nominees", "https://noisypixel.net/the-game-awards-2026-nominees-full-list/"),
             ("Push Square: the nominees", "https://www.pushsquare.com/news/2026/11/the-game-awards-2026-nominees-revealed-gta-6-up-for-8-awards"),
+            ("Push Square: the winners", "https://www.pushsquare.com/guides/all-the-game-awards-2026-winners"),
+            ("GameSpot: the winners", "https://www.gamespot.com/articles/the-game-awards-2026-winners-nominees/"),
+            ("PC Guide: the winners", "https://www.pcguide.com/news/the-game-awards-2026-winners-list-in-full-including-game-of-the-year/"),
             ("GGRecon: the Disney+ stream", "https://www.ggrecon.com/articles/the-game-awards-2026-disney-plus/"),
         ),
     },

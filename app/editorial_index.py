@@ -161,7 +161,7 @@ def _awards() -> list[dict]:
     listed = [{"section": "seasonal", "href": awards.BASE_PATH, "name": season["name"],
                "summary": season["description"], "updated": season["reviewed"]}]
     listed += [{"section": "seasonal", "href": awards.path(slug), "name": show["title"],
-                "summary": show["description"], "updated": show["reviewed"]}
+                "summary": awards.show_words(slug, show)["description"], "updated": show["reviewed"]}
                for slug, show in awards.ordered()]
     return listed
 
