@@ -623,8 +623,8 @@ SHOWS = {
                 "Performance for Manni L. Perez, who plays Lucia. Its one loss was Best Art Direction, which went to The "
                 "Legend of Zelda: Ocarina of Time.",
                 "It also won Players' Voice, the award fans decide on their own. That makes eight for the night, one "
-                "short of the record nine Clair Obscur: Expedition 33 took last year. A year earlier the same show had "
-                "named Grand Theft Auto VI its Most Anticipated Game.",
+                "short of the record nine Clair Obscur: Expedition 33 took last year. At that same 2025 show, Grand Theft "
+                "Auto VI was named Most Anticipated Game.",
                 "Two other games won twice. Pokémon Pokopia took Best Family Game and Best Sim/Strategy Game, and Big "
                 "Walk took Games for Impact and Best Multiplayer Game.",
                 "Control Resonant and Resident Evil Requiem went in with six nominations each and won nothing, though "
