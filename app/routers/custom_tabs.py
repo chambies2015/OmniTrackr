@@ -17,6 +17,7 @@ except ImportError:
 from ..integer_bounds import PositiveDatabaseId
 from .. import crud, schemas, models
 from ..dependencies import get_db, get_current_user
+from ..memory import picture_slot
 
 router = APIRouter(prefix="/custom-tabs", tags=["custom-tabs"])
 
@@ -310,7 +311,8 @@ async def upload_custom_tab_item_poster(
         
             return image_data
 
-        image_data = await run_in_threadpool(encode)
+        async with picture_slot():
+            image_data = await run_in_threadpool(encode)
         mime_type = "image/webp"
 
         poster_url = f"/custom-tab-posters/{item_id}"

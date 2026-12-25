@@ -16,6 +16,7 @@ except ImportError:
 
 from .. import crud, schemas, models, auth, email as email_utils
 from ..dependencies import get_db, get_current_user
+from ..memory import picture_slot
 
 router = APIRouter(prefix="/account", tags=["account"])
 
@@ -389,7 +390,8 @@ async def upload_profile_picture(
         
             return image_data
 
-        image_data = await run_in_threadpool(encode)
+        async with picture_slot():
+            image_data = await run_in_threadpool(encode)
         mime_type = "image/webp"
 
         # Update database with image data, MIME type, and virtual URL

@@ -86,7 +86,7 @@ def test_csp_cache_stays_within_its_size():
     page = "<p>" + "x" * (csp._CACHE_ENTRY_LIMIT - 10) + "</p>"
     for n in range(6):
         csp.transform_html_for_csp(page + str(n), "abc")
-    assert csp._cache_size <= csp._CACHE_CHARS and len(csp._cache) < 6
+    assert csp._cache_size <= csp._CACHE_BYTES and len(csp._cache) < 6
     csp.clear_transform_cache()
 
 

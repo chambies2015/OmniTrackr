@@ -394,8 +394,9 @@ def _related(page: ReaderPage, lead: str) -> str:
 # The layout is worked out from the page's own text alone, so a page served again unchanged
 # reuses it (the changelog spent most of its time here). Stylesheets are still read on
 # every call, in inline_styles, so an edited stylesheet shows at once.
-_LAYOUT_CHARS = 6 * 1024 * 1024
-_layouts: "OrderedDict[tuple, str]" = OrderedDict()
+# Kept as UTF-8, about half the size of the text in memory (see csp.py).
+_LAYOUT_BYTES = 6 * 1024 * 1024
+_layouts: "OrderedDict[tuple, bytes]" = OrderedDict()
 _layouts_size = 0
 _layouts_lock = threading.Lock()
 
@@ -418,16 +419,19 @@ def enhance(html: str, template_name: str, page: ReaderPage | None = None) -> st
         return html
     key = (hashlib.blake2b(html.encode("utf-8", "surrogatepass"), digest_size=20).digest(), len(html), template_name, page)
     with _layouts_lock:
-        laid_out = _layouts.get(key)
-        if laid_out is not None:
+        kept = _layouts.get(key)
+        if kept is not None:
             _layouts.move_to_end(key)
-    if laid_out is None:
+    if kept is not None:
+        laid_out = kept.decode("utf-8", "surrogatepass")
+    else:
         laid_out = _layout(html, found, template_name, page)
+        kept = laid_out.encode("utf-8", "surrogatepass")
         with _layouts_lock:
-            if key not in _layouts and len(laid_out) <= _LAYOUT_CHARS // 4:
-                _layouts[key] = laid_out
-                _layouts_size += len(laid_out)
-                while _layouts_size > _LAYOUT_CHARS and _layouts:
+            if key not in _layouts and len(kept) <= _LAYOUT_BYTES // 4:
+                _layouts[key] = kept
+                _layouts_size += len(kept)
+                while _layouts_size > _LAYOUT_BYTES and _layouts:
                     _, dropped = _layouts.popitem(last=False)
                     _layouts_size -= len(dropped)
     return inline_styles(laid_out)
