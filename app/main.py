@@ -2,6 +2,10 @@
 Entry point for the OmniTrackr API.
 Provides CRUD endpoints for managing movies and TV shows.
 """
+from . import memory
+
+memory.tune_allocator()  # Before anything else here starts a thread.
+
 import asyncio
 import hashlib
 import os
@@ -236,6 +240,8 @@ def bind_rate_limited_endpoint(route, endpoint) -> None:
         route.dependant.call = endpoint
 
 
+app.add_middleware(memory.PictureGateMiddleware)
+app.add_middleware(memory.MemoryLogMiddleware)
 app.add_middleware(RequestBodyLimitMiddleware)
 app.add_middleware(UploadAuthenticationMiddleware)
 app.add_middleware(CSRFProtectionMiddleware)

@@ -39,7 +39,8 @@ def _member(db_session, username):
 def _finish(db_session, user, model, category, title, when, year=None, **fields):
     flag = {"movies": "watched", "tv-shows": "watched", "anime": "watched", "video-games": "played", "music": "listened",
             "books": "read", "manga": "read", "podcasts": "listened", "audiobooks": "listened"}[category]
-    values = {"user_id": user.id, "title": title, flag: True, **fields}
+    # Saving a title marks its day too, so the row can't keep the real clock's "added just now" (Dec 24 and 25 count).
+    values = {"user_id": user.id, "title": title, flag: True, "added_at": when, **fields}
     if year is not None:
         values["release_date" if category == "video-games" else "year"] = (
             datetime(year, 6, 1) if category == "video-games" else year)
@@ -129,7 +130,7 @@ def test_squares_fill_from_the_library(db_session, at):
     _finish(db_session, user, models.Music, "music", "A Christmas Gift for You", datetime(2026, 12, 6, 12, 0), year=1963)
     # A November finish and a finish dated afterwards on Fill in your year don't count.
     _finish(db_session, user, models.Movie, "movies", "Old News", datetime(2026, 11, 29, 12, 0), year=2026)
-    row = models.Movie(user_id=user.id, title="Filled In", watched=True, year=2026)
+    row = models.Movie(user_id=user.id, title="Filled In", watched=True, year=2026, added_at=datetime(2026, 12, 15, 12, 0))
     db_session.add(row)
     db_session.flush()
     db_session.add(models.ActivityEntry(user_id=user.id, category="movies", item_id=row.id, title="Filled In",

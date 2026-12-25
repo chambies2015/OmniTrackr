@@ -248,9 +248,10 @@ def _transform(html: str, nonce: str, add_nonces: bool, extract_styles: bool, no
 # values (it is URL-safe text, which escaping leaves alone), so the swapped copy is
 # exactly what parsing with the real nonce gives.
 _STAND_IN = "cspnonce" + secrets.token_hex(16)
-_CACHE_CHARS = 8 * 1024 * 1024
+# Kept as UTF-8: one curly quote makes Python hold a whole page at two bytes a character.
+_CACHE_BYTES = 8 * 1024 * 1024
 _CACHE_ENTRY_LIMIT = 2 * 1024 * 1024
-_cache: "OrderedDict[tuple, str]" = OrderedDict()
+_cache: "OrderedDict[tuple, bytes]" = OrderedDict()
 _cache_size = 0
 _cache_lock = threading.Lock()
 
@@ -272,13 +273,15 @@ def transform_html_for_csp(html: str, nonce: str, add_nonces: bool = True, extra
         cached = _cache.get(key)
         if cached is not None:
             _cache.move_to_end(key)
-    if cached is None:
-        cached = _transform(html, _STAND_IN, *flags)
-        _remember(key, cached)
-    return cached.replace(_STAND_IN, nonce)
+    if cached is not None:
+        page = cached.decode("utf-8", "surrogatepass")
+    else:
+        page = _transform(html, _STAND_IN, *flags)
+        _remember(key, page.encode("utf-8", "surrogatepass"))
+    return page.replace(_STAND_IN, nonce)
 
 
-def _remember(key: tuple, value: str) -> None:
+def _remember(key: tuple, value: bytes) -> None:
     global _cache_size
     size = len(value)
     with _cache_lock:
@@ -286,7 +289,7 @@ def _remember(key: tuple, value: str) -> None:
             return
         _cache[key] = value
         _cache_size += size
-        while _cache_size > _CACHE_CHARS and _cache:
+        while _cache_size > _CACHE_BYTES and _cache:
             _, dropped = _cache.popitem(last=False)
             _cache_size -= len(dropped)
 
